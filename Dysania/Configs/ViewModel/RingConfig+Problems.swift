@@ -6,7 +6,7 @@ extension [RingConfig] {
         if name.isEmpty {
             return UserFacingError(
                 title: "Your Config Needs a Name",
-                message: "It isn't saved yet. Give it a name you'll recognize, like Early Flight."
+                message: "It isn't saved yet. Give it a name you'll recognize, like No Excuses."
             )
         }
         if contains(where: { $0.id != id && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) {
