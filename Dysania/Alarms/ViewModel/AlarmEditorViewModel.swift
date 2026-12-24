@@ -1,0 +1,188 @@
+import Foundation
+import Observation
+
+@MainActor @Observable
+final class AlarmEditorViewModel {
+    enum ViewState {
+        case idle
+        case loading
+        case loaded
+        case error(UserFacingError)
+    }
+
+    private(set) var viewState: ViewState = .idle
+    private var isSaving = false
+
+    var upBy = ClockTime(hour: 7, minute: 0)
+    var weekdays: Set<Weekday> = []
+    private(set) var plan: RingPlan = .severity(.moderate)
+    var draftRings = [DraftRing](Severity.moderate.rings)
+    var configName = ""
+
+    private var configs: [RingConfig] = []
+    private var quietUntil: Date?
+    var alertError: UserFacingError?
+    var permissionError: UserFacingError?
+
+    /// `nil` while the alarm is new. Set once it's stored, so saving again after
+    /// iOS didn't take it updates it instead of adding a second one.
+    private var alarmId: UUID?
+    private let isNew: Bool
+    private let repository: AlarmRepositoryProtocol
+    private let configRepository: RingConfigRepositoryProtocol
+    private let service: AlarmServiceProtocol
+
+    init(
+        alarmId: UUID?,
+        repository: AlarmRepositoryProtocol = AlarmRepository(),
+        configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
+        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+    ) {
+        self.alarmId = alarmId
+        isNew = alarmId == nil
+        self.repository = repository
+        self.configRepository = configRepository
+        self.service = service
+    }
+
+    var title: String {
+        isNew ? "Add Alarm" : "Edit Alarm"
+    }
+
+    var canSave: Bool {
+        guard case .loaded = viewState else { return false }
+        return draftRings.isValid && !isSaving
+    }
+
+    var plans: [RingPlan] {
+        Severity.allCases.map(RingPlan.severity) + configs.map { .config(id: $0.id) } + [.custom]
+    }
+
+    func name(of plan: RingPlan) -> String {
+        switch plan {
+        case let .severity(severity): severity.name
+        case let .config(id): configs.first { $0.id == id }?.name ?? ""
+        case .custom: "Custom"
+        }
+    }
+
+    func setup() async {
+        guard case .idle = viewState else { return }
+        viewState = .loading
+        do {
+            configs = try await configRepository.fetchAll()
+            if let alarmId, let alarm = try await repository.fetch(id: alarmId) {
+                upBy = alarm.upBy
+                weekdays = alarm.weekdays
+                plan = alarm.plan
+                draftRings = [DraftRing](alarm.rings)
+                quietUntil = alarm.quietUntil
+            }
+            viewState = .loaded
+        } catch {
+            viewState = .error(UserFacingError(
+                title: isNew ? "Couldn't Load Your Configs" : "Couldn't Open This Alarm",
+                message: "Dysania couldn't read what you saved. Press Cancel, then try again."
+            ))
+        }
+    }
+
+    /// Custom starts from the rings that were showing, so a severity or a config
+    /// can be changed a little.
+    func pick(_ plan: RingPlan) {
+        self.plan = plan
+        switch plan {
+        case let .severity(severity):
+            draftRings = [DraftRing](severity.rings)
+        case let .config(id):
+            if let config = configs.first(where: { $0.id == id }) {
+                draftRings = [DraftRing](config.rings)
+            }
+        case .custom:
+            break
+        }
+    }
+
+    func saveAsConfig() async {
+        let name = configName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let problem = configs.problem(withName: name, for: nil) {
+            alertError = problem
+            return
+        }
+        let config = RingConfig(id: UUID(), name: name, rings: draftRings.rings)
+        do throws(AlarmServiceError) {
+            try await service.save(config)
+        } catch .notSaved {
+            alertError = .configNotSaved(name: name)
+            return
+        } catch {
+            // Quiet on purpose: the config is stored, and no alarm uses it yet.
+        }
+        configs.append(config)
+        configs.sort { $0.name < $1.name }
+        configName = ""
+        pick(.config(id: config.id))
+    }
+
+    func save() async -> Bool {
+        isSaving = true
+        defer { isSaving = false }
+
+        guard await requestPermission() else { return false }
+
+        let alarm = Alarm(
+            id: alarmId ?? UUID(),
+            upBy: upBy,
+            weekdays: weekdays,
+            plan: plan,
+            rings: draftRings.rings,
+            turnedOnAt: .now,
+            quietUntil: quietUntil
+        )
+        do throws(AlarmServiceError) {
+            try await service.save(alarm)
+            return true
+        } catch {
+            if error != .notSaved { alarmId = alarm.id }
+            alertError = message(for: error)
+            return false
+        }
+    }
+
+    /// Asks before saving: an alarm that can't ring isn't worth having.
+    private func requestPermission() async -> Bool {
+        do {
+            let isAllowed = try await service.requestPermission()
+            if !isAllowed { permissionError = .alarmsNotAllowed }
+            return isAllowed
+        } catch {
+            permissionError = .couldNotAskForAlarms
+            return false
+        }
+    }
+
+    private func message(for error: AlarmServiceError) -> UserFacingError {
+        switch error {
+        case .notSaved:
+            isNew
+                ? UserFacingError(
+                    title: "Couldn't Add \(upBy.text)",
+                    message: "It isn't in your list yet, so it won't ring. Try saving again."
+                )
+                : UserFacingError(
+                    title: "Your Changes Weren't Saved",
+                    message: "The alarm still rings the way it did. Try saving again."
+                )
+        case .tooManyRings:
+            UserFacingError(
+                title: "No Room for All of These Rings",
+                message: "iOS won't take any more alarms. Pick fewer rings, or turn off another alarm and save again."
+            )
+        case .notScheduled:
+            UserFacingError(
+                title: "\(upBy.text) May Not Ring",
+                message: "It's saved, but iOS didn't take all of its rings. Try saving again."
+            )
+        }
+    }
+}
