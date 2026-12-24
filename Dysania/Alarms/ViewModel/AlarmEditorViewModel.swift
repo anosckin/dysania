@@ -16,7 +16,7 @@ final class AlarmEditorViewModel {
     var upBy = ClockTime(hour: 7, minute: 0)
     var weekdays: Set<Weekday> = []
     private(set) var plan: RingPlan = .severity(.moderate)
-    var draftRings = [DraftRing](Severity.moderate.rings)
+    var ringSetup = RingSetup(Severity.moderate.rings)
     var configName = ""
 
     private var configs: [RingConfig] = []
@@ -51,7 +51,7 @@ final class AlarmEditorViewModel {
 
     var canSave: Bool {
         guard case .loaded = viewState else { return false }
-        return !draftRings.isEmpty && !isSaving
+        return !ringSetup.rings.isEmpty && !isSaving
     }
 
     var plans: [RingPlan] {
@@ -75,7 +75,7 @@ final class AlarmEditorViewModel {
                 upBy = alarm.upBy
                 weekdays = alarm.weekdays
                 plan = alarm.plan
-                draftRings = [DraftRing](alarm.rings)
+                ringSetup = RingSetup(alarm.rings)
                 quietUntil = alarm.quietUntil
             }
             viewState = .loaded
@@ -93,10 +93,10 @@ final class AlarmEditorViewModel {
         self.plan = plan
         switch plan {
         case let .severity(severity):
-            draftRings = [DraftRing](severity.rings)
+            ringSetup = RingSetup(severity.rings)
         case let .config(id):
             if let config = configs.first(where: { $0.id == id }) {
-                draftRings = [DraftRing](config.rings)
+                ringSetup = RingSetup(config.rings)
             }
         case .custom:
             break
@@ -109,7 +109,7 @@ final class AlarmEditorViewModel {
             alertError = problem
             return
         }
-        let config = RingConfig(id: UUID(), name: name, rings: draftRings.rings)
+        let config = RingConfig(id: UUID(), name: name, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
             try await service.save(config)
         } catch .notSaved {
@@ -135,7 +135,7 @@ final class AlarmEditorViewModel {
             upBy: upBy,
             weekdays: weekdays,
             plan: plan,
-            rings: draftRings.rings,
+            rings: ringSetup.rings.minutesBefore,
             turnedOnAt: .now,
             quietUntil: quietUntil
         )

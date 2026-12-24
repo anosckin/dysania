@@ -14,10 +14,7 @@ final class ConfigEditorViewModel {
     private var isSaving = false
 
     var name = ""
-    var draftRings = [DraftRing](Severity.moderate.rings)
-    var ringMode: RingMode = .minutes
-    /// Only for setting rings as times. A config has no time of its own.
-    var exampleUpBy = ClockTime(hour: 7, minute: 0)
+    var ringSetup = RingSetup(Severity.moderate.rings)
     var alertError: UserFacingError?
 
     /// `nil` while the config is new.
@@ -42,7 +39,7 @@ final class ConfigEditorViewModel {
 
     var canSave: Bool {
         guard case .loaded = viewState else { return false }
-        return !draftRings.isEmpty && !trimmedName.isEmpty && !isSaving
+        return !ringSetup.rings.isEmpty && !trimmedName.isEmpty && !isSaving
     }
 
     private var trimmedName: String {
@@ -56,8 +53,7 @@ final class ConfigEditorViewModel {
             configs = try await repository.fetchAll()
             if let config = configs.first(where: { $0.id == configId }) {
                 name = config.name
-                draftRings = [DraftRing](config.rings)
-                if config.rings.contains(where: { $0 > RingMode.minutes.limit }) { ringMode = .times }
+                ringSetup = RingSetup(config.rings)
             }
             viewState = .loaded
         } catch {
@@ -76,7 +72,7 @@ final class ConfigEditorViewModel {
             alertError = problem
             return false
         }
-        let config = RingConfig(id: configId ?? UUID(), name: trimmedName, rings: draftRings.rings)
+        let config = RingConfig(id: configId ?? UUID(), name: trimmedName, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
             try await service.save(config)
             return true

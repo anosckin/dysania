@@ -83,25 +83,19 @@ struct AlarmEditorView: View {
                 .padding(.vertical, 4)
             }
 
-            Section {
-                if viewModel.plan == .custom {
-                    RingListEditor(mode: .times, upBy: viewModel.upBy, rings: $viewModel.draftRings)
-                } else {
-                    RingTimesGrid(upBy: viewModel.upBy, rings: viewModel.draftRings.rings)
-                }
-            } header: {
-                Text("Rings at")
-            } footer: {
-                RingListFooter(rings: viewModel.draftRings)
-            }
-
             if viewModel.plan == .custom {
+                RingSections(setup: $viewModel.ringSetup, upBy: viewModel.upBy)
+
                 Section {
                     Button("Save as Config") { isNamingConfig = true }
                         .foregroundStyle(Color.primary)
-                        .disabled(viewModel.draftRings.isEmpty)
+                        .disabled(viewModel.ringSetup.rings.isEmpty)
                 } footer: {
                     Text("Keeps these rings, so you can use them on other alarms.")
+                }
+            } else {
+                Section("Rings at") {
+                    RingTimesGrid(upBy: viewModel.upBy, rings: viewModel.ringSetup.rings.minutesBefore)
                 }
             }
 

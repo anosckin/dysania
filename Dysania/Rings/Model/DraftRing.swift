@@ -29,7 +29,7 @@ extension [DraftRing] {
     }
 
     /// First ring first.
-    var rings: [Int] {
+    var minutesBefore: [Int] {
         map(\.minutesBefore)
     }
 
