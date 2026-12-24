@@ -65,7 +65,7 @@ struct ConfigEditorView: View {
             } header: {
                 Text("Rings at")
             } footer: {
-                RingListFooter(upBy: viewModel.exampleUpBy, rings: viewModel.draftRings)
+                RingListFooter(rings: viewModel.draftRings)
             }
         }
     }

@@ -91,7 +91,6 @@ struct ProblemsView: View {
             if viewModel.problem != nil {
                 Button("Check", action: check)
                     .disabled(!viewModel.canCheck)
-                    .opacity(viewModel.canCheck ? 1 : 0.3)
                     .animation(.default, value: viewModel.canCheck)
             } else {
                 Button("Stop the Rings") {

@@ -3,6 +3,8 @@ import SwiftUI
 /// The one thing to do on a screen: black on white, or the other way around in
 /// dark mode.
 struct SolidButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
@@ -11,6 +13,6 @@ struct SolidButtonStyle: ButtonStyle {
             .padding(.horizontal)
             .frame(maxWidth: .infinity)
             .background(.primary, in: .rect(cornerRadius: 12))
-            .opacity(configuration.isPressed ? 0.6 : 1)
+            .opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.6 : 1)
     }
 }

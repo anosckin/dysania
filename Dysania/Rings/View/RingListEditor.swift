@@ -1,57 +1,52 @@
 import SwiftUI
 
-/// Sets rings by hand. Goes inside a form's section. Pressing a ring opens a
-/// wheel for its time, and closing it puts the rings back in order. Not while
-/// it's open, or the row would move away under the finger.
+/// Sets rings by hand. Goes inside a form's section. Pressing a ring or Add Ring
+/// opens a wheel, and nothing changes until the button under it is pressed.
 struct RingListEditor: View {
     let upBy: ClockTime
     @Binding var rings: [DraftRing]
 
-    @State private var openRingId: UUID?
+    /// The ring on the wheel. A copy, so closing the wheel leaves the list as it was.
+    @State private var openRing: DraftRing?
+
+    private var isAdding: Bool {
+        guard let openRing else { return false }
+        return !rings.contains { $0.id == openRing.id }
+    }
 
     var body: some View {
         // On top, because a new ring starts out earlier than the others.
         Button {
-            let ring = rings.next
-            withAnimation {
-                rings.sort { $0.minutesBefore > $1.minutesBefore }
-                rings.insert(ring, at: 0)
-                openRingId = ring.id
-            }
+            withAnimation { openRing = isAdding ? nil : rings.next }
         } label: {
-            Label("Add Ring", systemImage: "plus")
+            Label(isAdding ? "Cancel" : "Add Ring", systemImage: isAdding ? "xmark" : "plus")
                 .foregroundStyle(Color.primary)
         }
-        ForEach($rings) { $ring in
+        if isAdding, let openRing {
+            wheel(for: openRing)
+        }
+        ForEach(rings) { ring in
             row(ring)
-            if openRingId == ring.id {
-                DatePicker("Ring time", selection: time(of: $ring), displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.wheel)
-                    .labelsHidden()
-                    .frame(maxWidth: .infinity)
+            if let openRing, openRing.id == ring.id {
+                wheel(for: openRing)
             }
         }
     }
 
     private func row(_ ring: DraftRing) -> some View {
-        let isOpen = openRingId == ring.id
+        let isOpen = openRing?.id == ring.id
+        let time = upBy.earlier(by: ring.minutesBefore).text
 
         return HStack {
             Button {
-                withAnimation {
-                    openRingId = isOpen ? nil : ring.id
-                    rings.sort { $0.minutesBefore > $1.minutesBefore }
-                }
+                withAnimation { openRing = isOpen ? nil : ring }
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(upBy.earlier(by: ring.minutesBefore).text)
+                    Text(time)
                         .monospacedDigit()
-                        // Red only when it's wrong. The accent color is red too, so it
-                        // can't mark the open one.
-                        .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                     Text(ring.leadText)
                         .font(.subheadline)
-                        .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
@@ -60,7 +55,10 @@ struct RingListEditor: View {
             .accessibilityHint(isOpen ? "Closes the time" : "Changes the time")
 
             Button {
-                withAnimation { rings.removeAll { $0.id == ring.id } }
+                withAnimation {
+                    rings.removeAll { $0.id == ring.id }
+                    if isOpen { openRing = nil }
+                }
             } label: {
                 Image(systemName: "trash")
                     .foregroundStyle(.secondary)
@@ -68,32 +66,49 @@ struct RingListEditor: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Remove \(upBy.earlier(by: ring.minutesBefore).text)")
+            .accessibilityLabel("Remove \(time)")
         }
     }
 
-    private func time(of ring: Binding<DraftRing>) -> Binding<Date> {
-        Binding {
-            upBy.earlier(by: ring.wrappedValue.minutesBefore).date
-        } set: { date in
-            var time = upBy
-            time.date = date
-            ring.wrappedValue.minutesBefore = time.minutes(before: upBy)
+    private func wheel(for ring: DraftRing) -> some View {
+        let time = upBy.earlier(by: ring.minutesBefore)
+
+        return VStack(spacing: 12) {
+            DatePicker("Ring time", selection: Binding {
+                time.date
+            } set: { date in
+                var picked = upBy
+                picked.date = date
+                openRing?.minutesBefore = picked.minutes(before: upBy)
+            }, displayedComponents: .hourAndMinute)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+            Text(ring.leadText)
+                .font(.subheadline)
+                .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+            Button(isAdding ? "Add \(time.text)" : "Change to \(time.text)") {
+                withAnimation {
+                    rings.put(ring)
+                    openRing = nil
+                }
+            }
+            .buttonStyle(SolidButtonStyle())
+            .disabled(ring.isTooLate)
         }
+        .padding(.bottom, 8)
+        // The line below would start at the button's text otherwise.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 
 /// What has to change before the rings can be saved.
 struct RingListFooter: View {
-    let upBy: ClockTime
     let rings: [DraftRing]
 
     var body: some View {
         if rings.isEmpty {
             Text("Add at least one ring.")
-                .foregroundStyle(.red)
-        } else if !rings.isValid {
-            Text("Every ring has to be at or before \(upBy.text).")
                 .foregroundStyle(.red)
         }
     }

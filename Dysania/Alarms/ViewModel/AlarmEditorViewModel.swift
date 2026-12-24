@@ -51,7 +51,7 @@ final class AlarmEditorViewModel {
 
     var canSave: Bool {
         guard case .loaded = viewState else { return false }
-        return draftRings.isValid && !isSaving
+        return !draftRings.isEmpty && !isSaving
     }
 
     var plans: [RingPlan] {

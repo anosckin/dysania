@@ -41,7 +41,7 @@ final class ConfigEditorViewModel {
 
     var canSave: Bool {
         guard case .loaded = viewState else { return false }
-        return draftRings.isValid && !trimmedName.isEmpty && !isSaving
+        return !draftRings.isEmpty && !trimmedName.isEmpty && !isSaving
     }
 
     private var trimmedName: String {

@@ -92,14 +92,14 @@ struct AlarmEditorView: View {
             } header: {
                 Text("Rings at")
             } footer: {
-                RingListFooter(upBy: viewModel.upBy, rings: viewModel.draftRings)
+                RingListFooter(rings: viewModel.draftRings)
             }
 
             if viewModel.plan == .custom {
                 Section {
                     Button("Save as Config") { isNamingConfig = true }
                         .foregroundStyle(Color.primary)
-                        .disabled(!viewModel.draftRings.isValid)
+                        .disabled(viewModel.draftRings.isEmpty)
                 } footer: {
                     Text("Keeps these rings, so you can use them on other alarms.")
                 }
