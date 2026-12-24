@@ -46,7 +46,9 @@ struct RingListEditor: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(upBy.earlier(by: ring.minutesBefore).text)
                         .monospacedDigit()
-                        .foregroundStyle(isOpen ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                        // Red only when it's wrong. The accent color is red too, so it
+                        // can't mark the open one.
+                        .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                     Text(ring.leadText)
                         .font(.subheadline)
                         .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
