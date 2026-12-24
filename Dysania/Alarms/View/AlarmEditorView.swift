@@ -85,7 +85,7 @@ struct AlarmEditorView: View {
 
             Section {
                 if viewModel.plan == .custom {
-                    RingListEditor(upBy: viewModel.upBy, rings: $viewModel.draftRings)
+                    RingListEditor(mode: .times, upBy: viewModel.upBy, rings: $viewModel.draftRings)
                 } else {
                     RingTimesGrid(upBy: viewModel.upBy, rings: viewModel.draftRings.rings)
                 }

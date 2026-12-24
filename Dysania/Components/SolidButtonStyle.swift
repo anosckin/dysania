@@ -8,6 +8,7 @@ struct SolidButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
+            .multilineTextAlignment(.center)
             .foregroundStyle(.background)
             .padding(.vertical, 14)
             .padding(.horizontal)

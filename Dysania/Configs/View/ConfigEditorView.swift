@@ -54,16 +54,32 @@ struct ConfigEditorView: View {
                     .textInputAutocapitalization(.words)
             }
 
-            Section {
-                DatePicker("If you're up by", selection: $viewModel.exampleUpBy.date, displayedComponents: .hourAndMinute)
-            } footer: {
-                Text("Only an example, to show real times below. The config works for any time.")
+            // Not a segmented picker, because its text doesn't grow with the text size.
+            Section("Set rings by") {
+                PresetGrid(values: RingMode.allCases, columns: [2, 1]) { mode in
+                    PresetButton(text: mode.name, label: mode.name, isSelected: mode == viewModel.ringMode) {
+                        withAnimation { viewModel.ringMode = mode }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+
+            if viewModel.ringMode == .times {
+                Section {
+                    LabeledContent("If you're up by") {
+                        DatePicker("If you're up by", selection: $viewModel.exampleUpBy.date, displayedComponents: .hourAndMinute)
+                            .labelsHidden()
+                    }
+                    .labeledContentStyle(ValueRowStyle())
+                } footer: {
+                    Text("Only an example, to show real times below. The config works for any time.")
+                }
             }
 
             Section {
-                RingListEditor(upBy: viewModel.exampleUpBy, rings: $viewModel.draftRings)
+                RingListEditor(mode: viewModel.ringMode, upBy: viewModel.exampleUpBy, rings: $viewModel.draftRings)
             } header: {
-                Text("Rings at")
+                Text(viewModel.ringMode == .minutes ? "Rings" : "Rings at")
             } footer: {
                 RingListFooter(rings: viewModel.draftRings)
             }

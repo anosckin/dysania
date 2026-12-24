@@ -15,7 +15,8 @@ final class ConfigEditorViewModel {
 
     var name = ""
     var draftRings = [DraftRing](Severity.moderate.rings)
-    /// Rings are easier to set as times than as minutes before something.
+    var ringMode: RingMode = .minutes
+    /// Only for setting rings as times. A config has no time of its own.
     var exampleUpBy = ClockTime(hour: 7, minute: 0)
     var alertError: UserFacingError?
 
@@ -56,6 +57,7 @@ final class ConfigEditorViewModel {
             if let config = configs.first(where: { $0.id == configId }) {
                 name = config.name
                 draftRings = [DraftRing](config.rings)
+                if config.rings.contains(where: { $0 > RingMode.minutes.limit }) { ringMode = .times }
             }
             viewState = .loaded
         } catch {

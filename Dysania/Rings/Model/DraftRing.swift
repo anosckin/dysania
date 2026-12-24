@@ -16,8 +16,9 @@ struct DraftRing: Identifiable, Hashable, Sendable {
     var leadText: String {
         if isTooLate { return "After you have to be up" }
         if minutesBefore == 0 { return "When you have to be up" }
-        let lead = Duration.seconds(minutesBefore * 60)
-            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        // A full hour is still 60 minutes, like on the wheel it's picked from.
+        let units: Set<Duration.UnitsFormatStyle.Unit> = minutesBefore > 60 ? [.hours, .minutes] : [.minutes]
+        let lead = Duration.seconds(minutesBefore * 60).formatted(.units(allowed: units, width: .abbreviated))
         return "\(lead) before"
     }
 }
@@ -39,9 +40,12 @@ extension [DraftRing] {
         sort { $0.minutesBefore > $1.minutesBefore }
     }
 
-    /// A bit before the first one, to have a time that isn't taken.
-    var next: DraftRing {
-        let first = map(\.minutesBefore).max()
-        return DraftRing(minutesBefore: Swift.min(first.map { $0 + 10 } ?? 0, DraftRing.earliest))
+    /// A bit before the first one. If that's too far back, the earliest that isn't taken.
+    func next(atMost limit: Int) -> DraftRing {
+        let taken = Set(map(\.minutesBefore))
+        let first = taken.max().map { $0 + 10 } ?? 0
+        guard first > limit else { return DraftRing(minutesBefore: first) }
+        let free = stride(from: limit, through: 0, by: -5).first { !taken.contains($0) }
+        return DraftRing(minutesBefore: free ?? limit)
     }
 }
