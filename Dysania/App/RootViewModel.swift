@@ -30,6 +30,28 @@ final class RootViewModel {
         }
     }
 
+    /// "I'm Up" was pressed on the alarm itself, so it doesn't have to be pressed
+    /// again here.
+    func followRingAnswers() async {
+        for await _ in await service.ringAnswers() {
+            do {
+                // The app may have only just opened, with nothing loaded yet.
+                alarms = try await repository.fetchAll()
+            } catch {
+                // The alarms can't be read. The alarm list says so.
+                continue
+            }
+            // Not while some are being solved, so they don't start over.
+            guard !isPresentingProblems, let wakeUp = wakeUp(at: .now), wakeUp.hasRung else { continue }
+            presentProblems(for: wakeUp)
+        }
+    }
+
+    private func presentProblems(for wakeUp: WakeUp) {
+        problemsAlarmId = wakeUp.alarmId
+        isPresentingProblems = true
+    }
+
     /// The one to be up by first, when there are more.
     func wakeUp(at now: Date) -> WakeUp? {
         alarms.compactMap { $0.wakeUp(at: now) }.min { $0.ringsLeft[0] < $1.ringsLeft[0] }
@@ -38,8 +60,7 @@ final class RootViewModel {
     /// One tap is enough for waking up early. Once it has rung, it takes more.
     func markUp(_ wakeUp: WakeUp) async {
         guard !wakeUp.hasRung else {
-            problemsAlarmId = wakeUp.alarmId
-            isPresentingProblems = true
+            presentProblems(for: wakeUp)
             return
         }
         do throws(AlarmServiceError) {

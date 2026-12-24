@@ -27,6 +27,10 @@ protocol AlarmServiceProtocol: Actor {
     func delete(id: UUID) async throws(AlarmServiceError)
     /// Ends everything that's ringing now. Rings that are still to come stay.
     func stopRinging() async throws(AlarmServiceError)
+    /// "I'm Up" on a ring. Ends it, and lets the app know through `ringAnswers`.
+    func answerRing() async throws(AlarmServiceError)
+    /// A value each time a ring is answered, also for one that opened the app.
+    func ringAnswers() -> AsyncStream<Void>
 
     /// Changes the alarms that use the config too.
     func save(_ config: RingConfig) async throws(AlarmServiceError)
@@ -46,6 +50,9 @@ actor AlarmService: AlarmServiceProtocol {
     private let alarmRepository: AlarmRepositoryProtocol
     private let configRepository: RingConfigRepositoryProtocol
     private var lastSync: Task<Void, Error>?
+    private var answerWatcher: AsyncStream<Void>.Continuation?
+    /// The answer can come before the app is there to hear it.
+    private var hasMissedAnswer = false
 
     init(
         alarmRepository: AlarmRepositoryProtocol = AlarmRepository(),
@@ -117,6 +124,25 @@ actor AlarmService: AlarmServiceProtocol {
             throw .notScheduled
         }
         try await sync()
+    }
+
+    func answerRing() async throws(AlarmServiceError) {
+        if let answerWatcher, case .enqueued = answerWatcher.yield() {
+            hasMissedAnswer = false
+        } else {
+            hasMissedAnswer = true
+        }
+        try await stopRinging()
+    }
+
+    func ringAnswers() -> AsyncStream<Void> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Void.self)
+        answerWatcher = continuation
+        if hasMissedAnswer {
+            hasMissedAnswer = false
+            continuation.yield()
+        }
+        return stream
     }
 
     func save(_ config: RingConfig) async throws(AlarmServiceError) {

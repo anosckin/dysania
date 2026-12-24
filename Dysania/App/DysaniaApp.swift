@@ -49,6 +49,7 @@ struct RootView: View {
         .environment(viewModel.router)
         .errorAlert($viewModel.alertError)
         .task { await viewModel.followAlarms() }
+        .task { await viewModel.followRingAnswers() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             Task { await viewModel.appBecameActive() }
