@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// What it takes to end an alarm that has started ringing.
 struct ProblemsView: View {
@@ -50,6 +51,7 @@ struct ProblemsView: View {
                 .flat()
             }
         }
+        .presentationBackground(.background)
         .errorAlert($viewModel.alertError)
         .task { await viewModel.setup() }
     }
@@ -68,12 +70,12 @@ struct ProblemsView: View {
             .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("y = \(problem.slope)x + \(problem.intercept)")
-                Text("y = \(problem.y)")
+                Text("\(problem.slope)x + \(problem.intercept) = \(problem.y)")
                 HStack {
                     Text("x =")
                     TextField("?", text: $viewModel.answer)
-                        .keyboardType(.numberPad)
+                        // On iPad the number pad is a bubble that covers the problem.
+                        .keyboardType(UIDevice.current.userInterfaceIdiom == .pad ? .numbersAndPunctuation : .numberPad)
                         .focused($isAnswering)
                         .onSubmit(check)
                         .accessibilityLabel("x")

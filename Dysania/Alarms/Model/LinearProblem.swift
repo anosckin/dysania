@@ -1,6 +1,6 @@
 import Foundation
 
-/// "y = 3x + 7, and y is 22. What's x?"
+/// "3x + 7 = 22. What's x?"
 struct LinearProblem: Hashable, Sendable {
     let slope: Int
     let intercept: Int
