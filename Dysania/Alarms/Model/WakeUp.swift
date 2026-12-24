@@ -9,6 +9,8 @@ struct WakeUp: Hashable, Sendable {
     let upBy: ClockTime
     /// Never empty, soonest first.
     let ringsLeft: [Date]
+    /// From here on it takes more than a tap to end it.
+    let hasRung: Bool
 
     var ringsLeftText: String {
         let next = ringsLeft[0].formatted(date: .omitted, time: .shortened)

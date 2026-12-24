@@ -76,14 +76,17 @@ struct AlarmListView: View {
                         alarm: alarm,
                         planName: viewModel.planName(of: alarm),
                         now: context.date,
-                        onEdit: { viewModel.presentEdit(id: alarm.id) },
+                        onEdit: { viewModel.presentEdit(alarm) },
                         onSwitch: { viewModel.setOn($0, alarm) }
                     )
                     .swipeActions(edge: .trailing) {
+                        // Not destructive here: that hides the row before it's deleted, and
+                        // deleting can be refused.
                         deleteButton(alarm)
+                            .tint(.red)
                     }
                     .contextMenu {
-                        deleteButton(alarm)
+                        deleteButton(alarm, role: .destructive)
                     }
                 }
             }
@@ -104,8 +107,8 @@ struct AlarmListView: View {
         .padding(.vertical, 8)
     }
 
-    private func deleteButton(_ alarm: Alarm) -> some View {
-        Button(role: .destructive) {
+    private func deleteButton(_ alarm: Alarm, role: ButtonRole? = nil) -> some View {
+        Button(role: role) {
             viewModel.delete(alarm)
         } label: {
             Label("Delete", systemImage: "trash")
@@ -122,6 +125,7 @@ private struct AlarmRow: View {
 
     var body: some View {
         let isOn = alarm.isOn(at: now)
+        let isActive = alarm.isActive(at: now)
 
         HStack {
             Button(action: onEdit) {
@@ -130,7 +134,7 @@ private struct AlarmRow: View {
                         .font(.largeTitle.monospacedDigit())
                         .foregroundStyle(isOn ? .primary : .secondary)
                     Text("\(planName) · \(alarm.daysText(at: now))")
-                    Text(alarm.ringsText)
+                    Text(isActive ? "Locked until you're up" : alarm.ringsText)
                         .foregroundStyle(.secondary)
                 }
                 .font(.subheadline)
@@ -143,10 +147,12 @@ private struct AlarmRow: View {
             Toggle("Up by \(alarm.upBy.text)", isOn: Binding(get: { isOn }, set: { onSwitch($0) }))
                 .labelsHidden()
                 .tint(.accentColor)
+                .disabled(isActive)
                 // The switch draws a little past its own edge, and the row cuts it off.
                 .padding(.trailing, 4)
         }
         .padding(.vertical, 4)
         .animation(.default, value: isOn)
+        .animation(.default, value: isActive)
     }
 }

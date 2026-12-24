@@ -5,6 +5,9 @@ import SwiftUI
 enum AlarmServiceError: Error {
     /// Nothing changed.
     case notSaved
+    /// Nothing changed, because the alarm is part of the way through its rings.
+    /// For a config, one of the alarms that use it is.
+    case active
     /// The change is stored, but iOS has no room for all of its rings.
     case tooManyRings
     /// The change is stored, but iOS may still have the old rings.
@@ -63,7 +66,10 @@ actor AlarmService: AlarmServiceProtocol {
     // MARK: - Changes
 
     func save(_ alarm: Alarm) async throws(AlarmServiceError) {
-        try await store { try await self.alarmRepository.save(alarm) }
+        try await store {
+            try await self.refuseIfActive(id: alarm.id)
+            try await self.alarmRepository.save(alarm)
+        }
     }
 
     func turnOn(id: UUID) async throws(AlarmServiceError) {
@@ -71,13 +77,20 @@ actor AlarmService: AlarmServiceProtocol {
     }
 
     func turnOff(id: UUID) async throws(AlarmServiceError) {
-        try await store { try await self.alarmRepository.turnOff(id: id) }
+        try await store {
+            try await self.refuseIfActive(id: id)
+            try await self.alarmRepository.turnOff(id: id)
+        }
     }
 
     func markUp(id: UUID) async throws(AlarmServiceError) {
         try await store {
+            // Without a wake-up it's already over, and the next time to be up by
+            // is another day's. That one should still ring.
+            let now = Date.now
             guard let alarm = try await self.alarmRepository.fetch(id: id),
-                  let upBy = alarm.nextUpBy(after: .now) else { return }
+                  alarm.wakeUp(at: now) != nil,
+                  let upBy = alarm.nextUpBy(after: now) else { return }
             if alarm.weekdays.isEmpty {
                 try await self.alarmRepository.turnOff(id: id)
             } else {
@@ -87,7 +100,10 @@ actor AlarmService: AlarmServiceProtocol {
     }
 
     func delete(id: UUID) async throws(AlarmServiceError) {
-        try await store { try await self.alarmRepository.delete(id: id) }
+        try await store {
+            try await self.refuseIfActive(id: id)
+            try await self.alarmRepository.delete(id: id)
+        }
     }
 
     /// Sleeping through a ring until the next one leaves both ringing, and iOS
@@ -106,6 +122,7 @@ actor AlarmService: AlarmServiceProtocol {
     func save(_ config: RingConfig) async throws(AlarmServiceError) {
         try await store {
             var alarms = try await self.alarmRepository.fetchAll(usingConfig: config.id)
+            try self.refuseIfActive(alarms)
             for index in alarms.indices {
                 alarms[index].rings = config.rings
             }
@@ -116,6 +133,7 @@ actor AlarmService: AlarmServiceProtocol {
     func deleteConfig(id: UUID) async throws(AlarmServiceError) {
         try await store {
             var alarms = try await self.alarmRepository.fetchAll(usingConfig: id)
+            try self.refuseIfActive(alarms)
             for index in alarms.indices {
                 alarms[index].plan = .custom
             }
@@ -126,10 +144,26 @@ actor AlarmService: AlarmServiceProtocol {
     private func store(_ change: () async throws -> Void) async throws(AlarmServiceError) {
         do {
             try await change()
+        } catch let error as AlarmServiceError {
+            throw error
         } catch {
             throw .notSaved
         }
         try await sync()
+    }
+
+    /// Here and not only on the screens, so an editor that was open before the
+    /// first ring isn't a way out either.
+    private func refuseIfActive(_ alarms: [Alarm]) throws {
+        if alarms.contains(where: { $0.isActive(at: .now) }) {
+            throw AlarmServiceError.active
+        }
+    }
+
+    private func refuseIfActive(id: UUID) async throws {
+        if let alarm = try await alarmRepository.fetch(id: id) {
+            try refuseIfActive([alarm])
+        }
     }
 
     // MARK: - Sync

@@ -5,6 +5,8 @@ import Observation
 final class RootViewModel {
     let router = Router()
     var alertError: UserFacingError?
+    var isPresentingProblems = false
+    private(set) var problemsAlarmId: UUID?
     private var alarms: [Alarm] = []
 
     private let repository: AlarmRepositoryProtocol
@@ -33,7 +35,13 @@ final class RootViewModel {
         alarms.compactMap { $0.wakeUp(at: now) }.min { $0.ringsLeft[0] < $1.ringsLeft[0] }
     }
 
+    /// One tap is enough for waking up early. Once it has rung, it takes more.
     func markUp(_ wakeUp: WakeUp) async {
+        guard !wakeUp.hasRung else {
+            problemsAlarmId = wakeUp.alarmId
+            isPresentingProblems = true
+            return
+        }
         do throws(AlarmServiceError) {
             try await service.markUp(id: wakeUp.alarmId)
         } catch {
@@ -56,7 +64,7 @@ final class RootViewModel {
                     title: "Some Rings Won't Go Off",
                     message: "iOS won't take any more alarms. Turn off or delete one you don't need."
                 )
-            case .notSaved, .notScheduled:
+            case .notSaved, .active, .notScheduled:
                 UserFacingError(
                     title: "Couldn't Check Your Alarms",
                     message: "Some may not ring, or ring when they shouldn't. Close Dysania and open it again."

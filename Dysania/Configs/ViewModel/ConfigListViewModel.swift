@@ -64,6 +64,8 @@ final class ConfigListViewModel {
                     title: "Couldn't Delete \(config.name)",
                     message: "It's still in your list. Try deleting it again."
                 )
+            } catch .active {
+                alertError = .configIsActive(name: config.name)
             } catch {
                 // Quiet on purpose: the config is gone, and the alarms that used
                 // it keep the same rings.

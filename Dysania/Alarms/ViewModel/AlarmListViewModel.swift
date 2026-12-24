@@ -80,8 +80,12 @@ final class AlarmListViewModel {
         isPresentingEditor = true
     }
 
-    func presentEdit(id: UUID) {
-        editingAlarmId = id
+    func presentEdit(_ alarm: Alarm) {
+        guard !alarm.isActive(at: .now) else {
+            alertError = .alarmIsActive(alarm)
+            return
+        }
+        editingAlarmId = alarm.id
         isPresentingEditor = true
     }
 
@@ -106,6 +110,8 @@ final class AlarmListViewModel {
                     title: "Couldn't Turn On \(alarm.upBy.text)",
                     message: "It's still off. Try turning it on again."
                 )
+            case .active:
+                .alarmIsActive(alarm)
             case .tooManyRings:
                 UserFacingError(
                     title: "No Room for All of \(alarm.upBy.text)'s Rings",
@@ -130,6 +136,8 @@ final class AlarmListViewModel {
                     title: "Couldn't Turn Off \(alarm.upBy.text)",
                     message: "It will still ring. Try turning it off again."
                 )
+            case .active:
+                .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
                     title: "\(alarm.upBy.text) May Still Ring",
@@ -150,6 +158,8 @@ final class AlarmListViewModel {
                         title: "Couldn't Delete \(alarm.upBy.text)",
                         message: "It's still in your list. Try deleting it again."
                     )
+                case .active:
+                    .alarmIsActive(alarm)
                 case .tooManyRings, .notScheduled:
                     UserFacingError(
                         title: "\(alarm.upBy.text) May Still Ring",

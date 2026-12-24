@@ -41,6 +41,11 @@ struct RootView: View {
                 .animation(.default, value: wakeUp)
             }
         }
+        .sheet(isPresented: $viewModel.isPresentingProblems) {
+            if let alarmId = viewModel.problemsAlarmId {
+                ProblemsView(alarmId: alarmId)
+            }
+        }
         .environment(viewModel.router)
         .errorAlert($viewModel.alertError)
         .task { await viewModel.followAlarms() }

@@ -24,4 +24,13 @@ enum Severity: String, CaseIterable, Sendable {
         case .severe: [60, 45, 30, 20, 15, 10, 5, 0]
         }
     }
+
+    /// How many to solve to end it once it has started ringing.
+    var problemCount: Int {
+        switch self {
+        case .mild: 1
+        case .moderate: 2
+        case .severe: 3
+        }
+    }
 }

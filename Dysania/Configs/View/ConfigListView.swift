@@ -62,18 +62,21 @@ struct ConfigListView: View {
             }
             .buttonStyle(.plain)
             .swipeActions(edge: .trailing) {
+                // Not destructive here: that hides the row before it's deleted, and
+                // deleting can be refused.
                 deleteButton(config)
+                    .tint(.red)
             }
             .contextMenu {
-                deleteButton(config)
+                deleteButton(config, role: .destructive)
             }
         }
         .listStyle(.plain)
         .frame(maxWidth: 700)
     }
 
-    private func deleteButton(_ config: RingConfig) -> some View {
-        Button(role: .destructive) {
+    private func deleteButton(_ config: RingConfig, role: ButtonRole? = nil) -> some View {
+        Button(role: role) {
             viewModel.delete(config)
         } label: {
             Label("Delete", systemImage: "trash")

@@ -17,6 +17,13 @@ struct Alarm: Identifiable, Hashable, Sendable {
     /// on after it.
     var quietUntil: Date?
 
+    /// A config or custom rings don't say how hard it is to get up, so they get
+    /// the middle amount.
+    var problemCount: Int {
+        if case let .severity(severity) = plan { return severity.problemCount }
+        return Severity.moderate.problemCount
+    }
+
     enum Field: Sendable {
         case upBy
         case configId

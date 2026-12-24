@@ -23,8 +23,19 @@ extension Alarm {
     func wakeUp(at now: Date) -> WakeUp? {
         guard !isQuiet(at: now), let end = nextUpBy(after: now), let first = rings.first else { return nil }
         guard now >= end.earlier(by: first + WakeUp.headStart) else { return nil }
-        let left = rings.map(end.earlier(by:)).filter { $0 > now }
-        return left.isEmpty ? nil : WakeUp(alarmId: id, upBy: upBy, ringsLeft: left)
+        let dates = rings.map(end.earlier(by:))
+        let left = dates.filter { $0 > now }
+        guard !left.isEmpty, let turnedOnAt else { return nil }
+        // An alarm set for ten minutes from now skipped its early rings. They
+        // don't count, so a mistake can still be undone.
+        let hasRung = dates.contains { $0 > turnedOnAt && $0 <= now }
+        return WakeUp(alarmId: id, upBy: upBy, ringsLeft: left, hasRung: hasRung)
+    }
+
+    /// Part of the way through its rings. It can't be changed then, and only
+    /// "I'm Up" ends it.
+    func isActive(at now: Date) -> Bool {
+        wakeUp(at: now)?.hasRung ?? false
     }
 
     // MARK: - What iOS should have

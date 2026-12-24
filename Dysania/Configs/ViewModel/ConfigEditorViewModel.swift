@@ -82,6 +82,8 @@ final class ConfigEditorViewModel {
             alertError = switch error {
             case .notSaved:
                 .configNotSaved(name: config.name)
+            case .active:
+                .configIsActive(name: config.name)
             case .tooManyRings:
                 UserFacingError(
                     title: "No Room for All of These Rings",

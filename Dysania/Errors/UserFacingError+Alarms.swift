@@ -10,4 +10,18 @@ extension UserFacingError {
         title: "Couldn't Ask to Ring",
         message: "iOS didn't show the question. You can allow alarms for Dysania in Settings instead."
     )
+
+    static func alarmIsActive(_ alarm: Alarm) -> UserFacingError {
+        UserFacingError(
+            title: "Can't Change \(alarm.upBy.text) Yet",
+            message: "It still has rings to go. Press I'm Up first."
+        )
+    }
+
+    static func configIsActive(name: String) -> UserFacingError {
+        UserFacingError(
+            title: "Can't Change \(name) Yet",
+            message: "An alarm that uses it still has rings to go. Try again once you're up."
+        )
+    }
 }

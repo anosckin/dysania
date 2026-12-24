@@ -173,6 +173,11 @@ final class AlarmEditorViewModel {
                     title: "Your Changes Weren't Saved",
                     message: "The alarm still rings the way it did. Try saving again."
                 )
+        case .active:
+            UserFacingError(
+                title: "Can't Change This Alarm Yet",
+                message: "It started ringing while you were editing. Press Cancel, then I'm Up."
+            )
         case .tooManyRings:
             UserFacingError(
                 title: "No Room for All of These Rings",
