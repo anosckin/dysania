@@ -22,6 +22,11 @@ protocol LocalDataSourceProtocol: Actor {
 
     // Generic observation (FRC-backed). Throws when the rows can't be read.
     func observeAll<T: PersistableModel>(_: T.Type, sortedBy field: T.Field, ascending: Bool) -> AsyncThrowingStream<[T], Error>
+
+    // Generic singleton API (one row, fixed UUID).
+    // A missing row reads as `T.defaultValue`.
+    func updateSingleton<T: PersistableSingleton>(_: T.Type, change: @escaping @Sendable (inout T) -> Void) async throws
+    func observeSingleton<T: PersistableSingleton>(_: T.Type) -> AsyncThrowingStream<T, Error>
 }
 
 extension LocalDataSourceProtocol {
@@ -125,7 +130,16 @@ actor LocalDataSource: LocalDataSourceProtocol {
         id: UUID,
         in context: NSManagedObjectContext
     ) throws -> T.CDEntity? {
-        let request = NSFetchRequest<T.CDEntity>(entityName: T.entityName)
+        try row(T.CDEntity.self, named: T.entityName, id: id, in: context)
+    }
+
+    private static func row<Row: NSManagedObject>(
+        _: Row.Type,
+        named entityName: String,
+        id: UUID,
+        in context: NSManagedObjectContext
+    ) throws -> Row? {
+        let request = NSFetchRequest<Row>(entityName: entityName)
         request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
         request.fetchLimit = 1
         return try context.fetch(request).first
@@ -156,6 +170,34 @@ actor LocalDataSource: LocalDataSourceProtocol {
                 entityName: T.entityName,
                 sortDescriptors: Self.sortDescriptors(T.self, by: field, ascending: ascending),
                 onUpdate: { rows in continuation.yield(rows.map(T.map)) },
+                onFailure: { error in continuation.finish(throwing: error) }
+            )
+            observer.start()
+            continuation.onTermination = { _ in observer.detach() }
+        }
+    }
+
+    // MARK: - Generic singleton API
+
+    func updateSingleton<T: PersistableSingleton>(
+        _: T.Type,
+        change: @escaping @Sendable (inout T) -> Void
+    ) async throws {
+        try await write { context in
+            let existing = try Self.row(T.CDEntity.self, named: T.entityName, id: T.singletonId, in: context)
+            var value = existing.map(T.map) ?? T.defaultValue
+            change(&value)
+            T.apply(value, to: existing ?? T.CDEntity(context: context))
+        }
+    }
+
+    nonisolated func observeSingleton<T: PersistableSingleton>(_: T.Type) -> AsyncThrowingStream<T, Error> {
+        AsyncThrowingStream { continuation in
+            let observer = FRCObserver<T.CDEntity>(
+                context: context,
+                entityName: T.entityName,
+                sortDescriptors: [NSSortDescriptor(key: "id", ascending: true)],
+                onUpdate: { rows in continuation.yield(rows.first.map(T.map) ?? T.defaultValue) },
                 onFailure: { error in continuation.finish(throwing: error) }
             )
             observer.start()

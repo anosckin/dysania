@@ -29,7 +29,14 @@ struct RootView: View {
             // Below every screen, so "I'm Up" is there wherever the app was left.
             TimelineView(.everyMinute) { context in
                 let wakeUp = viewModel.wakeUp(at: context.date)
-                Group {
+                VStack(spacing: 0) {
+                    if viewModel.isAskingAboutVolume {
+                        VolumeQuestionBar(
+                            onTooQuiet: { Task { await viewModel.answerTooQuiet() } },
+                            onLoudEnough: { Task { await viewModel.answerLoudEnough() } }
+                        )
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                     if let wakeUp {
                         WakeUpBar(wakeUp: wakeUp) {
                             Task { await viewModel.markUp(wakeUp) }
@@ -39,20 +46,30 @@ struct RootView: View {
                     }
                 }
                 .animation(.default, value: wakeUp)
+                .animation(.default, value: viewModel.isAskingAboutVolume)
             }
         }
         .sheet(isPresented: $viewModel.isPresentingProblems) {
             if let alarmId = viewModel.problemsAlarmId {
-                ProblemsView(alarmId: alarmId)
+                ProblemsView(alarmId: alarmId) {
+                    Task { await viewModel.askAboutVolume() }
+                }
             }
+        }
+        .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
+            VolumeHelpView()
         }
         .environment(viewModel.router)
         .errorAlert($viewModel.alertError)
         .task { await viewModel.followAlarms() }
         .task { await viewModel.followRingAnswers() }
+        .task { await viewModel.followVolumeHints() }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            guard phase == .active else { return }
-            Task { await viewModel.appBecameActive() }
+            switch phase {
+            case .active: Task { await viewModel.appBecameActive() }
+            case .background: Task { await viewModel.appWentToBackground() }
+            default: break
+            }
         }
     }
 }

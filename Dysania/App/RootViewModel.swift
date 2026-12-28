@@ -6,17 +6,22 @@ final class RootViewModel {
     let router = Router()
     var alertError: UserFacingError?
     var isPresentingProblems = false
+    var isPresentingVolumeHelp = false
+    private(set) var isAskingAboutVolume = false
     private(set) var problemsAlarmId: UUID?
     private var alarms: [Alarm] = []
 
     private let repository: AlarmRepositoryProtocol
+    private let hintsRepository: VolumeHintsRepositoryProtocol
     private let service: AlarmServiceProtocol
 
     init(
         repository: AlarmRepositoryProtocol = AlarmRepository(),
+        hintsRepository: VolumeHintsRepositoryProtocol = VolumeHintsRepository(),
         service: AlarmServiceProtocol = DependencyContainer.shared.alarms
     ) {
         self.repository = repository
+        self.hintsRepository = hintsRepository
         self.service = service
     }
 
@@ -42,8 +47,13 @@ final class RootViewModel {
                 continue
             }
             // Not while some are being solved, so they don't start over.
-            guard !isPresentingProblems, let wakeUp = wakeUp(at: .now), wakeUp.hasRung else { continue }
-            presentProblems(for: wakeUp)
+            guard !isPresentingProblems else { continue }
+            if let wakeUp = wakeUp(at: .now), wakeUp.hasRung {
+                presentProblems(for: wakeUp)
+            } else {
+                // That was the last ring, so there's nothing to solve.
+                await askAboutVolume()
+            }
         }
     }
 
@@ -72,6 +82,50 @@ final class RootViewModel {
             )
         }
     }
+
+    // MARK: - Alarm volume
+
+    func followVolumeHints() async {
+        do {
+            for try await hints in await hintsRepository.hintsStream() {
+                isAskingAboutVolume = hints.question == .showing
+            }
+        } catch {
+            // Not worth an error: the alarms work without the question.
+            isAskingAboutVolume = false
+        }
+    }
+
+    /// Only once the rings are over, so it's never in the way of stopping them.
+    func askAboutVolume() async {
+        // Quiet on purpose: nobody is waiting for this question.
+        try? await hintsRepository.ask()
+    }
+
+    func answerTooQuiet() async {
+        isPresentingVolumeHelp = true
+        // Quiet on purpose: the steps are open, and that's what the answer is for.
+        try? await hintsRepository.closeQuestion()
+    }
+
+    func answerLoudEnough() async {
+        do {
+            try await hintsRepository.closeQuestion()
+        } catch {
+            alertError = UserFacingError(
+                title: "Couldn't Save Your Answer",
+                message: "Dysania still asks if your alarm was loud enough. Press Loud Enough again."
+            )
+        }
+    }
+
+    /// Ignoring them is an answer too. They don't come back.
+    func appWentToBackground() async {
+        // Quiet on purpose: the worst that happens is seeing one of them again.
+        try? await hintsRepository.closeAll()
+    }
+
+    // MARK: - Opening the app
 
     /// iOS may have been told to allow alarms in the meantime, or the quiet
     /// after "I'm Up" is over.

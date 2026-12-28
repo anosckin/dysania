@@ -28,6 +28,7 @@ struct AlarmListView: View {
             }
         }
         .animation(.default, value: viewModel.alarms.map(\.id))
+        .animation(.default, value: viewModel.isShowingVolumeTip)
         .navigationTitle("Alarms")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -48,8 +49,11 @@ struct AlarmListView: View {
             }
             .flat()
         }
-        .sheet(isPresented: $viewModel.isPresentingEditor, onDismiss: viewModel.refreshIsAllowed) {
+        .sheet(isPresented: $viewModel.isPresentingEditor, onDismiss: viewModel.refresh) {
             AlarmEditorView(alarmId: viewModel.editingAlarmId)
+        }
+        .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
+            VolumeHelpView()
         }
         .errorAlert($viewModel.alertError)
         .errorAlert($viewModel.permissionError) {
@@ -60,7 +64,7 @@ struct AlarmListView: View {
         .onChange(of: scenePhase) { _, phase in
             // Back from Settings, maybe with alarms allowed.
             guard phase == .active else { return }
-            viewModel.refreshIsAllowed()
+            viewModel.refresh()
         }
     }
 
@@ -89,6 +93,12 @@ struct AlarmListView: View {
                         deleteButton(alarm, role: .destructive)
                     }
                 }
+                VolumeFooter(
+                    isShowingTip: viewModel.isShowingVolumeTip,
+                    onHelp: viewModel.presentVolumeHelp,
+                    onCloseTip: viewModel.closeVolumeTip
+                )
+                .listRowSeparator(.hidden, edges: .bottom)
             }
             .listStyle(.plain)
             .frame(maxWidth: 700)

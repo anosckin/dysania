@@ -6,8 +6,10 @@ struct ProblemsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ProblemsViewModel
     @FocusState private var isAnswering: Bool
+    private let onStopped: () -> Void
 
-    init(alarmId: UUID) {
+    init(alarmId: UUID, onStopped: @escaping () -> Void) {
+        self.onStopped = onStopped
         _viewModel = State(wrappedValue: ProblemsViewModel(alarmId: alarmId))
     }
 
@@ -97,7 +99,7 @@ struct ProblemsView: View {
             } else {
                 Button("Stop the Rings") {
                     Task {
-                        if await viewModel.stopRings() { dismiss() }
+                        if await viewModel.stopRings() { finish() }
                     }
                 }
             }
@@ -105,9 +107,14 @@ struct ProblemsView: View {
         .buttonStyle(SolidButtonStyle())
     }
 
+    private func finish() {
+        onStopped()
+        dismiss()
+    }
+
     private func check() {
         Task {
-            if await viewModel.check() { dismiss() }
+            if await viewModel.check() { finish() }
             // Return on a hardware keyboard takes the focus away.
             isAnswering = true
         }

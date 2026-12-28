@@ -15,8 +15,10 @@ final class AlarmListViewModel {
     private(set) var alarms: [Alarm] = []
     private var configs: [RingConfig] = []
     private var isAllowed = true
+    private(set) var isShowingVolumeTip = false
 
     var isPresentingEditor = false
+    var isPresentingVolumeHelp = false
     private(set) var editingAlarmId: UUID?
     var alertError: UserFacingError?
     var permissionError: UserFacingError?
@@ -28,17 +30,21 @@ final class AlarmListViewModel {
 
     private let repository: AlarmRepositoryProtocol
     private let configRepository: RingConfigRepositoryProtocol
+    private let hintsRepository: VolumeHintsRepositoryProtocol
     private let service: AlarmServiceProtocol
     private var alarmsWatcher: Task<Void, Never>?
     private var configsWatcher: Task<Void, Never>?
+    private var hintsWatcher: Task<Void, Never>?
 
     init(
         repository: AlarmRepositoryProtocol = AlarmRepository(),
         configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
+        hintsRepository: VolumeHintsRepositoryProtocol = VolumeHintsRepository(),
         service: AlarmServiceProtocol = DependencyContainer.shared.alarms
     ) {
         self.repository = repository
         self.configRepository = configRepository
+        self.hintsRepository = hintsRepository
         self.service = service
     }
 
@@ -56,11 +62,58 @@ final class AlarmListViewModel {
         viewState = .loaded
         startWatchingAlarms()
         startWatchingConfigs()
+        startWatchingHints()
     }
 
-    func refreshIsAllowed() {
+    /// Back on this screen, from the editor or from outside the app.
+    func refresh() {
+        refreshIsAllowed()
+        showVolumeTip()
+    }
+
+    private func refreshIsAllowed() {
         isAllowed = service.isAllowed
     }
+
+    // MARK: - Alarm volume
+
+    func presentVolumeHelp() {
+        isPresentingVolumeHelp = true
+        guard isShowingVolumeTip else { return }
+        Task {
+            // Quiet on purpose: the steps are open, and that's all the tip was for.
+            try? await hintsRepository.closeTip()
+        }
+    }
+
+    func closeVolumeTip() {
+        Task {
+            do {
+                try await hintsRepository.closeTip()
+            } catch {
+                alertError = UserFacingError(
+                    title: "Couldn't Close the Volume Tip",
+                    message: "It's still under your alarms. Try closing it again."
+                )
+            }
+        }
+    }
+
+    /// Waits until there's an alarm that can ring, and until it's in sight.
+    private func showVolumeTip() {
+        let now = Date.now
+        guard case .loaded = viewState,
+              !alarms.isEmpty,
+              !isPresentingEditor,
+              !isBlocked(at: now),
+              !alarms.contains(where: { $0.isActive(at: now) }) else { return }
+        Task {
+            // Quiet on purpose: it's only a tip, and the line above it stays.
+            try? await hintsRepository.showTip()
+        }
+    }
+
+    // MARK: - Alarms
 
     /// Alarms look like they're on, but iOS won't let them ring.
     func isBlocked(at now: Date) -> Bool {
@@ -188,6 +241,7 @@ final class AlarmListViewModel {
             do {
                 for try await alarms in await repository.alarmsStream() {
                     self?.alarms = alarms
+                    self?.showVolumeTip()
                 }
             } catch {
                 self?.viewState = .error(Self.loadError)
@@ -208,8 +262,23 @@ final class AlarmListViewModel {
         }
     }
 
+    private func startWatchingHints() {
+        hintsWatcher?.cancel()
+        hintsWatcher = Task { [weak self, hintsRepository] in
+            do {
+                for try await hints in await hintsRepository.hintsStream() {
+                    self?.isShowingVolumeTip = hints.tip == .showing
+                }
+            } catch {
+                // Not worth an error: the alarms work without the tip.
+                self?.isShowingVolumeTip = false
+            }
+        }
+    }
+
     isolated deinit {
         alarmsWatcher?.cancel()
         configsWatcher?.cancel()
+        hintsWatcher?.cancel()
     }
 }
