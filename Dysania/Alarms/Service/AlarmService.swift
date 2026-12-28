@@ -24,8 +24,11 @@ struct AlarmService: Sendable {
     var saveAlarm: @Sendable (_ alarm: Alarm) async throws(AlarmServiceError) -> Void
     var turnOn: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     var turnOff: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
-    /// Keeps the rest of this wake-up's rings from going off.
+    /// Up before it rang. Keeps this alarm's rings from going off, and no others.
     var markUp: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// The puzzles are solved. Ends every alarm that has started and the ones that
+    /// overlap them, also what's ringing now. Returns when the next ring is.
+    var endWakeUps: @Sendable () async throws(AlarmServiceError) -> Date?
     var delete: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Ends everything that's ringing now. Rings that are still to come stay.
     var stopRinging: @Sendable () async throws(AlarmServiceError) -> Void
@@ -64,6 +67,7 @@ extension AlarmService {
             turnOn: { id async throws(AlarmServiceError) in try await service.turnOn(id: id) },
             turnOff: { id async throws(AlarmServiceError) in try await service.turnOff(id: id) },
             markUp: { id async throws(AlarmServiceError) in try await service.markUp(id: id) },
+            endWakeUps: { () async throws(AlarmServiceError) in try await service.endWakeUps() },
             delete: { id async throws(AlarmServiceError) in try await service.delete(id: id) },
             stopRinging: { () async throws(AlarmServiceError) in try await service.stopRinging() },
             answerRing: { () async throws(AlarmServiceError) in try await service.answerRing() },
@@ -139,6 +143,38 @@ private actor LiveAlarmService {
             } else {
                 try await self.alarmRepository.setQuietUntil(upBy, id)
             }
+        }
+    }
+
+    func endWakeUps() async throws(AlarmServiceError) -> Date? {
+        let now = time.now()
+        let calendar = time.calendar()
+        var alarms: [Alarm] = []
+        try await allowingTooManyRings { () async throws(AlarmServiceError) in
+            try await self.store {
+                alarms = try await self.alarmRepository.fetchAll()
+                let ended = alarms.ended(at: now, calendar: calendar)
+                try await self.alarmRepository.saveTogether(ended)
+                alarms = alarms.map { alarm in ended.first { $0.id == alarm.id } ?? alarm }
+            }
+        }
+        // The last ring can go off while the puzzles are being solved. Its alarm is over
+        // by then, so nothing above stops it.
+        try await allowingTooManyRings { () async throws(AlarmServiceError) in
+            try await self.stopRinging()
+        }
+        return alarms.compactMap { $0.nextRing(after: now, calendar: calendar) }.min()
+    }
+
+    /// iOS has no room for a ring of another day. The ones to end are off all the same,
+    /// and opening the app tells about the others.
+    private func allowingTooManyRings(
+        _ change: () async throws(AlarmServiceError) -> Void
+    ) async throws(AlarmServiceError) {
+        do throws(AlarmServiceError) {
+            try await change()
+        } catch {
+            guard error == .tooManyRings else { throw error }
         }
     }
 
@@ -274,7 +310,10 @@ private actor LiveAlarmService {
             }
         }
 
-        for ring in wanted where !ring.isDue && !settled.contains(ring.id) {
+        // The ones that bring back a quiet ring next week come last. If iOS has no room for
+        // everything, there's time to try those again, and tomorrow's rings are there.
+        let missing = wanted.filter { !$0.isDue && !settled.contains($0.id) }
+        for ring in missing.filter({ !$0.isComeback }) + missing.filter(\.isComeback) {
             try await alarmKit.schedule(ring)
         }
     }

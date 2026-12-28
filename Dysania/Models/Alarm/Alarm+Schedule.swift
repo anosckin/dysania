@@ -35,6 +35,26 @@ extension Alarm {
         wakeUp(at: now, calendar: calendar)?.hasRung ?? false
     }
 
+    /// From the first ring to the time to be up by, for the next time it rings. `nil`
+    /// when there is no next time, or "I'm Up" has already ended this one.
+    fileprivate func nextRings(after now: Date, calendar: Calendar) -> (dates: [Date], end: Date)? {
+        guard !isQuiet(at: now), let end = nextUpBy(after: now, calendar: calendar) else { return nil }
+        let dates = ringDates(before: end, calendar: calendar).map(\.date)
+        return dates.isEmpty ? nil : (dates, end)
+    }
+
+    /// `nil` when nothing will ring any more.
+    func nextRing(after now: Date, calendar: Calendar = .current) -> Date? {
+        var start = max(now, quietUntil ?? now)
+        // The second time is for one that has rung for the last time but isn't over yet.
+        for _ in 1 ... 2 {
+            guard let end = nextUpBy(after: start, calendar: calendar) else { return nil }
+            if let ring = ringDates(before: end, calendar: calendar).first(where: { $0.date > start }) { return ring.date }
+            start = end
+        }
+        return nil
+    }
+
     /// The rings that lead up to that time, soonest first. Each is looked up on the
     /// clock, because that's all iOS is told. Counting back the minutes is an hour off
     /// when the clocks change in between.
@@ -116,6 +136,36 @@ extension Alarm {
 
     private func title(for ring: Int) -> String {
         ring == 0 ? "Time to Be Up" : "Be Up by \(upBy.text)"
+    }
+}
+
+extension [Alarm] {
+    /// What being awake now ends: every alarm that has started ringing, and the ones
+    /// that start before those are over. The others are for another time of the day.
+    private func overlapping(at now: Date, calendar: Calendar) -> [(alarm: Alarm, dates: [Date], end: Date)] {
+        let next = compactMap { alarm in
+            alarm.nextRings(after: now, calendar: calendar).map { (alarm: alarm, dates: $0.dates, end: $0.end) }
+        }
+        guard let lastEnd = next.filter({ $0.dates[0] <= now }).map(\.end).max() else { return [] }
+        return next.filter { $0.dates[0] <= lastEnd }
+    }
+
+    /// Those alarms, changed so they stay quiet. One that repeats rings again the next time.
+    func ended(at now: Date, calendar: Calendar = .current) -> [Alarm] {
+        overlapping(at: now, calendar: calendar).map { alarm, _, end in
+            var alarm = alarm
+            if alarm.weekdays.isEmpty {
+                alarm.turnedOnAt = nil
+            } else {
+                alarm.quietUntil = end
+            }
+            return alarm
+        }
+    }
+
+    /// How many rings that is.
+    func ringsLeft(at now: Date, calendar: Calendar = .current) -> Int {
+        overlapping(at: now, calendar: calendar).reduce(0) { $0 + $1.dates.filter { $0 > now }.count }
     }
 }
 

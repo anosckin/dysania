@@ -21,6 +21,11 @@ struct SystemRing: Identifiable, Hashable, Sendable {
     /// left alone. If not, it already rang, and adding it would ring tomorrow.
     var isDue = false
 
+    /// Brings back a repeating ring that's quiet today, on the same day next week.
+    var isComeback: Bool {
+        if case .on = schedule { true } else { false }
+    }
+
     /// The same ring always gets the same id, so there's no list of ids to keep.
     static func id(alarmId: UUID, ring: Int) -> UUID {
         id(for: "\(alarmId.uuidString).\(ring)")

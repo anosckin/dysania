@@ -5,6 +5,8 @@ struct AlarmRepository: Sendable {
     var fetch: @Sendable (_ id: UUID) async throws -> Alarm?
     var fetchAllUsingConfig: @Sendable (_ id: UUID) async throws -> [Alarm]
     var save: @Sendable (_ alarm: Alarm) async throws -> Void
+    /// In one save, so either all of them change or none do.
+    var saveTogether: @Sendable (_ alarms: [Alarm]) async throws -> Void
     /// Also ends the quiet, so turning an alarm off and on takes back "I'm Up".
     var turnOn: @Sendable (_ id: UUID, _ date: Date) async throws -> Void
     var turnOff: @Sendable (_ id: UUID) async throws -> Void
@@ -32,6 +34,9 @@ extension AlarmRepository {
             },
             save: { alarm in
                 try await local.upsert(alarm)
+            },
+            saveTogether: { alarms in
+                try await local.upsertTogether(alarms)
             },
             turnOn: { id, date in
                 try await local.update(Alarm.self, id: id) { alarm in
