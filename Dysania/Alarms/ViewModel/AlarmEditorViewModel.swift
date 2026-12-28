@@ -140,7 +140,9 @@ final class AlarmEditorViewModel {
             plan: plan,
             rings: ringSetup.rings.minutesBefore,
             turnedOnAt: time.now(),
-            quietUntil: quietUntil
+            // An alarm that rings once is for the next time it's that time, also when
+            // "I'm Up" was pressed for today.
+            quietUntil: weekdays.isEmpty ? nil : quietUntil
         )
         do throws(AlarmServiceError) {
             try await service.saveAlarm(alarm)
