@@ -42,6 +42,56 @@ extension AlarmKitClient {
     )
 }
 
+extension AlarmService {
+    static let unexpected = AlarmService(
+        isAllowed: {
+            Issue.record("AlarmService.isAllowed wasn't expected")
+            return false
+        },
+        requestPermission: { try notExpected("AlarmService.requestPermission") },
+        saveAlarm: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveAlarm") },
+        turnOn: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOn") },
+        turnOff: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOff") },
+        markUp: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.markUp") },
+        delete: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.delete") },
+        stopRinging: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.stopRinging") },
+        answerRing: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.answerRing") },
+        ringAnswers: {
+            Issue.record("AlarmService.ringAnswers wasn't expected")
+            return AsyncStream { $0.finish() }
+        },
+        saveConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveConfig") },
+        deleteConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.deleteConfig") },
+        sync: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.sync") }
+    )
+}
+
+private func notExpected(_ call: String) -> AlarmServiceError {
+    Issue.record("\(call) wasn't expected")
+    return .notSaved
+}
+
+extension RingConfigRepository {
+    static let unexpected = RingConfigRepository(
+        fetchAll: { try notExpected("RingConfigRepository.fetchAll") },
+        fetch: { _ in try notExpected("RingConfigRepository.fetch") },
+        saveUpdatingAlarms: { _, _ in try notExpected("RingConfigRepository.saveUpdatingAlarms") },
+        deleteUpdatingAlarms: { _, _ in try notExpected("RingConfigRepository.deleteUpdatingAlarms") },
+        configsStream: { .unexpected("RingConfigRepository.configsStream") }
+    )
+}
+
+extension VolumeHintsRepository {
+    static let unexpected = VolumeHintsRepository(
+        showTip: { try notExpected("VolumeHintsRepository.showTip") },
+        closeTip: { try notExpected("VolumeHintsRepository.closeTip") },
+        ask: { try notExpected("VolumeHintsRepository.ask") },
+        closeQuestion: { try notExpected("VolumeHintsRepository.closeQuestion") },
+        closeAll: { try notExpected("VolumeHintsRepository.closeAll") },
+        hintsStream: { .unexpected("VolumeHintsRepository.hintsStream") }
+    )
+}
+
 private extension AsyncThrowingStream where Failure == Error {
     static func unexpected(_ call: String) -> Self {
         Issue.record("\(call) wasn't expected")
