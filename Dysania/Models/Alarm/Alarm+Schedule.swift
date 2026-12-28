@@ -100,7 +100,7 @@ extension Alarm {
             .compactMap { day in time.next(after: now, on: day, calendar: calendar).map { (day: day, date: $0) } }
             .min { $0.date < $1.date }
         guard let quietUntil, let next, next.date <= quietUntil,
-              let comeback = calendar.date(byAdding: .day, value: 7, to: next.date)
+              let comeback = time.next(after: next.date, on: next.day, calendar: calendar)
         else {
             return [weekly(on: days)]
         }
