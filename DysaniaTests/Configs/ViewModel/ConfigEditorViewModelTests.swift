@@ -1,0 +1,156 @@
+@testable import Dysania
+import Foundation
+import Testing
+
+/// It's 5:00 on 10 March in Dublin.
+@MainActor @Suite(.timeLimit(.minutes(1)))
+struct ConfigEditorViewModelTests {
+    private let app = TestApp(at: Calendar.dublin.at(3, 10, 5))
+    private let config = RingConfig(id: UUID(), name: "No Excuses", rings: [90, 0])
+
+    private func editor(
+        _ configId: UUID? = nil,
+        configs: RingConfigRepository? = nil,
+        service: AlarmService? = nil
+    ) -> ConfigEditorViewModel {
+        ConfigEditorViewModel(configId: configId, repository: configs ?? app.configs, service: service ?? app.service)
+    }
+
+    private func failing(with error: AlarmServiceError) -> AlarmService {
+        var service = AlarmService.unexpected
+        service.saveConfig = { _ async throws(AlarmServiceError) in throw error }
+        return service
+    }
+
+    // MARK: - Opening
+
+    @Test func aNewConfigNeedsANameAndRings() async {
+        let editor = editor()
+        #expect(editor.title == "Add Config")
+        editor.name = "Soft Start"
+        #expect(!editor.canSave)
+        await editor.setup()
+        #expect(editor.canSave)
+        editor.name = " \n"
+        #expect(!editor.canSave)
+        editor.name = "Soft Start"
+        editor.ringSetup.rings = []
+        #expect(!editor.canSave)
+    }
+
+    @Test func anExistingConfigOpensAsItIs() async throws {
+        try await app.service.saveConfig(config)
+        let editor = editor(config.id)
+        await editor.setup()
+        #expect(editor.title == "Edit Config")
+        #expect(editor.name == "No Excuses")
+        #expect(editor.ringSetup.rings.minutesBefore == [90, 0])
+        #expect(editor.ringSetup.mode == .times)
+        // What's changed stays when the screen comes back.
+        editor.name = "Changed"
+        await editor.setup()
+        #expect(editor.name == "Changed")
+    }
+
+    @Test func anEditorThatCantBeReadSaysSo() async {
+        var configs = RingConfigRepository.unexpected
+        configs.fetchAll = { throw Broken() }
+        let editor = editor(configs: configs)
+        await editor.setup()
+        guard case let .error(error) = editor.viewState else { Issue.record("It opened"); return }
+        #expect(error.title == "Couldn't Load Your Configs")
+        #expect(!editor.canSave)
+    }
+
+    // MARK: - Saving
+
+    @Test func aNewConfigIsSavedAsItWasSet() async throws {
+        let editor = editor()
+        await editor.setup()
+        editor.name = "  Soft Start "
+        editor.ringSetup.rings = [DraftRing]([15, 0])
+        #expect(await editor.save())
+        let stored = try await app.configs.fetchAll()
+        #expect(stored.map(\.name) == ["Soft Start"])
+        #expect(stored.map(\.rings) == [[15, 0]])
+    }
+
+    @Test func anEditedConfigStaysTheSameOne() async throws {
+        try await app.service.saveConfig(config)
+        let alarm = Alarm.sample(plan: .config(id: config.id), rings: config.rings, turnedOnAt: app.clock.now)
+        try await app.service.saveAlarm(alarm)
+        let editor = editor(config.id)
+        await editor.setup()
+        editor.ringSetup.rings = [DraftRing]([20, 0])
+        // Its own name isn't taken.
+        #expect(await editor.save())
+        #expect(try await app.configs.fetchAll() == [RingConfig(id: config.id, name: "No Excuses", rings: [20, 0])])
+        #expect(try await app.alarms.fetch(alarm.id)?.rings == [20, 0])
+    }
+
+    @Test(arguments: ["No Excuses", "no excuses", " NO EXCUSES "])
+    func twoConfigsCantHaveTheSameName(name: String) async throws {
+        try await app.service.saveConfig(config)
+        let editor = editor(service: .unexpected)
+        await editor.setup()
+        editor.name = name
+        #expect(await !editor.save())
+        #expect(editor.alertError?.title == "That Name Is Taken")
+        #expect(editor.name == name)
+    }
+
+    @Test func itCantBeSavedTwiceAtOnce() async {
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let (started, start) = AsyncStream.makeStream(of: Void.self)
+        var service = AlarmService.unexpected
+        service.saveConfig = { _ in
+            start.yield()
+            for await _ in gate { break }
+        }
+        let editor = editor(service: service)
+        await editor.setup()
+        editor.name = "Soft Start"
+        let saving = Task { await editor.save() }
+        for await _ in started { break }
+        #expect(!editor.canSave)
+        open.finish()
+        #expect(await saving.value)
+    }
+
+    // MARK: - What went wrong
+
+    @Test(arguments: [
+        (.notSaved, "Couldn't Save No Excuses"), (.active, "Can't Change No Excuses Yet"),
+        (.tooManyRings, "No Room for All of These Rings"), (.notScheduled, "Alarms Using No Excuses May Not Ring")
+    ] as [(AlarmServiceError, String)])
+    func aFailedSaveSaysWhatWentWrong(error: AlarmServiceError, title: String) async throws {
+        try await app.service.saveConfig(config)
+        let editor = editor(config.id, service: failing(with: error))
+        await editor.setup()
+        #expect(await !editor.save())
+        #expect(editor.alertError?.title == title)
+        // What was set is still there to try again.
+        #expect(editor.canSave && editor.name == "No Excuses")
+    }
+
+    @Test func aNewConfigThatIsntSavedSaysSo() async {
+        let editor = editor(service: failing(with: .notSaved))
+        await editor.setup()
+        editor.name = "Soft Start"
+        #expect(await !editor.save())
+        #expect(editor.alertError?.title == "Couldn't Save Soft Start")
+    }
+
+    /// iOS is already full, so every sync fails. No alarm uses the new config, so it has
+    /// nothing to do with that.
+    @Test func aNewConfigIsSavedOnceWhenIOSHasNoRoom() async throws {
+        app.ios.setRoom(for: 2)
+        try await app.alarms.save(.sample(turnedOnAt: app.clock.now))
+        let editor = editor()
+        await editor.setup()
+        editor.name = "Soft Start"
+        #expect(await editor.save())
+        #expect(editor.alertError == nil)
+        #expect(try await app.configs.fetchAll().map(\.name) == ["Soft Start"])
+    }
+}
