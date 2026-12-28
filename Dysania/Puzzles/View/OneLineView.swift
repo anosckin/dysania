@@ -28,7 +28,8 @@ struct OneLineView: View {
         } action: {
             PuzzleButton(
                 title: "Reset",
-                isSolid: puzzle.isStuck,
+                // Together with the message, or it flashes while drawing fast.
+                isSolid: puzzle.isStuck && round.message != nil,
                 isEnabled: puzzle.isStarted && round.phase == .solving,
                 action: reset
             )
@@ -93,14 +94,15 @@ struct OneLineView: View {
                 }
                 guard isHolding, round.phase == .solving, let square = square(at: value.location) else { return }
                 switch puzzle.drag(to: square) {
-                case .moved:
-                    round.say(number, puzzle.isStuck ? stuckText : nil)
                 case .last:
                     Task { await round.solve(number) }
-                case let .tooSoon(first, then):
-                    round.say(number, "\(first) comes before \(then).")
-                case .ignored:
+                case let .tooSoon(first, then) where !puzzle.isStuck:
+                    round.hint(number, "\(first) comes before \(then).")
+                // Back on the end of the line, away from what was in the way, counts too.
+                case .ignored where square != puzzle.end:
                     break
+                default:
+                    round.hint(number, puzzle.isStuck ? stuckText : nil)
                 }
             }
             .onEnded { _ in isHolding = false }

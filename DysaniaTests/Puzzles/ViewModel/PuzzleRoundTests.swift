@@ -53,6 +53,58 @@ struct PuzzleRoundTests {
         #expect(round.number == 1)
     }
 
+    /// Drawing fast goes from one hint to the next. Only the one it stops at is shown.
+    @Test func aHintIsOnlyShownOnceItLasts() async throws {
+        var waiting: [CheckedContinuation<Void, Never>] = []
+        let round = round(.oneLine, pause: { duration in
+            #expect(duration == .milliseconds(400))
+            await withCheckedContinuation { waiting.append($0) }
+        })
+        func wait(for count: Int) async throws {
+            try await eventually("hint \(count)") { waiting.count == count }
+        }
+        round.hint(1, "2 comes before 3.")
+        try await wait(for: 1)
+        round.hint(1, "4 squares are still empty.")
+        // The same one again doesn't start the wait over.
+        round.hint(1, "4 squares are still empty.")
+        try await wait(for: 2)
+        waiting[0].resume()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(round.message == nil)
+        waiting[1].resume()
+        try await eventually("the hint") { round.message == "4 squares are still empty." }
+
+        // Going back, and then on again before that shows, leaves it as it is.
+        round.hint(1, nil)
+        try await wait(for: 3)
+        round.hint(1, "4 squares are still empty.")
+        try await wait(for: 4)
+        waiting[2].resume()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(round.message == "4 squares are still empty.")
+
+        // Reset clears it at once, and nothing that was on its way comes after.
+        round.say(1, nil)
+        waiting[3].resume()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(round.message == nil && round.mistakes == 0)
+    }
+
+    @Test func aHintDoesntComeAfterThePuzzleIsSolved() async throws {
+        var waiting: CheckedContinuation<Void, Never>?
+        let round = round(.oneLine, pause: { _ in await withCheckedContinuation { waiting = $0 } })
+        round.hint(1, "2 comes before 3.")
+        try await eventually("the wait") { waiting != nil }
+        await round.solve(1)
+        round.next()
+        waiting?.resume()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(round.message == nil)
+        round.hint(1, "Too late")
+        #expect(round.message == nil)
+    }
+
     @Test func theSameNumberIsNeverRightNextTime() async {
         let round = round()
         for _ in 0 ..< 200 {

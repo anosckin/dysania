@@ -25,6 +25,8 @@ final class PuzzleRound {
     private(set) var mistakes = 0
 
     private var maker: PuzzleMaker
+    private var hint: String?
+    private var hintTask: Task<Void, Never>?
     private let onSolved: () async -> Void
     private let pause: (Duration) async -> Void
 
@@ -49,7 +51,7 @@ final class PuzzleRound {
     func solve(_ number: Int) async {
         guard isSolving(number) else { return }
         phase = .right
-        message = nil
+        show(nil)
         rights += 1
         maker.solved()
         await onSolved()
@@ -59,7 +61,7 @@ final class PuzzleRound {
     func miss(_ number: Int, _ message: String, typed: Int? = nil) async {
         guard isSolving(number) else { return }
         phase = .wrong(canGoOn: false)
-        self.message = message
+        show(message)
         mistakes += 1
         maker.missed(with: typed)
         await pause(.seconds(2))
@@ -69,12 +71,31 @@ final class PuzzleRound {
     /// A mistake that the puzzle itself makes up for, so it carries on.
     func slip(_ number: Int, _ message: String) {
         guard isSolving(number) else { return }
-        self.message = message
+        show(message)
         mistakes += 1
     }
 
     func say(_ number: Int, _ message: String?) {
         guard isSolving(number) else { return }
+        show(message)
+    }
+
+    /// For what changes while the finger is still moving. A fast one goes through several
+    /// in no time, so only one that stays true for a moment is shown.
+    func hint(_ number: Int, _ message: String?) {
+        guard isSolving(number), message != hint else { return }
+        hint = message
+        hintTask?.cancel()
+        hintTask = Task {
+            await pause(.milliseconds(400))
+            guard !Task.isCancelled else { return }
+            show(message)
+        }
+    }
+
+    private func show(_ message: String?) {
+        hintTask?.cancel()
+        hint = message
         self.message = message
     }
 
@@ -86,7 +107,7 @@ final class PuzzleRound {
         guard phase != .solving, phase != .wrong(canGoOn: false) else { return }
         puzzle = maker.next()
         number += 1
-        message = nil
+        show(nil)
         phase = .solving
     }
 }
