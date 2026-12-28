@@ -77,6 +77,9 @@ final class ConfigEditorViewModel {
             try await service.saveConfig(config)
             return true
         } catch {
+            // Quiet on purpose: a new config is stored, and no alarm uses it yet. Saving it
+            // again would add a second one.
+            if configId == nil, error == .tooManyRings || error == .notScheduled { return true }
             alertError = switch error {
             case .notSaved:
                 .configNotSaved(name: config.name)
