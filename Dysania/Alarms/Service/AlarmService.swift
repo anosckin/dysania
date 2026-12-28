@@ -48,12 +48,14 @@ extension AlarmService {
     static func live(
         alarmRepository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
-        alarmKit: AlarmKitClient = .live()
+        alarmKit: AlarmKitClient = .live(),
+        time: TimeClient = .live()
     ) -> Self {
         let service = LiveAlarmService(
             alarmRepository: alarmRepository,
             configRepository: configRepository,
-            alarmKit: alarmKit
+            alarmKit: alarmKit,
+            time: time
         )
         return Self(
             isAllowed: { service.isAllowed },
@@ -77,15 +79,22 @@ private actor LiveAlarmService {
     private let alarmRepository: AlarmRepository
     private let configRepository: RingConfigRepository
     private let alarmKit: AlarmKitClient
+    private let time: TimeClient
     private var lastSync: Task<Void, Error>?
     private var answerWatcher: AsyncStream<Void>.Continuation?
     /// The answer can come before the app is there to hear it.
     private var hasMissedAnswer = false
 
-    init(alarmRepository: AlarmRepository, configRepository: RingConfigRepository, alarmKit: AlarmKitClient) {
+    init(
+        alarmRepository: AlarmRepository,
+        configRepository: RingConfigRepository,
+        alarmKit: AlarmKitClient,
+        time: TimeClient
+    ) {
         self.alarmRepository = alarmRepository
         self.configRepository = configRepository
         self.alarmKit = alarmKit
+        self.time = time
     }
 
     nonisolated var isAllowed: Bool {
@@ -106,7 +115,7 @@ private actor LiveAlarmService {
     }
 
     func turnOn(id: UUID) async throws(AlarmServiceError) {
-        try await store { try await self.alarmRepository.turnOn(id, .now) }
+        try await store { try await self.alarmRepository.turnOn(id, self.time.now()) }
     }
 
     func turnOff(id: UUID) async throws(AlarmServiceError) {
@@ -120,10 +129,11 @@ private actor LiveAlarmService {
         try await store {
             // Without a wake-up it's already over, and the next time to be up by
             // is another day's. That one should still ring.
-            let now = Date.now
+            let now = self.time.now()
+            let calendar = self.time.calendar()
             guard let alarm = try await self.alarmRepository.fetch(id),
-                  alarm.wakeUp(at: now) != nil,
-                  let upBy = alarm.nextUpBy(after: now) else { return }
+                  alarm.wakeUp(at: now, calendar: calendar) != nil,
+                  let upBy = alarm.nextUpBy(after: now, calendar: calendar) else { return }
             if alarm.weekdays.isEmpty {
                 try await self.alarmRepository.turnOff(id)
             } else {
@@ -207,7 +217,7 @@ private actor LiveAlarmService {
     /// Here and not only on the screens, so an editor that was open before the
     /// first ring isn't a way out either.
     private func refuseIfActive(_ alarms: [Alarm]) throws {
-        if alarms.contains(where: { $0.isActive(at: .now) }) {
+        if alarms.contains(where: { $0.isActive(at: time.now(), calendar: time.calendar()) }) {
             throw AlarmServiceError.active
         }
     }
@@ -240,7 +250,8 @@ private actor LiveAlarmService {
     private func matchStoredAlarms() async throws {
         guard isAllowed else { return }
         let alarms = try await alarmRepository.fetchAll()
-        let now = Date.now
+        let now = time.now()
+        let calendar = time.calendar()
 
         // What's ringing right now only stops if its alarm was turned off,
         // changed or deleted, or the user is up.
@@ -249,7 +260,7 @@ private actor LiveAlarmService {
             try alarmKit.stop(ringing.id)
         }
 
-        let wanted = alarms.flatMap { $0.systemRings(at: now) }
+        let wanted = alarms.flatMap { $0.systemRings(at: now, calendar: calendar) }
         let wantedSchedules = Dictionary(uniqueKeysWithValues: wanted.map { ($0.id, $0.schedule) })
         var settled: Set<UUID> = []
         for existing in try alarmKit.rings() {

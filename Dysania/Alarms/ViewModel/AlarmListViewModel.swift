@@ -32,6 +32,7 @@ final class AlarmListViewModel {
     private let configRepository: RingConfigRepository
     private let hintsRepository: VolumeHintsRepository
     private let service: AlarmService
+    private let time: TimeClient
     private var alarmsWatcher: Task<Void, Never>?
     private var configsWatcher: Task<Void, Never>?
     private var hintsWatcher: Task<Void, Never>?
@@ -40,12 +41,14 @@ final class AlarmListViewModel {
         repository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
         hintsRepository: VolumeHintsRepository = .live(),
-        service: AlarmService = DependencyContainer.shared.alarms
+        service: AlarmService = DependencyContainer.shared.alarms,
+        time: TimeClient = .live()
     ) {
         self.repository = repository
         self.configRepository = configRepository
         self.hintsRepository = hintsRepository
         self.service = service
+        self.time = time
     }
 
     func setup() async {
@@ -101,12 +104,13 @@ final class AlarmListViewModel {
 
     /// Waits until there's an alarm that can ring, and until it's in sight.
     private func showVolumeTip() {
-        let now = Date.now
+        let now = time.now()
+        let calendar = time.calendar()
         guard case .loaded = viewState,
               !alarms.isEmpty,
               !isPresentingEditor,
               !isBlocked(at: now),
-              !alarms.contains(where: { $0.isActive(at: now) }) else { return }
+              !alarms.contains(where: { $0.isActive(at: now, calendar: calendar) }) else { return }
         Task {
             // Quiet on purpose: it's only a tip, and the line above it stays.
             try? await hintsRepository.showTip()
@@ -117,7 +121,7 @@ final class AlarmListViewModel {
 
     /// Alarms look like they're on, but iOS won't let them ring.
     func isBlocked(at now: Date) -> Bool {
-        !isAllowed && alarms.contains { $0.isOn(at: now) }
+        !isAllowed && alarms.contains { $0.isOn(at: now, calendar: time.calendar()) }
     }
 
     func planName(of alarm: Alarm) -> String {
@@ -134,7 +138,7 @@ final class AlarmListViewModel {
     }
 
     func presentEdit(_ alarm: Alarm) {
-        guard !alarm.isActive(at: .now) else {
+        guard !alarm.isActive(at: time.now(), calendar: time.calendar()) else {
             alertError = .alarmIsActive(alarm)
             return
         }

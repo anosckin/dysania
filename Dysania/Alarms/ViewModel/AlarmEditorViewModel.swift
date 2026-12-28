@@ -31,18 +31,21 @@ final class AlarmEditorViewModel {
     private let repository: AlarmRepository
     private let configRepository: RingConfigRepository
     private let service: AlarmService
+    private let time: TimeClient
 
     init(
         alarmId: UUID?,
         repository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
-        service: AlarmService = DependencyContainer.shared.alarms
+        service: AlarmService = DependencyContainer.shared.alarms,
+        time: TimeClient = .live()
     ) {
         self.alarmId = alarmId
         isNew = alarmId == nil
         self.repository = repository
         self.configRepository = configRepository
         self.service = service
+        self.time = time
     }
 
     var title: String {
@@ -136,7 +139,7 @@ final class AlarmEditorViewModel {
             weekdays: weekdays,
             plan: plan,
             rings: ringSetup.rings.minutesBefore,
-            turnedOnAt: .now,
+            turnedOnAt: time.now(),
             quietUntil: quietUntil
         )
         do throws(AlarmServiceError) {

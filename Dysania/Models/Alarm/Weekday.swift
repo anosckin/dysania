@@ -30,9 +30,9 @@ enum Weekday: Int, CaseIterable, Identifiable, Sendable {
         Weekday(rawValue: self == .sunday ? 7 : rawValue - 1) ?? self
     }
 
-    /// Starts on the day the user's calendar does.
-    static var inCalendarOrder: [Weekday] {
-        let first = Calendar.current.firstWeekday
+    /// Starts on the day the calendar does.
+    static func inCalendarOrder(of calendar: Calendar = .current) -> [Weekday] {
+        let first = calendar.firstWeekday
         return allCases.sorted { ($0.rawValue - first + 7) % 7 < ($1.rawValue - first + 7) % 7 }
     }
 }

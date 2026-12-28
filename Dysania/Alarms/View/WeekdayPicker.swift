@@ -5,7 +5,7 @@ struct WeekdayPicker: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(Weekday.inCalendarOrder) { day in
+            ForEach(Weekday.inCalendarOrder()) { day in
                 let isSelected = selection.contains(day)
                 Button {
                     if isSelected {

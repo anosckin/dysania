@@ -14,15 +14,18 @@ final class RootViewModel {
     private let repository: AlarmRepository
     private let hintsRepository: VolumeHintsRepository
     private let service: AlarmService
+    private let time: TimeClient
 
     init(
         repository: AlarmRepository = .live(),
         hintsRepository: VolumeHintsRepository = .live(),
-        service: AlarmService = DependencyContainer.shared.alarms
+        service: AlarmService = DependencyContainer.shared.alarms,
+        time: TimeClient = .live()
     ) {
         self.repository = repository
         self.hintsRepository = hintsRepository
         self.service = service
+        self.time = time
     }
 
     func followAlarms() async {
@@ -48,7 +51,7 @@ final class RootViewModel {
             }
             // Not while some are being solved, so they don't start over.
             guard !isPresentingProblems else { continue }
-            if let wakeUp = wakeUp(at: .now), wakeUp.hasRung {
+            if let wakeUp = wakeUp(at: time.now()), wakeUp.hasRung {
                 presentProblems(for: wakeUp)
             } else {
                 // That was the last ring, so there's nothing to solve.
@@ -64,7 +67,8 @@ final class RootViewModel {
 
     /// The one to be up by first, when there are more.
     func wakeUp(at now: Date) -> WakeUp? {
-        alarms.compactMap { $0.wakeUp(at: now) }.min { $0.ringsLeft[0] < $1.ringsLeft[0] }
+        let calendar = time.calendar()
+        return alarms.compactMap { $0.wakeUp(at: now, calendar: calendar) }.min { $0.ringsLeft[0] < $1.ringsLeft[0] }
     }
 
     /// One tap is enough for waking up early. Once it has rung, it takes more.
