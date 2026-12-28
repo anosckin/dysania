@@ -31,7 +31,7 @@ final class DatabaseFile {
     func breakTables() {
         var database: OpaquePointer?
         sqlite3_open(url.path, &database)
-        for table in ["ZCDALARM", "ZCDRINGCONFIG", "ZCDVOLUMEHINTS"] {
+        for table in ["ZCDALARM", "ZCDRINGCONFIG", "ZCDVOLUMEHINTS", "ZCDPUZZLESETTINGS"] {
             sqlite3_exec(database, "DROP TABLE \(table)", nil, nil, nil)
         }
         sqlite3_close(database)

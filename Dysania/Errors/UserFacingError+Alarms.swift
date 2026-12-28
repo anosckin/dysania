@@ -11,6 +11,11 @@ extension UserFacingError {
         message: "iOS didn't show the question. You can allow alarms for Dysania in Settings instead."
     )
 
+    static let puzzlesAreLocked = UserFacingError(
+        title: "Can't Change the Puzzles Yet",
+        message: "An alarm still has rings to go. Try again once you're up."
+    )
+
     static func alarmIsActive(_ alarm: Alarm) -> UserFacingError {
         UserFacingError(
             title: "Can't Change \(alarm.upBy.text) Yet",

@@ -9,7 +9,9 @@ struct TestApp {
     let alarms: AlarmRepository
     let configs: RingConfigRepository
     let hints: VolumeHintsRepository
+    let puzzleSettings: PuzzleSettingsRepository
     let service: AlarmService
+    let puzzles: PuzzleService
 
     init(at now: Date, calendar: Calendar = .dublin) {
         let local = LocalDataSource(stack: CoreDataStack(inMemory: true))
@@ -18,7 +20,9 @@ struct TestApp {
         alarms = .live(local: local)
         configs = .live(local: local)
         hints = .live(local: local)
+        puzzleSettings = .live(local: local)
         service = .live(alarmRepository: alarms, configRepository: configs, alarmKit: ios.client, time: clock.client)
+        puzzles = .live(settingsRepository: puzzleSettings, alarmRepository: alarms, time: clock.client)
     }
 
     /// The same database, with something about iOS or the storage changed.

@@ -25,7 +25,7 @@ struct DataModelTests {
     /// Xcode has switched it back to an older one by itself.
     @Test func theAppUsesTheNewestVersion() throws {
         let newest = try #require(Self.versions.last)
-        #expect(Self.versions.count >= 2)
+        #expect(Self.versions.count >= 3)
         let used = CoreDataStack(inMemory: true).container.managedObjectModel
         #expect(try used.entityVersionHashesByName == Self.model(newest).entityVersionHashesByName)
     }
@@ -36,8 +36,12 @@ struct DataModelTests {
         let alarm = "92pzc0hVRlhscEmsQxeoKL//zaDNtqwWNtoW4ic2d7A="
         let config = "7lsKmZt6kAMPcb8o6qAw/kVDQEG5Kl6l1wh8+4xKE+M="
         let hints = "EteLYbxR9Abdjpo06QvN6WobB6W3YApl+P02BGFPKkQ="
+        let puzzles = "3m/lqrbbowHVyyB9SXDaYlXRhlAdXBZwpx5HMZcqcys="
         #expect(try hashes("Dysania") == ["CDAlarm": alarm, "CDRingConfig": config])
         #expect(try hashes("Dysania 2") == ["CDAlarm": alarm, "CDRingConfig": config, "CDVolumeHints": hints])
+        #expect(try hashes("Dysania 3") == [
+            "CDAlarm": alarm, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzles
+        ])
     }
 
     private func hashes(_ version: String) throws -> [String: String] {
@@ -71,6 +75,7 @@ struct DataModelTests {
         #expect(try await RingConfigRepository.live(local: local).fetchAll() == [RingConfig(id: configId, name: "No Excuses", rings: [15, 0])])
         // What the old version didn't have can be saved now.
         try await VolumeHintsRepository.live(local: local).showTip()
+        #expect(try await PuzzleSettingsRepository.live(local: local).openMorning(.now).left == PuzzleSettings.defaultValue.amount)
     }
 
     private func write(to file: URL, version: String, rows: [(entity: String, values: [String: Any])]) throws {

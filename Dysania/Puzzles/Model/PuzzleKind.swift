@@ -1,0 +1,41 @@
+import Foundation
+
+/// A kind of puzzle that can end an alarm. The raw values are what's saved, and the
+/// order is the one they're offered in.
+enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
+    case missingNumber
+    case movingDots
+    case rememberNumbers
+    case numbersAndLetters
+    case oneLine
+    case whichSide
+    case rememberSquares
+
+    var id: Self {
+        self
+    }
+
+    var name: String {
+        switch self {
+        case .missingNumber: "Missing Number"
+        case .movingDots: "Moving Dots"
+        case .rememberNumbers: "Remember Numbers"
+        case .numbersAndLetters: "Numbers and Letters"
+        case .oneLine: "One Line"
+        case .whichSide: "Which Side"
+        case .rememberSquares: "Remember Squares"
+        }
+    }
+
+    var about: String {
+        switch self {
+        case .missingNumber: "Work out what goes in the gap"
+        case .movingDots: "Follow three moving dots"
+        case .rememberNumbers: "Type four numbers from memory"
+        case .numbersAndLetters: "5, K, 6, L, 7 and so on"
+        case .oneLine: "Draw through every square"
+        case .whichSide: "Tap the circle, or the other side"
+        case .rememberSquares: "Tap the same five squares"
+        }
+    }
+}

@@ -1,0 +1,62 @@
+import Foundation
+
+enum PuzzleServiceError: Error {
+    /// Nothing changed.
+    case notSaved
+    /// Nothing changed, because an alarm still has rings to go.
+    case active
+}
+
+/// Changes which puzzles there are. Not while an alarm is going, or the way out would be
+/// to ask for fewer. That's checked here and not only on the screen, which may have been
+/// open since before the first ring.
+struct PuzzleService: Sendable {
+    var add: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
+    var remove: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
+    var setAmount: @Sendable (_ amount: Int) async throws(PuzzleServiceError) -> Void
+}
+
+extension PuzzleService {
+    static func live(
+        settingsRepository: PuzzleSettingsRepository = .live(),
+        alarmRepository: AlarmRepository = .live(),
+        time: TimeClient = .live()
+    ) -> Self {
+        let service = LivePuzzleService(alarmRepository: alarmRepository, time: time)
+        return Self(
+            add: { kind async throws(PuzzleServiceError) in
+                try await service.change { try await settingsRepository.add(kind) }
+            },
+            remove: { kind async throws(PuzzleServiceError) in
+                try await service.change { try await settingsRepository.remove(kind) }
+            },
+            setAmount: { amount async throws(PuzzleServiceError) in
+                try await service.change { try await settingsRepository.setAmount(amount) }
+            }
+        )
+    }
+}
+
+private actor LivePuzzleService {
+    private let alarmRepository: AlarmRepository
+    private let time: TimeClient
+
+    init(alarmRepository: AlarmRepository, time: TimeClient) {
+        self.alarmRepository = alarmRepository
+        self.time = time
+    }
+
+    func change(_ change: @Sendable () async throws -> Void) async throws(PuzzleServiceError) {
+        do {
+            let alarms = try await alarmRepository.fetchAll()
+            guard !alarms.contains(where: { $0.isActive(at: time.now(), calendar: time.calendar()) }) else {
+                throw PuzzleServiceError.active
+            }
+            try await change()
+        } catch let error as PuzzleServiceError {
+            throw error
+        } catch {
+            throw .notSaved
+        }
+    }
+}

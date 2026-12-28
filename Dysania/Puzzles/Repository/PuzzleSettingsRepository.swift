@@ -1,0 +1,43 @@
+import Foundation
+
+struct PuzzleSettingsRepository: Sendable {
+    /// What's left to solve this morning. The same when it's opened again, until it's closed.
+    var openMorning: @Sendable (_ now: Date) async throws -> PuzzleMorning
+    var solveOne: @Sendable () async throws -> Void
+    var closeMorning: @Sendable () async throws -> Void
+    var add: @Sendable (_ kind: PuzzleKind) async throws -> Void
+    /// Does nothing when it's the only one.
+    var remove: @Sendable (_ kind: PuzzleKind) async throws -> Void
+    var setAmount: @Sendable (_ amount: Int) async throws -> Void
+    var settingsStream: @Sendable () async -> AsyncThrowingStream<PuzzleSettings, Error>
+}
+
+extension PuzzleSettingsRepository {
+    static func live(local: LocalDataSource = DataSourceContainer.shared.local) -> Self {
+        Self(
+            openMorning: { now in
+                var settings = try await local.updateSingleton(PuzzleSettings.self) { _ = $0.open(at: now) }
+                // It has just been opened, so this only reads what's left.
+                return settings.open(at: now)
+            },
+            solveOne: {
+                try await local.updateSingleton(PuzzleSettings.self) { $0.solveOne() }
+            },
+            closeMorning: {
+                try await local.updateSingleton(PuzzleSettings.self) { $0.closeMorning() }
+            },
+            add: { kind in
+                try await local.updateSingleton(PuzzleSettings.self) { $0.add(kind) }
+            },
+            remove: { kind in
+                try await local.updateSingleton(PuzzleSettings.self) { $0.remove(kind) }
+            },
+            setAmount: { amount in
+                try await local.updateSingleton(PuzzleSettings.self) { $0.setAmount(amount) }
+            },
+            settingsStream: {
+                local.observeSingleton(PuzzleSettings.self)
+            }
+        )
+    }
+}

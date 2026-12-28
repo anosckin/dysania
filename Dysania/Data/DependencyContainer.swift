@@ -10,8 +10,10 @@ final class DependencyContainer: Sendable {
     static let shared = DependencyContainer()
 
     let alarms: AlarmService
+    let puzzles: PuzzleService
 
-    init(alarms: AlarmService = .live()) {
+    init(alarms: AlarmService = .live(), puzzles: PuzzleService = .live()) {
         self.alarms = alarms
+        self.puzzles = puzzles
     }
 }

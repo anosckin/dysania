@@ -71,12 +71,14 @@ actor LocalDataSource {
     }
 
     /// Everything the change does is stored in one save, or none of it is.
-    private func write(_ change: @escaping @Sendable (NSManagedObjectContext) throws -> Void) async throws {
+    private func write<Result: Sendable>(
+        _ change: @escaping @Sendable (NSManagedObjectContext) throws -> Result
+    ) async throws -> Result {
         try await context.perform { [context] in
             do {
-                try change(context)
-                guard context.hasChanges else { return }
-                try context.save()
+                let result = try change(context)
+                if context.hasChanges { try context.save() }
+                return result
             } catch {
                 context.rollback()
                 throw error
@@ -87,7 +89,20 @@ actor LocalDataSource {
     /// Updates the row with the value's id, or inserts it. Doesn't save.
     private static func apply<T: PersistableModel>(_ value: T, in context: NSManagedObjectContext) throws {
         let existing = try row(T.self, id: value.id, in: context)
-        T.apply(value, to: existing ?? T.CDEntity(context: context))
+        try T.apply(value, to: existing ?? insert(T.CDEntity.self, named: T.entityName, in: context))
+    }
+
+    /// By name, because `T.CDEntity(context:)` can't tell which entity is meant while
+    /// a second version of the data model is loaded, like when an old database is updated.
+    private static func insert<Row: NSManagedObject>(
+        _: Row.Type,
+        named entityName: String,
+        in context: NSManagedObjectContext
+    ) throws -> Row {
+        guard let entity = NSEntityDescription.entity(forEntityName: entityName, in: context) else {
+            throw CocoaError(.coreData)
+        }
+        return Row(entity: entity, insertInto: context)
     }
 
     private static func row<T: PersistableModel>(
@@ -148,15 +163,18 @@ actor LocalDataSource {
 
     // A missing row reads as `T.defaultValue`.
 
+    /// Returns it as it's stored now.
+    @discardableResult
     func updateSingleton<T: PersistableSingleton>(
         _: T.Type,
         change: @escaping @Sendable (inout T) -> Void
-    ) async throws {
+    ) async throws -> T {
         try await write { context in
             let existing = try Self.row(T.CDEntity.self, named: T.entityName, id: T.singletonId, in: context)
             var value = existing.map(T.map) ?? T.defaultValue
             change(&value)
-            T.apply(value, to: existing ?? T.CDEntity(context: context))
+            try T.apply(value, to: existing ?? Self.insert(T.CDEntity.self, named: T.entityName, in: context))
+            return value
         }
     }
 

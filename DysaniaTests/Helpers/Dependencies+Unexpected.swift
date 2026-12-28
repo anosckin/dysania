@@ -83,6 +83,31 @@ extension RingConfigRepository {
     )
 }
 
+extension PuzzleSettingsRepository {
+    static let unexpected = PuzzleSettingsRepository(
+        openMorning: { _ in try notExpected("PuzzleSettingsRepository.openMorning") },
+        solveOne: { try notExpected("PuzzleSettingsRepository.solveOne") },
+        closeMorning: { try notExpected("PuzzleSettingsRepository.closeMorning") },
+        add: { _ in try notExpected("PuzzleSettingsRepository.add") },
+        remove: { _ in try notExpected("PuzzleSettingsRepository.remove") },
+        setAmount: { _ in try notExpected("PuzzleSettingsRepository.setAmount") },
+        settingsStream: { .unexpected("PuzzleSettingsRepository.settingsStream") }
+    )
+}
+
+extension PuzzleService {
+    static let unexpected = PuzzleService(
+        add: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.add") },
+        remove: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.remove") },
+        setAmount: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setAmount") }
+    )
+}
+
+private func notExpected(_ call: String) -> PuzzleServiceError {
+    Issue.record("\(call) wasn't expected")
+    return .notSaved
+}
+
 extension VolumeHintsRepository {
     static let unexpected = VolumeHintsRepository(
         showTip: { try notExpected("VolumeHintsRepository.showTip") },
