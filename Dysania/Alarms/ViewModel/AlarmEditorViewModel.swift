@@ -28,15 +28,15 @@ final class AlarmEditorViewModel {
     /// iOS didn't take it updates it instead of adding a second one.
     private var alarmId: UUID?
     private let isNew: Bool
-    private let repository: AlarmRepositoryProtocol
-    private let configRepository: RingConfigRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: AlarmRepository
+    private let configRepository: RingConfigRepository
+    private let service: AlarmService
 
     init(
         alarmId: UUID?,
-        repository: AlarmRepositoryProtocol = AlarmRepository(),
-        configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: AlarmRepository = .live(),
+        configRepository: RingConfigRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.alarmId = alarmId
         isNew = alarmId == nil
@@ -71,7 +71,7 @@ final class AlarmEditorViewModel {
         viewState = .loading
         do {
             configs = try await configRepository.fetchAll()
-            if let alarmId, let alarm = try await repository.fetch(id: alarmId) {
+            if let alarmId, let alarm = try await repository.fetch(alarmId) {
                 upBy = alarm.upBy
                 weekdays = alarm.weekdays
                 plan = alarm.plan
@@ -111,7 +111,7 @@ final class AlarmEditorViewModel {
         }
         let config = RingConfig(id: UUID(), name: name, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
-            try await service.save(config)
+            try await service.saveConfig(config)
         } catch .notSaved {
             alertError = .configNotSaved(name: name)
             return
@@ -140,7 +140,7 @@ final class AlarmEditorViewModel {
             quietUntil: quietUntil
         )
         do throws(AlarmServiceError) {
-            try await service.save(alarm)
+            try await service.saveAlarm(alarm)
             return true
         } catch {
             if error != .notSaved { alarmId = alarm.id }

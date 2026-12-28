@@ -21,13 +21,13 @@ final class ProblemsViewModel {
     var alertError: UserFacingError?
 
     private let alarmId: UUID
-    private let repository: AlarmRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: AlarmRepository
+    private let service: AlarmService
 
     init(
         alarmId: UUID,
-        repository: AlarmRepositoryProtocol = AlarmRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: AlarmRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.alarmId = alarmId
         self.repository = repository
@@ -48,7 +48,7 @@ final class ProblemsViewModel {
         guard case .idle = viewState else { return }
         viewState = .loading
         do {
-            if let alarm = try await repository.fetch(id: alarmId) {
+            if let alarm = try await repository.fetch(alarmId) {
                 count = alarm.problemCount
             }
             viewState = .loaded
@@ -82,7 +82,7 @@ final class ProblemsViewModel {
 
     func stopRings() async -> Bool {
         do throws(AlarmServiceError) {
-            try await service.markUp(id: alarmId)
+            try await service.markUp(alarmId)
             return true
         } catch {
             alertError = UserFacingError(

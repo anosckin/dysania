@@ -1,49 +1,7 @@
 import CoreData
 import Foundation
 
-protocol LocalDataSourceProtocol: Actor {
-    // Generic persistence (collections).
-    // Reads throw when the store can't be read, so `nil` and `[]` only ever
-    // mean "not there", never "we couldn't look".
-    func fetchOne<T: PersistableModel>(_: T.Type, id: UUID) async throws -> T?
-    func fetchAll<T: PersistableModel>(
-        _: T.Type,
-        matching query: Query<T>,
-        sortedBy field: T.Field,
-        ascending: Bool
-    ) async throws -> [T]
-    /// All or nothing: every value is stored in one save, or none are.
-    func upsertTogether(_ values: [any PersistableModel]) async throws
-    /// Reads, changes and stores the row in one step, so two changes at once
-    /// can't undo each other. A row that is gone stays gone.
-    func update<T: PersistableModel>(_: T.Type, id: UUID, change: @escaping @Sendable (inout T) -> Void) async throws
-    /// Deletes the row and stores the values in the same save.
-    func delete(_: (some PersistableModel).Type, id: UUID, storing values: [any PersistableModel]) async throws
-
-    // Generic observation (FRC-backed). Throws when the rows can't be read.
-    func observeAll<T: PersistableModel>(_: T.Type, sortedBy field: T.Field, ascending: Bool) -> AsyncThrowingStream<[T], Error>
-
-    // Generic singleton API (one row, fixed UUID).
-    // A missing row reads as `T.defaultValue`.
-    func updateSingleton<T: PersistableSingleton>(_: T.Type, change: @escaping @Sendable (inout T) -> Void) async throws
-    func observeSingleton<T: PersistableSingleton>(_: T.Type) -> AsyncThrowingStream<T, Error>
-}
-
-extension LocalDataSourceProtocol {
-    func fetchAll<T: PersistableModel>(_: T.Type, sortedBy field: T.Field, ascending: Bool) async throws -> [T] {
-        try await fetchAll(T.self, matching: Query(), sortedBy: field, ascending: ascending)
-    }
-
-    func upsert(_ value: some PersistableModel) async throws {
-        try await upsertTogether([value])
-    }
-
-    func delete<T: PersistableModel>(_: T.Type, id: UUID) async throws {
-        try await delete(T.self, id: id, storing: [])
-    }
-}
-
-actor LocalDataSource: LocalDataSourceProtocol {
+actor LocalDataSource {
     /// Accessed only via context.perform; the queue makes access safe.
     private let context: NSManagedObjectContext
 
@@ -51,7 +9,10 @@ actor LocalDataSource: LocalDataSourceProtocol {
         context = stack.newBackgroundContext()
     }
 
-    // MARK: - Generic persistence helpers
+    // MARK: - Generic persistence (collections)
+
+    // Reads throw when the store can't be read, so `nil` and `[]` only ever
+    // mean "not there", never "we couldn't look".
 
     func fetchOne<T: PersistableModel>(_: T.Type, id: UUID) async throws -> T? {
         try await context.perform { [context] in
@@ -73,6 +34,7 @@ actor LocalDataSource: LocalDataSourceProtocol {
         }
     }
 
+    /// All or nothing: every value is stored in one save, or none are.
     func upsertTogether(_ values: [any PersistableModel]) async throws {
         try await write { context in
             for value in values {
@@ -81,6 +43,8 @@ actor LocalDataSource: LocalDataSourceProtocol {
         }
     }
 
+    /// Reads, changes and stores the row in one step, so two changes at once
+    /// can't undo each other. A row that is gone stays gone.
     func update<T: PersistableModel>(
         _: T.Type,
         id: UUID,
@@ -94,6 +58,7 @@ actor LocalDataSource: LocalDataSourceProtocol {
         }
     }
 
+    /// Deletes the row and stores the values in the same save.
     func delete<T: PersistableModel>(_: T.Type, id: UUID, storing values: [any PersistableModel]) async throws {
         try await write { context in
             if let row = try Self.row(T.self, id: id, in: context) {
@@ -157,7 +122,9 @@ actor LocalDataSource: LocalDataSourceProtocol {
         ]
     }
 
-    // MARK: - Generic observation (FRC)
+    // MARK: - Generic observation (FRC-backed)
+
+    // Throws when the rows can't be read.
 
     nonisolated func observeAll<T: PersistableModel>(
         _: T.Type,
@@ -177,7 +144,9 @@ actor LocalDataSource: LocalDataSourceProtocol {
         }
     }
 
-    // MARK: - Generic singleton API
+    // MARK: - Generic singleton API (one row, fixed UUID)
+
+    // A missing row reads as `T.defaultValue`.
 
     func updateSingleton<T: PersistableSingleton>(
         _: T.Type,
@@ -203,6 +172,20 @@ actor LocalDataSource: LocalDataSourceProtocol {
             observer.start()
             continuation.onTermination = { _ in observer.detach() }
         }
+    }
+}
+
+extension LocalDataSource {
+    func fetchAll<T: PersistableModel>(_: T.Type, sortedBy field: T.Field, ascending: Bool) async throws -> [T] {
+        try await fetchAll(T.self, matching: Query(), sortedBy: field, ascending: ascending)
+    }
+
+    func upsert(_ value: some PersistableModel) async throws {
+        try await upsertTogether([value])
+    }
+
+    func delete<T: PersistableModel>(_: T.Type, id: UUID) async throws {
+        try await delete(T.self, id: id, storing: [])
     }
 }
 

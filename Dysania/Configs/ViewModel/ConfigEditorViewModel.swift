@@ -20,13 +20,13 @@ final class ConfigEditorViewModel {
     /// `nil` while the config is new.
     private let configId: UUID?
     private var configs: [RingConfig] = []
-    private let repository: RingConfigRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: RingConfigRepository
+    private let service: AlarmService
 
     init(
         configId: UUID?,
-        repository: RingConfigRepositoryProtocol = RingConfigRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: RingConfigRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.configId = configId
         self.repository = repository
@@ -74,7 +74,7 @@ final class ConfigEditorViewModel {
         }
         let config = RingConfig(id: configId ?? UUID(), name: trimmedName, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
-            try await service.save(config)
+            try await service.saveConfig(config)
             return true
         } catch {
             alertError = switch error {

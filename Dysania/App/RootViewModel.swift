@@ -11,14 +11,14 @@ final class RootViewModel {
     private(set) var problemsAlarmId: UUID?
     private var alarms: [Alarm] = []
 
-    private let repository: AlarmRepositoryProtocol
-    private let hintsRepository: VolumeHintsRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: AlarmRepository
+    private let hintsRepository: VolumeHintsRepository
+    private let service: AlarmService
 
     init(
-        repository: AlarmRepositoryProtocol = AlarmRepository(),
-        hintsRepository: VolumeHintsRepositoryProtocol = VolumeHintsRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: AlarmRepository = .live(),
+        hintsRepository: VolumeHintsRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.repository = repository
         self.hintsRepository = hintsRepository
@@ -74,7 +74,7 @@ final class RootViewModel {
             return
         }
         do throws(AlarmServiceError) {
-            try await service.markUp(id: wakeUp.alarmId)
+            try await service.markUp(wakeUp.alarmId)
         } catch {
             alertError = UserFacingError(
                 title: "Couldn't Stop the Other Rings",

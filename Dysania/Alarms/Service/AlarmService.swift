@@ -13,56 +13,83 @@ enum AlarmServiceError: Error {
     case notScheduled
 }
 
-protocol AlarmServiceProtocol: Actor {
-    nonisolated var isAllowed: Bool { get }
-    /// iOS only asks the first time. After that this returns the earlier answer.
-    func requestPermission() async throws -> Bool
-
-    func save(_ alarm: Alarm) async throws(AlarmServiceError)
-    func turnOn(id: UUID) async throws(AlarmServiceError)
-    func turnOff(id: UUID) async throws(AlarmServiceError)
-    /// Keeps the rest of this wake-up's rings from going off.
-    func markUp(id: UUID) async throws(AlarmServiceError)
-    func delete(id: UUID) async throws(AlarmServiceError)
-    /// Ends everything that's ringing now. Rings that are still to come stay.
-    func stopRinging() async throws(AlarmServiceError)
-    /// "I'm Up" on a ring. Ends it, and lets the app know through `ringAnswers`.
-    func answerRing() async throws(AlarmServiceError)
-    /// A value each time a ring is answered, also for one that opened the app.
-    func ringAnswers() -> AsyncStream<Void>
-
-    /// Changes the alarms that use the config too.
-    func save(_ config: RingConfig) async throws(AlarmServiceError)
-    /// Alarms that use the config keep their rings, as custom ones.
-    func deleteConfig(id: UUID) async throws(AlarmServiceError)
-
-    func sync() async throws(AlarmServiceError)
-}
-
 /// Stores alarms and makes them ring. The stored alarms are the source of truth
 /// and iOS holds a copy, so there is no "schedule" or "cancel": `sync()` makes
 /// iOS match what is stored, whatever changed.
-actor AlarmService: AlarmServiceProtocol {
-    private let alarmRepository: AlarmRepositoryProtocol
-    private let configRepository: RingConfigRepositoryProtocol
-    private let alarmKit: AlarmKitClientProtocol
+struct AlarmService: Sendable {
+    var isAllowed: @Sendable () -> Bool
+    /// iOS only asks the first time. After that this returns the earlier answer.
+    var requestPermission: @Sendable () async throws -> Bool
+
+    var saveAlarm: @Sendable (_ alarm: Alarm) async throws(AlarmServiceError) -> Void
+    var turnOn: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    var turnOff: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// Keeps the rest of this wake-up's rings from going off.
+    var markUp: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    var delete: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// Ends everything that's ringing now. Rings that are still to come stay.
+    var stopRinging: @Sendable () async throws(AlarmServiceError) -> Void
+    /// "I'm Up" on a ring. Ends it, and lets the app know through `ringAnswers`.
+    var answerRing: @Sendable () async throws(AlarmServiceError) -> Void
+    /// A value each time a ring is answered, also for one that opened the app.
+    var ringAnswers: @Sendable () async -> AsyncStream<Void>
+
+    /// Changes the alarms that use the config too.
+    var saveConfig: @Sendable (_ config: RingConfig) async throws(AlarmServiceError) -> Void
+    /// Alarms that use the config keep their rings, as custom ones.
+    var deleteConfig: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+
+    var sync: @Sendable () async throws(AlarmServiceError) -> Void
+}
+
+extension AlarmService {
+    /// Only for `DependencyContainer`. With two of them, both would change what
+    /// iOS has at the same time.
+    static func live(
+        alarmRepository: AlarmRepository = .live(),
+        configRepository: RingConfigRepository = .live(),
+        alarmKit: AlarmKitClient = .live()
+    ) -> Self {
+        let service = LiveAlarmService(
+            alarmRepository: alarmRepository,
+            configRepository: configRepository,
+            alarmKit: alarmKit
+        )
+        return Self(
+            isAllowed: { service.isAllowed },
+            requestPermission: { try await service.requestPermission() },
+            saveAlarm: { alarm async throws(AlarmServiceError) in try await service.save(alarm) },
+            turnOn: { id async throws(AlarmServiceError) in try await service.turnOn(id: id) },
+            turnOff: { id async throws(AlarmServiceError) in try await service.turnOff(id: id) },
+            markUp: { id async throws(AlarmServiceError) in try await service.markUp(id: id) },
+            delete: { id async throws(AlarmServiceError) in try await service.delete(id: id) },
+            stopRinging: { () async throws(AlarmServiceError) in try await service.stopRinging() },
+            answerRing: { () async throws(AlarmServiceError) in try await service.answerRing() },
+            ringAnswers: { await service.ringAnswers() },
+            saveConfig: { config async throws(AlarmServiceError) in try await service.save(config) },
+            deleteConfig: { id async throws(AlarmServiceError) in try await service.deleteConfig(id: id) },
+            sync: { () async throws(AlarmServiceError) in try await service.sync() }
+        )
+    }
+}
+
+private actor LiveAlarmService {
+    private let alarmRepository: AlarmRepository
+    private let configRepository: RingConfigRepository
+    private let alarmKit: AlarmKitClient
     private var lastSync: Task<Void, Error>?
     private var answerWatcher: AsyncStream<Void>.Continuation?
     /// The answer can come before the app is there to hear it.
     private var hasMissedAnswer = false
 
-    init(
-        alarmRepository: AlarmRepositoryProtocol = AlarmRepository(),
-        configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
-        alarmKit: AlarmKitClientProtocol = AlarmKitClient()
-    ) {
+    init(alarmRepository: AlarmRepository, configRepository: RingConfigRepository, alarmKit: AlarmKitClient) {
         self.alarmRepository = alarmRepository
         self.configRepository = configRepository
         self.alarmKit = alarmKit
     }
 
     nonisolated var isAllowed: Bool {
-        alarmKit.authorizationState == .authorized
+        alarmKit.authorizationState() == .authorized
     }
 
     func requestPermission() async throws -> Bool {
@@ -79,13 +106,13 @@ actor AlarmService: AlarmServiceProtocol {
     }
 
     func turnOn(id: UUID) async throws(AlarmServiceError) {
-        try await store { try await self.alarmRepository.turnOn(id: id, at: .now) }
+        try await store { try await self.alarmRepository.turnOn(id, .now) }
     }
 
     func turnOff(id: UUID) async throws(AlarmServiceError) {
         try await store {
             try await self.refuseIfActive(id: id)
-            try await self.alarmRepository.turnOff(id: id)
+            try await self.alarmRepository.turnOff(id)
         }
     }
 
@@ -94,13 +121,13 @@ actor AlarmService: AlarmServiceProtocol {
             // Without a wake-up it's already over, and the next time to be up by
             // is another day's. That one should still ring.
             let now = Date.now
-            guard let alarm = try await self.alarmRepository.fetch(id: id),
+            guard let alarm = try await self.alarmRepository.fetch(id),
                   alarm.wakeUp(at: now) != nil,
                   let upBy = alarm.nextUpBy(after: now) else { return }
             if alarm.weekdays.isEmpty {
-                try await self.alarmRepository.turnOff(id: id)
+                try await self.alarmRepository.turnOff(id)
             } else {
-                try await self.alarmRepository.setQuiet(until: upBy, for: id)
+                try await self.alarmRepository.setQuietUntil(upBy, id)
             }
         }
     }
@@ -108,7 +135,7 @@ actor AlarmService: AlarmServiceProtocol {
     func delete(id: UUID) async throws(AlarmServiceError) {
         try await store {
             try await self.refuseIfActive(id: id)
-            try await self.alarmRepository.delete(id: id)
+            try await self.alarmRepository.delete(id)
         }
     }
 
@@ -117,7 +144,7 @@ actor AlarmService: AlarmServiceProtocol {
     func stopRinging() async throws(AlarmServiceError) {
         do {
             for ringing in try alarmKit.rings() where ringing.isRinging {
-                try alarmKit.stop(id: ringing.id)
+                try alarmKit.stop(ringing.id)
             }
         } catch {
             throw .notScheduled
@@ -146,23 +173,23 @@ actor AlarmService: AlarmServiceProtocol {
 
     func save(_ config: RingConfig) async throws(AlarmServiceError) {
         try await store {
-            var alarms = try await self.alarmRepository.fetchAll(usingConfig: config.id)
+            var alarms = try await self.alarmRepository.fetchAllUsingConfig(config.id)
             try self.refuseIfActive(alarms)
             for index in alarms.indices {
                 alarms[index].rings = config.rings
             }
-            try await self.configRepository.save(config, updating: alarms)
+            try await self.configRepository.saveUpdatingAlarms(config, alarms)
         }
     }
 
     func deleteConfig(id: UUID) async throws(AlarmServiceError) {
         try await store {
-            var alarms = try await self.alarmRepository.fetchAll(usingConfig: id)
+            var alarms = try await self.alarmRepository.fetchAllUsingConfig(id)
             try self.refuseIfActive(alarms)
             for index in alarms.indices {
                 alarms[index].plan = .custom
             }
-            try await self.configRepository.delete(id: id, updating: alarms)
+            try await self.configRepository.deleteUpdatingAlarms(id, alarms)
         }
     }
 
@@ -186,7 +213,7 @@ actor AlarmService: AlarmServiceProtocol {
     }
 
     private func refuseIfActive(id: UUID) async throws {
-        if let alarm = try await alarmRepository.fetch(id: id) {
+        if let alarm = try await alarmRepository.fetch(id) {
             try refuseIfActive([alarm])
         }
     }
@@ -219,7 +246,7 @@ actor AlarmService: AlarmServiceProtocol {
         // changed or deleted, or the user is up.
         let mayRing = Set(alarms.filter { $0.turnedOnAt != nil && !$0.isQuiet(at: now) }.flatMap(\.systemRingIds))
         for ringing in try alarmKit.rings() where ringing.isRinging && !mayRing.contains(ringing.id) {
-            try alarmKit.stop(id: ringing.id)
+            try alarmKit.stop(ringing.id)
         }
 
         let wanted = alarms.flatMap { $0.systemRings(at: now) }
@@ -231,7 +258,7 @@ actor AlarmService: AlarmServiceProtocol {
             if existing.isRinging || isAsWanted {
                 settled.insert(existing.id)
             } else {
-                try alarmKit.cancel(id: existing.id)
+                try alarmKit.cancel(existing.id)
             }
         }
 

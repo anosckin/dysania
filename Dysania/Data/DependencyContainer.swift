@@ -4,13 +4,14 @@ import Foundation
 /// iOS keeps its own copy of every ring, and it has to match what's stored
 /// whichever screen made the change.
 ///
-/// Services are actors (not @MainActor) so their work stays off the main thread.
+/// Behind each service is one actor (not @MainActor), so the work stays off the
+/// main thread.
 final class DependencyContainer: Sendable {
     static let shared = DependencyContainer()
 
-    let alarms: AlarmServiceProtocol
+    let alarms: AlarmService
 
-    init(alarms: AlarmServiceProtocol = AlarmService()) {
+    init(alarms: AlarmService = .live()) {
         self.alarms = alarms
     }
 }

@@ -28,19 +28,19 @@ final class AlarmListViewModel {
         message: "Dysania couldn't read your saved alarms. The ones that are on should still ring. Close the app and open it again."
     )
 
-    private let repository: AlarmRepositoryProtocol
-    private let configRepository: RingConfigRepositoryProtocol
-    private let hintsRepository: VolumeHintsRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: AlarmRepository
+    private let configRepository: RingConfigRepository
+    private let hintsRepository: VolumeHintsRepository
+    private let service: AlarmService
     private var alarmsWatcher: Task<Void, Never>?
     private var configsWatcher: Task<Void, Never>?
     private var hintsWatcher: Task<Void, Never>?
 
     init(
-        repository: AlarmRepositoryProtocol = AlarmRepository(),
-        configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
-        hintsRepository: VolumeHintsRepositoryProtocol = VolumeHintsRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: AlarmRepository = .live(),
+        configRepository: RingConfigRepository = .live(),
+        hintsRepository: VolumeHintsRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.repository = repository
         self.configRepository = configRepository
@@ -72,7 +72,7 @@ final class AlarmListViewModel {
     }
 
     private func refreshIsAllowed() {
-        isAllowed = service.isAllowed
+        isAllowed = service.isAllowed()
     }
 
     // MARK: - Alarm volume
@@ -155,7 +155,7 @@ final class AlarmListViewModel {
     private func turnOn(_ alarm: Alarm) async {
         guard await requestPermission() else { return }
         do throws(AlarmServiceError) {
-            try await service.turnOn(id: alarm.id)
+            try await service.turnOn(alarm.id)
         } catch {
             alertError = switch error {
             case .notSaved:
@@ -181,7 +181,7 @@ final class AlarmListViewModel {
 
     private func turnOff(_ alarm: Alarm) async {
         do throws(AlarmServiceError) {
-            try await service.turnOff(id: alarm.id)
+            try await service.turnOff(alarm.id)
         } catch {
             alertError = switch error {
             case .notSaved:
@@ -203,7 +203,7 @@ final class AlarmListViewModel {
     func delete(_ alarm: Alarm) {
         Task {
             do throws(AlarmServiceError) {
-                try await service.delete(id: alarm.id)
+                try await service.delete(alarm.id)
             } catch {
                 alertError = switch error {
                 case .notSaved:

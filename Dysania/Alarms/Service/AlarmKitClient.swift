@@ -4,47 +4,46 @@ import SwiftUI
 
 /// The copy of the rings that iOS keeps. It only passes things on. What should
 /// ring is up to `AlarmService`.
-protocol AlarmKitClientProtocol: Sendable {
-    var authorizationState: AlarmManager.AuthorizationState { get }
+struct AlarmKitClient: Sendable {
+    var authorizationState: @Sendable () -> AlarmManager.AuthorizationState
     /// iOS only asks the first time. After that this returns the earlier answer.
-    func requestAuthorization() async throws -> AlarmManager.AuthorizationState
+    var requestAuthorization: @Sendable () async throws -> AlarmManager.AuthorizationState
 
     /// Everything iOS has from this app, also what's ringing now.
-    func rings() throws -> [ScheduledRing]
+    var rings: @Sendable () throws -> [ScheduledRing]
     /// Throws `AlarmManager.AlarmError.maximumLimitReached` when iOS has no room for it.
-    func schedule(_ ring: SystemRing) async throws
-    func cancel(id: UUID) throws
+    var schedule: @Sendable (_ ring: SystemRing) async throws -> Void
+    var cancel: @Sendable (_ id: UUID) throws -> Void
     /// Ends a ring that's going off now.
-    func stop(id: UUID) throws
+    var stop: @Sendable (_ id: UUID) throws -> Void
 }
 
-struct AlarmKitClient: AlarmKitClientProtocol {
+extension AlarmKitClient {
+    static func live() -> Self {
+        Self(
+            authorizationState: {
+                AlarmManager.shared.authorizationState
+            },
+            requestAuthorization: {
+                try await AlarmManager.shared.requestAuthorization()
+            },
+            rings: {
+                try AlarmManager.shared.alarms.map(ScheduledRing.init)
+            },
+            schedule: { ring in
+                _ = try await AlarmManager.shared.schedule(id: ring.id, configuration: configuration(for: ring))
+            },
+            cancel: { id in
+                try AlarmManager.shared.cancel(id: id)
+            },
+            stop: { id in
+                try AlarmManager.shared.stop(id: id)
+            }
+        )
+    }
+
     /// As plain numbers. iOS draws the alert, and there `.accentColor` is blue.
     private static let tint = Color(Color(.accent).resolve(in: EnvironmentValues()))
-
-    var authorizationState: AlarmManager.AuthorizationState {
-        AlarmManager.shared.authorizationState
-    }
-
-    func requestAuthorization() async throws -> AlarmManager.AuthorizationState {
-        try await AlarmManager.shared.requestAuthorization()
-    }
-
-    func rings() throws -> [ScheduledRing] {
-        try AlarmManager.shared.alarms.map(ScheduledRing.init)
-    }
-
-    func schedule(_ ring: SystemRing) async throws {
-        _ = try await AlarmManager.shared.schedule(id: ring.id, configuration: Self.configuration(for: ring))
-    }
-
-    func cancel(id: UUID) throws {
-        try AlarmManager.shared.cancel(id: id)
-    }
-
-    func stop(id: UUID) throws {
-        try AlarmManager.shared.stop(id: id)
-    }
 
     private static func configuration(for ring: SystemRing) -> AlarmManager.AlarmConfiguration<RingMetadata> {
         let alert = AlarmPresentation.Alert(

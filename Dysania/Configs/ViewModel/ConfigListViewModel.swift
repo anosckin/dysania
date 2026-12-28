@@ -21,13 +21,13 @@ final class ConfigListViewModel {
         message: "Dysania couldn't read them. Your alarms still ring. Close the app and open it again."
     )
 
-    private let repository: RingConfigRepositoryProtocol
-    private let service: AlarmServiceProtocol
+    private let repository: RingConfigRepository
+    private let service: AlarmService
     private var watcherTask: Task<Void, Never>?
 
     init(
-        repository: RingConfigRepositoryProtocol = RingConfigRepository(),
-        service: AlarmServiceProtocol = DependencyContainer.shared.alarms
+        repository: RingConfigRepository = .live(),
+        service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.repository = repository
         self.service = service
@@ -58,7 +58,7 @@ final class ConfigListViewModel {
     func delete(_ config: RingConfig) {
         Task {
             do throws(AlarmServiceError) {
-                try await service.deleteConfig(id: config.id)
+                try await service.deleteConfig(config.id)
             } catch .notSaved {
                 alertError = UserFacingError(
                     title: "Couldn't Delete \(config.name)",
