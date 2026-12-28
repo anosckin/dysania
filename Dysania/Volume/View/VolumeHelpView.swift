@@ -10,11 +10,11 @@ struct VolumeHelpView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Alarm volume is an \(isPad ? "iPad" : "iPhone") setting. You can't change it in Dysania.")
-                    step(Text("Go to \(Text("Settings").bold()) > \(Text(soundsPage).bold())"))
-                    soundsRow
+                    step(Text("Go to \(Text("Settings").bold()) > \(Text("Sounds").bold())"))
+                    if !isPad { settingsList }
                     step(Text("Turn off \(Text("Match Ringtone Volume").bold()) under Alarms and Timers"))
                     step(Text("Drag the slider up until it's loud enough"))
-                    alarmVolume
+                    if isPad { splitSettings } else { SettingsPicture { soundsPage } }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -41,34 +41,67 @@ struct VolumeHelpView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var soundsRow: some View {
-        SettingsPicture(title: "Settings") {
-            SettingsPictureGroup {
-                SettingsPictureFiller(width: 90)
-                Divider()
-                HStack(spacing: 12) {
-                    Image(systemName: "speaker.wave.3.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(.pink, in: .rect(cornerRadius: 6))
-                    Text(soundsPage)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+    // MARK: - Pictures
+
+    private var settingsList: some View {
+        SettingsPicture {
+            SettingsPicturePage(title: "Settings") {
+                SettingsPictureGroup {
+                    SettingsPictureFiller(width: 90)
+                    Divider()
+                    HStack {
+                        soundsRow
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    Divider()
+                    SettingsPictureFiller(width: 60)
+                    SettingsPictureFiller(width: 110)
                 }
-                .padding(.vertical, 9)
-                Divider()
-                SettingsPictureFiller(width: 60)
-                SettingsPictureFiller(width: 110)
             }
         }
-        .padding(.leading, 20)
     }
 
-    private var alarmVolume: some View {
-        SettingsPicture(title: soundsPage) {
+    /// On iPad, Settings shows its list and the page next to each other.
+    private var splitSettings: some View {
+        SettingsPicture(width: 480) {
+            HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    SettingsPictureFiller(width: 70)
+                        .padding(.horizontal, 10)
+                    soundsRow
+                        .padding(.horizontal, 10)
+                        .background(Color.settingsSelection, in: .capsule)
+                    ForEach([50, 80, 60, 70], id: \.self) { width in
+                        SettingsPictureFiller(width: width)
+                            .padding(.horizontal, 10)
+                    }
+                }
+                .padding([.horizontal, .top], 8)
+                .frame(maxWidth: 150, maxHeight: .infinity, alignment: .top)
+                .background(Color.settingsSidebar)
+                soundsPage
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var soundsRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "speaker.wave.3.fill")
+                .font(.caption2)
+                .foregroundStyle(.white)
+                .frame(width: 24, height: 24)
+                .background(.pink, in: .rect(cornerRadius: 6))
+            Text("Sounds")
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 9)
+    }
+
+    private var soundsPage: some View {
+        SettingsPicturePage(title: "Sounds") {
             SettingsPictureGroup {
                 SettingsPictureFiller(width: 120)
             }
@@ -97,15 +130,9 @@ struct VolumeHelpView: View {
                 SettingsPictureFiller(width: 80)
             }
         }
-        .padding(.leading, 20)
     }
 
     private var isPad: Bool {
         UIDevice.current.userInterfaceIdiom == .pad
-    }
-
-    /// Settings names it differently on iPad.
-    private var soundsPage: String {
-        isPad ? "Sounds" : "Sounds & Haptics"
     }
 }
