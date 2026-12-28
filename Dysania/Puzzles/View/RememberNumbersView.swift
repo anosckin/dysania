@@ -17,7 +17,7 @@ struct RememberNumbersView: View {
     let round: PuzzleRound
 
     var body: some View {
-        PuzzleLayout(task: task, round: round) {
+        PuzzleLayout(task: Text(phase == .typing ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
             slots
         } board: {
             NumberPad(
@@ -38,12 +38,8 @@ struct RememberNumbersView: View {
         }
     }
 
-    private var task: Text {
-        guard phase == .typing else { return Text("Remember these numbers.") }
-        return switch puzzle.order {
-        case .backwards: Text("Type them backwards.")
-        case .lowToHigh: Text("Type them low to high.")
-        }
+    private var tasks: [String] {
+        ["Remember these numbers.", puzzle.order == .backwards ? "Type them backwards." : "Type them low to high."]
     }
 
     private var slots: some View {

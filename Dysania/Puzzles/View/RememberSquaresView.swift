@@ -15,8 +15,10 @@ struct RememberSquaresView: View {
     let number: Int
     let round: PuzzleRound
 
+    private let tasks = ["Remember these squares.", "Tap the same five squares."]
+
     var body: some View {
-        PuzzleLayout(task: Text(phase == .picking ? "Tap the same five squares." : "Remember these squares."), round: round) {
+        PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
             EmptyView()
         } board: {
             Grid(horizontalSpacing: 10 * size.scale, verticalSpacing: 10 * size.scale) {

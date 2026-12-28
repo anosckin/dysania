@@ -8,6 +8,8 @@ struct PuzzleLayout<Detail: View, Board: View, Action: View>: View {
     @ScaledMetric(relativeTo: .body) private var messageSize: CGFloat = 17
 
     let task: Text
+    /// What it says at another moment. The longest one decides how much room there is.
+    var otherTasks: [String] = []
     let round: PuzzleRound
     /// After a mistake there's nothing to do but look, so what to do fades. A rule that's
     /// needed again right after doesn't.
@@ -51,18 +53,29 @@ struct PuzzleLayout<Detail: View, Board: View, Action: View>: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 4) {
-            task
-                .font(.system(size: taskSize * (size.isSideways ? 0.86 : 1) * size.scale, weight: .semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-                .opacity(round.isWrong && !keepsTask ? 0.3 : 1)
-                .accessibilityAddTraits(.isHeader)
-            // Keeps its place while it's empty.
-            Text(round.message ?? " ")
+            ZStack(alignment: .topLeading) {
+                ForEach(otherTasks, id: \.self) { Text($0).hidden() }
+                task
+                    .contentTransition(.opacity)
+                    .opacity(round.isWrong && !keepsTask ? 0.3 : 1)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .font(.system(size: taskSize * (size.isSideways ? 0.86 : 1) * size.scale, weight: .semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            // Always one line high, with the message on top of it. Whatever it says, and
+            // however large the text is, the rest stays where it is.
+            Text(verbatim: " ")
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+                .overlay(alignment: .leading) {
+                    Text(round.message ?? " ")
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .contentTransition(.opacity)
+                        .accessibilityHidden(round.message == nil)
+                }
                 .font(.system(size: messageSize * size.scale))
-                .monospacedDigit()
-                .contentTransition(.opacity)
-                .accessibilityHidden(round.message == nil)
         }
         .padding(.bottom, 14 * size.scale)
         .animation(.default, value: round.message)
@@ -74,6 +87,9 @@ struct PuzzleLayout<Detail: View, Board: View, Action: View>: View {
 
     private var button: some View {
         ZStack {
+            // As tall as a button, also when there is none.
+            PuzzleButton(title: " ") {}
+                .hidden()
             if case let .wrong(canGoOn) = round.phase {
                 PuzzleButton(title: "Next", isEnabled: canGoOn, action: round.next)
             } else {
@@ -115,7 +131,9 @@ struct PuzzleButton: View {
             action()
         } label: {
             Text(title)
-                .frame(maxWidth: .infinity, minHeight: isSolid ? nil : 52)
+                // The solid one brings its own.
+                .padding(.vertical, isSolid ? 0 : 14)
+                .frame(maxWidth: .infinity)
                 .contentShape(.rect)
         }
     }

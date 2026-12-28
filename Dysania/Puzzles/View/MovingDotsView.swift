@@ -21,8 +21,10 @@ struct MovingDotsView: View {
         self.round = round
     }
 
+    private let tasks = ["Follow the three red dots.", "Tap the three that were red."]
+
     var body: some View {
-        PuzzleLayout(task: Text(phase == .picking ? "Tap the three that were red." : "Follow the three red dots."), round: round) {
+        PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
             EmptyView()
         } board: {
             TimelineView(.animation(paused: phase != .moving)) { context in
