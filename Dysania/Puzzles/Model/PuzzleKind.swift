@@ -3,6 +3,20 @@ import Foundation
 /// A kind of puzzle that can end an alarm. The raw values are what's saved, and the
 /// order is the one they're offered in.
 enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
+    enum Difficulty: Sendable {
+        case easy
+        case medium
+        case hard
+
+        var name: String {
+            switch self {
+            case .easy: "Easy"
+            case .medium: "Medium"
+            case .hard: "Hard"
+            }
+        }
+    }
+
     case missingNumber
     case movingDots
     case rememberNumbers
@@ -24,6 +38,15 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .oneLine: "One Line"
         case .whichSide: "Which Side"
         case .rememberSquares: "Remember Squares"
+        }
+    }
+
+    /// How much there is to work out. How long it takes counts too.
+    var difficulty: Difficulty {
+        switch self {
+        case .movingDots, .numbersAndLetters, .rememberSquares: .easy
+        case .missingNumber, .rememberNumbers, .whichSide: .medium
+        case .oneLine: .hard
         }
     }
 

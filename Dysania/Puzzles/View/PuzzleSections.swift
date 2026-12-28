@@ -68,6 +68,7 @@ private struct PuzzleRow: View {
     let onChange: () -> Void
     let onTry: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric private var iconWidth: CGFloat = 32
 
     var body: some View {
@@ -89,10 +90,16 @@ private struct PuzzleRow: View {
                         .font(.title3)
                         .frame(width: iconWidth)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(kind.name)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(kind.name)
+                            Spacer(minLength: 0)
+                            // Next to text that large there's no room for it.
+                            if !textSize.isAccessibilitySize { difficulty }
+                        }
                         Text(kind.about)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        if textSize.isAccessibilitySize { difficulty }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,6 +109,13 @@ private struct PuzzleRow: View {
             .accessibilityHint("Opens it to try")
         }
         .buttonStyle(.plain)
+    }
+
+    private var difficulty: some View {
+        Text(kind.difficulty.name)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .fixedSize()
     }
 }
 
