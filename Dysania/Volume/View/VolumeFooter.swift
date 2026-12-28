@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The line under the alarms that says how loud they ring. It's always there.
-/// The tip pops up under it once, and points at where to find the steps later.
+/// The link under the alarms to the steps for making them louder. It's always
+/// there. The tip pops up under it once, and points at where to find them later.
 struct VolumeFooter: View {
     let isShowingTip: Bool
     let onHelp: () -> Void
@@ -9,13 +9,9 @@ struct VolumeFooter: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) { line }
-                VStack(alignment: .leading, spacing: 2) { line }
-            }
-            .font(.footnote)
-            // The arrow hangs down from the line, over the edge of the tip.
-            .zIndex(1)
+            link
+                // The arrow hangs down from the link, over the edge of the tip.
+                .zIndex(1)
 
             if isShowingTip {
                 tip
@@ -26,13 +22,10 @@ struct VolumeFooter: View {
         .padding(.vertical, 4)
     }
 
-    @ViewBuilder
-    private var line: some View {
-        Text("Rings at your alarm volume.")
-            .foregroundStyle(.secondary)
+    private var link: some View {
         Button(action: onHelp) {
-            Text("How to Set It")
-                .fontWeight(.semibold)
+            Text("Make Sure Alarms Are Loud Enough")
+                .font(.footnote.weight(.semibold))
                 .contentShape(.rect.inset(by: -10))
         }
         .overlay(alignment: .bottom) {
@@ -48,7 +41,7 @@ struct VolumeFooter: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Make sure your alarm is loud enough")
+                    Text("Your alarm might be too quiet")
                         .font(.headline)
                     Text("The volume buttons can turn your alarm down too. You can stop that in Settings.")
                         .font(.subheadline)
