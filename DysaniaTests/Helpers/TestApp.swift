@@ -1,0 +1,33 @@
+@testable import Dysania
+import Foundation
+
+/// The app without its screens: a database of its own in memory, a clock that stands
+/// still, and iOS played by a fake.
+struct TestApp {
+    let clock: TestClock
+    let ios: FakeIOS
+    let alarms: AlarmRepository
+    let configs: RingConfigRepository
+    let hints: VolumeHintsRepository
+    let service: AlarmService
+
+    init(at now: Date, calendar: Calendar = .dublin) {
+        let local = LocalDataSource(stack: CoreDataStack(inMemory: true))
+        clock = TestClock(now, calendar: calendar)
+        ios = FakeIOS(clock: clock)
+        alarms = .live(local: local)
+        configs = .live(local: local)
+        hints = .live(local: local)
+        service = .live(alarmRepository: alarms, configRepository: configs, alarmKit: ios.client, time: clock.client)
+    }
+
+    /// The same database, with something about iOS or the storage changed.
+    func service(alarms: AlarmRepository? = nil, configs: RingConfigRepository? = nil, alarmKit: AlarmKitClient? = nil) -> AlarmService {
+        .live(
+            alarmRepository: alarms ?? self.alarms,
+            configRepository: configs ?? self.configs,
+            alarmKit: alarmKit ?? ios.client,
+            time: clock.client
+        )
+    }
+}
