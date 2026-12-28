@@ -237,17 +237,14 @@ struct PuzzlesTests {
         #expect(puzzle.line == [0, 4, 8])
     }
 
-    @Test func undoGoesBackToTheLastNumber() {
+    @Test func resettingStartsOver() {
         var puzzle = Self.snake
-        #expect(!puzzle.canUndo)
+        #expect(!puzzle.isStarted)
         _ = puzzle.drag(to: 3)
         _ = puzzle.drag(to: 7)
-        puzzle.undo()
-        #expect(puzzle.line == [0, 1, 2])
-        puzzle.undo()
-        #expect(puzzle.line == [0] && !puzzle.canUndo)
-        puzzle.undo()
-        #expect(puzzle.line == [0])
+        #expect(puzzle.isStarted)
+        puzzle.reset()
+        #expect(puzzle == Self.snake)
     }
 
     @Test func aDeadEndIsNoticed() {

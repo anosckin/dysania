@@ -26,7 +26,12 @@ struct OneLineView: View {
                 .accessibilityElement()
                 .accessibilityLabel("\(OneLine.side) by \(OneLine.side) squares")
         } action: {
-            PuzzleButton(title: "Undo", isSolid: puzzle.isStuck, isEnabled: puzzle.canUndo && round.phase == .solving, action: undo)
+            PuzzleButton(
+                title: "Reset",
+                isSolid: puzzle.isStuck,
+                isEnabled: puzzle.isStarted && round.phase == .solving,
+                action: reset
+            )
         }
     }
 
@@ -89,9 +94,8 @@ struct OneLineView: View {
                 guard isHolding, round.phase == .solving, let square = square(at: value.location) else { return }
                 switch puzzle.drag(to: square) {
                 case .moved:
-                    round.say(number, puzzle.isStuck ? "\(puzzle.emptyCount) still empty. Undo and try another way." : nil)
+                    round.say(number, puzzle.isStuck ? stuckText : nil)
                 case .last:
-                    round.say(number, nil)
                     Task { await round.solve(number) }
                 case let .tooSoon(first, then):
                     round.say(number, "\(first) comes before \(then).")
@@ -102,8 +106,12 @@ struct OneLineView: View {
             .onEnded { _ in isHolding = false }
     }
 
-    private func undo() {
-        withAnimation { puzzle.undo() }
+    private var stuckText: String {
+        puzzle.emptyCount == 1 ? "1 square is still empty." : "\(puzzle.emptyCount) squares are still empty."
+    }
+
+    private func reset() {
+        withAnimation { puzzle.reset() }
         round.say(number, nil)
     }
 

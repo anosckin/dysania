@@ -44,7 +44,7 @@ struct OneLine: Hashable, Sendable {
         !isSolved && (end == numbers.last || !Self.neighbors(of: end).contains(where: canGo))
     }
 
-    var canUndo: Bool {
+    var isStarted: Bool {
         line.count > 1
     }
 
@@ -80,11 +80,8 @@ struct OneLine: Hashable, Sendable {
         return isSolved ? .last : .moved
     }
 
-    /// Back to the last number.
-    mutating func undo() {
-        guard canUndo else { return }
-        let last = line.dropLast().lastIndex(where: numbers.contains) ?? 0
-        line = Array(line[...last])
+    mutating func reset() {
+        line = [numbers[0]]
     }
 
     /// How many of the numbers the line has been to.
