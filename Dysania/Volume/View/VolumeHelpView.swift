@@ -10,7 +10,7 @@ struct VolumeHelpView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Alarm volume is an \(isPad ? "iPad" : "iPhone") setting. You can't change it in Dysania.")
-                    step(Text("Go to \(Text("Settings").bold()) > \(Text("Sounds").bold())"))
+                    step(Text("Open the \(Text("Settings").bold()) app and go to \(Text("Sounds").bold())"))
                     if !isPad { settingsList }
                     step(Text("Turn off \(Text("Match Ringtone Volume").bold()) under Alarms and Timers"))
                     step(Text("Drag the slider up until it's loud enough"))

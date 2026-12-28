@@ -3,12 +3,12 @@ import Foundation
 extension UserFacingError {
     static let alarmsNotAllowed = UserFacingError(
         title: "Dysania Isn't Allowed to Ring",
-        message: "Allow alarms for Dysania in Settings, then try again."
+        message: "Allow alarms for Dysania in the Settings app, then try again."
     )
 
     static let couldNotAskForAlarms = UserFacingError(
         title: "Couldn't Ask to Ring",
-        message: "iOS didn't show the question. You can allow alarms for Dysania in Settings instead."
+        message: "iOS didn't show the question. You can allow alarms for Dysania in the Settings app instead."
     )
 
     static let puzzlesAreLocked = UserFacingError(

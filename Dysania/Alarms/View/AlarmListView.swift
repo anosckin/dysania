@@ -102,7 +102,7 @@ struct AlarmListView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Dysania isn't allowed to ring")
                 .font(.headline)
-            Text("None of your alarms will go off until you allow alarms in Settings.")
+            Text("None of your alarms will go off until you allow alarms in the Settings app.")
                 .foregroundStyle(.secondary)
             OpenSettingsButton()
                 .buttonStyle(SolidButtonStyle())

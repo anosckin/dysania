@@ -10,7 +10,7 @@ struct VolumeQuestionBar: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Was your alarm loud enough?")
                     .font(.headline)
-                Text("If not, you can turn it up in Settings.")
+                Text("If not, you can turn it up in the Settings app.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

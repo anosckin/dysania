@@ -54,7 +54,7 @@ struct VolumeFooter: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your alarm might be too quiet")
                         .font(.headline)
-                    Text("The volume buttons can turn your alarm down too. You can stop that in Settings.")
+                    Text("The volume buttons can turn your alarm down too. You can stop that in the Settings app.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
