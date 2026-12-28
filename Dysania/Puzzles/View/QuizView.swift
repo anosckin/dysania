@@ -1,0 +1,123 @@
+import SwiftUI
+
+/// What it takes to end the alarms that have started ringing.
+struct QuizView: View {
+    @State private var viewModel = QuizViewModel()
+
+    let onStopped: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        @Bindable var viewModel = viewModel
+
+        NavigationStack {
+            Group {
+                switch viewModel.viewState {
+                case .idle, .loading:
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .loaded:
+                    content
+                case let .error(error):
+                    ErrorStateView(error: error)
+                }
+            }
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if !isDone {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Not Now", action: onClose)
+                    }
+                    .flat()
+                    ToolbarItem(placement: .principal) { title }
+                }
+            }
+        }
+        .animation(.default, value: viewModel.step)
+        .errorAlert($viewModel.alertError)
+        .onChange(of: isDone) { _, isDone in
+            if isDone { onStopped() }
+        }
+        .task { await viewModel.setup() }
+    }
+
+    private var isDone: Bool {
+        if case .done = viewModel.step { return true }
+        return false
+    }
+
+    private var title: some View {
+        TimelineView(.everyMinute) { context in
+            PuzzleTitle(
+                title: viewModel.step == .solving ? "\(viewModel.left) to solve" : "All solved",
+                subtitle: viewModel.ringsLeftText(at: context.date)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.step {
+        case .solving:
+            if let round = viewModel.round { PuzzleView(round: round) }
+        case .stillRinging:
+            PuzzleEnd(title: "You Solved Them All", text: "The rings are still on.", button: "Stop the Rings") {
+                Task { await viewModel.stopRings() }
+            }
+        case let .done(nextRing):
+            PuzzleEnd(title: "The Rings Are Off", text: viewModel.nextRingText(nextRing), button: "Done", action: onClose)
+        }
+    }
+}
+
+/// Two lines in the bar: what's left and what that is for.
+struct PuzzleTitle: View {
+    let title: String
+    let subtitle: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(title)
+                .font(.headline)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .monospacedDigit()
+        .contentTransition(.numericText())
+        .animation(.default, value: title)
+        .animation(.default, value: subtitle)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// After the last puzzle. The button is where the puzzles had theirs.
+struct PuzzleEnd: View {
+    let title: String
+    let text: String
+    let button: String
+    let action: () -> Void
+
+    var body: some View {
+        GeometryReader { proxy in
+            VStack(alignment: .leading, spacing: 24) {
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title)
+                        .font(.largeTitle.bold())
+                    Text(text)
+                        .font(.title3)
+                }
+                PuzzleButton(title: button, action: action)
+                if PuzzleSize(fitting: proxy.size).isCentered { Spacer(minLength: 0) }
+            }
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal)
+        .padding(.bottom, 8)
+        .transition(.opacity)
+    }
+}

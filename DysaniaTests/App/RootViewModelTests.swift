@@ -3,7 +3,7 @@ import Foundation
 import Synchronization
 import Testing
 
-/// What's below every screen: "I'm Up", the problems and the volume question. It's
+/// What's below every screen: "I'm Up", the quiz and the volume question. It's
 /// 10 March in Dublin, and alarms are for 7:00 with rings from 6:50.
 @MainActor @Suite(.timeLimit(.minutes(1)))
 struct RootViewModelTests {
@@ -69,7 +69,7 @@ struct RootViewModelTests {
         let wakeUp = try #require(alarm.wakeUp(at: app.clock.now, calendar: calendar))
         await root.markUp(wakeUp)
         #expect(try await app.alarms.fetch(alarm.id)?.turnedOnAt == nil)
-        #expect(!root.isPresentingProblems && root.alertError == nil)
+        #expect(!root.isPresentingQuiz && root.alertError == nil)
         // It never rang, so nobody knows how loud it was.
         #expect(try await hints()?.question == .waiting)
     }
@@ -79,8 +79,7 @@ struct RootViewModelTests {
         let root = root(service: .unexpected)
         let wakeUp = try #require(alarm.wakeUp(at: calendar.at(3, 10, 6, 50), calendar: calendar))
         await root.markUp(wakeUp)
-        #expect(root.isPresentingProblems)
-        #expect(root.problemsAlarmId == alarm.id)
+        #expect(root.isPresentingQuiz)
     }
 
     @Test func ringsThatCouldntBeStoppedAreReported() async throws {
@@ -102,14 +101,13 @@ struct RootViewModelTests {
         return service
     }
 
-    @Test func theProblemsOpenByThemselves() async throws {
+    @Test func theQuizOpensByItself() async throws {
         let alarm = try await saved(.sample(turnedOnAt: app.clock.now))
         app.clock.move(to: calendar.at(3, 10, 6, 50))
         // Nothing was loaded yet, like when the ring opens the app.
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(root.isPresentingProblems)
-        #expect(root.problemsAlarmId == alarm.id)
+        #expect(root.isPresentingQuiz)
         #expect(try await hints()?.question == .waiting)
     }
 
@@ -118,31 +116,112 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 7))
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(!root.isPresentingProblems)
+        #expect(!root.isPresentingQuiz)
         #expect(try await hints()?.question == .showing)
     }
 
     /// Up by 7:30 rang at 6:30 and rings again at 7:00. Up by 7:00 hasn't started, but
     /// its first ring is sooner.
     @Test func itsForAnAlarmThatRangAndNotTheNextOne() async throws {
-        let rang = try await saved(.sample(upBy: .at(7, 30), rings: [60, 30, 0], turnedOnAt: app.clock.now))
+        _ = try await saved(.sample(upBy: .at(7, 30), rings: [60, 30, 0], turnedOnAt: app.clock.now))
         _ = try await saved(.sample(turnedOnAt: app.clock.now))
         app.clock.move(to: calendar.at(3, 10, 6, 31))
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(root.isPresentingProblems)
-        #expect(root.problemsAlarmId == rang.id)
+        #expect(root.isPresentingQuiz)
         #expect(try await hints()?.question == .waiting)
     }
 
-    @Test func problemsBeingSolvedDontStartOver() async throws {
-        _ = try await saved(.sample(turnedOnAt: app.clock.now))
-        let solving = Alarm.sample(upBy: .at(7, 5), turnedOnAt: app.clock.now)
+    /// Another alarm rang while the quiz was open. Solving it ends that one too.
+    @Test func aQuizBeingSolvedDoesntStartOver() async throws {
+        let alarm = try await saved(.sample(turnedOnAt: app.clock.now))
         app.clock.move(to: calendar.at(3, 10, 6, 56))
         let root = root(service: answered)
-        try await root.markUp(#require(solving.wakeUp(at: app.clock.now, calendar: calendar)))
+        try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
+        let number = root.quizNumber
         await root.followRingAnswers()
-        #expect(root.problemsAlarmId == solving.id)
+        #expect(root.isPresentingQuiz && root.quizNumber == number)
+    }
+
+    /// It was left open, saying that the rings are off.
+    @Test func aQuizThatIsOverMakesRoomForTheNext() async throws {
+        let root = try await rootWithOpenQuiz()
+        root.quizEnded()
+        let number = root.quizNumber
+        app.clock.move(to: calendar.at(3, 10, 6, 55))
+        await root.followRingAnswers()
+        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+    }
+
+    /// Solved in part and never closed. Today's starts from the beginning.
+    @Test func yesterdaysQuizStartsOver() async throws {
+        let root = try await rootWithOpenQuiz()
+        let number = root.quizNumber
+        app.clock.move(to: calendar.at(3, 11, 6, 50))
+        await root.followRingAnswers()
+        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+    }
+
+    /// Both happen at once when a ring opens the app. It mustn't go on with the old screen.
+    @Test func yesterdaysQuizStartsOverAlsoWhenTheAppOpensFirst() async throws {
+        let root = try await rootWithOpenQuiz()
+        root.quizEnded()
+        let number = root.quizNumber
+        app.clock.move(to: calendar.at(3, 11, 6, 50))
+        await root.appBecameActive()
+        await root.followRingAnswers()
+        #expect(root.isPresentingQuiz && root.quizNumber > number)
+        // The question from yesterday is still there after today's quiz.
+        await root.appWentToBackground()
+        #expect(try await hints()?.question == .showing)
+    }
+
+    @Test func openingTheAppClosesYesterdaysQuiz() async throws {
+        let root = try await rootWithOpenQuiz()
+        app.clock.move(to: calendar.at(3, 10, 6, 58))
+        await root.appBecameActive()
+        #expect(root.isPresentingQuiz)
+        app.clock.move(to: calendar.at(3, 11, 6, 52))
+        await root.appBecameActive()
+        #expect(!root.isPresentingQuiz)
+    }
+
+    /// The quiz covers the question, so it would be gone without anyone having seen it.
+    @Test func theVolumeQuestionWaitsForTheQuizToClose() async throws {
+        let root = try await rootWithOpenQuiz()
+        root.quizEnded()
+        #expect(try await hints()?.question == .waiting)
+        await root.closeQuiz()
+        #expect(!root.isPresentingQuiz)
+        #expect(try await hints()?.question == .showing)
+    }
+
+    @Test func notNowAsksNothing() async throws {
+        let root = try await rootWithOpenQuiz()
+        await root.closeQuiz()
+        #expect(!root.isPresentingQuiz)
+        #expect(try await hints()?.question == .waiting)
+    }
+
+    /// What's open below would come back after the quiz.
+    @Test func theQuizClosesWhatIsOpen() async throws {
+        let alarm = try await saved(.sample(turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 52))
+        let root = root()
+        root.isPresentingVolumeHelp = true
+        root.alertError = .puzzlesAreLocked
+        try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
+        #expect(root.isPresentingQuiz && !root.isPresentingVolumeHelp && root.alertError == nil)
+    }
+
+    /// For an alarm that rings every day at 6:50. It's 6:52 on 10 March.
+    private func rootWithOpenQuiz() async throws -> RootViewModel {
+        let alarm = try await saved(.sample(weekdays: .everyDay, turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 52))
+        let root = root(service: answered)
+        try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
+        #expect(root.isPresentingQuiz)
+        return root
     }
 
     @Test func anAnswerWithUnreadableAlarmsDoesNothing() async {
@@ -150,7 +229,7 @@ struct RootViewModelTests {
         alarms.fetchAll = { throw Broken() }
         let root = root(alarms: alarms, hints: .unexpected, service: answered)
         await root.followRingAnswers()
-        #expect(!root.isPresentingProblems && root.alertError == nil)
+        #expect(!root.isPresentingQuiz && root.alertError == nil)
     }
 
     @Test func unreadableAlarmsAreLeftToTheList() async {

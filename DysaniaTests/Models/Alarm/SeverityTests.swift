@@ -17,26 +17,15 @@ struct SeverityTests {
         }
     }
 
-    @Test func harderStartsEarlierRingsMoreAndAsksMore() {
+    @Test func harderStartsEarlierAndRingsMore() {
         for (easier, harder) in [(Severity.mild, Severity.moderate), (.moderate, .severe)] {
             #expect(harder.rings[0] > easier.rings[0])
             #expect(harder.rings.count > easier.rings.count)
-            #expect(harder.problemCount > easier.problemCount)
         }
-        #expect(Severity.mild.problemCount == 1)
     }
 
     /// They're in people's databases.
     @Test func theSavedNamesStayTheSame() {
         #expect(Severity.allCases.map(\.rawValue) == ["mild", "moderate", "severe"])
-    }
-
-    @Test func customRingsAndConfigsAskTheMiddleAmount() {
-        for severity in Severity.allCases {
-            #expect(Alarm.sample(plan: .severity(severity), turnedOnAt: nil).problemCount == severity.problemCount)
-        }
-        for plan in [RingPlan.custom, .config(id: UUID())] {
-            #expect(Alarm.sample(plan: plan, turnedOnAt: nil).problemCount == Severity.moderate.problemCount)
-        }
     }
 }

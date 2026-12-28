@@ -5,10 +5,13 @@ import Observation
 final class RootViewModel {
     let router = Router()
     var alertError: UserFacingError?
-    var isPresentingProblems = false
+    private(set) var isPresentingQuiz = false
+    /// Goes up every time, so a quiz never carries on with the screen of the last one.
+    private(set) var quizNumber = 1
+    private var isQuizOver = false
+    private var quizOpenedAt = Date.distantPast
     var isPresentingVolumeHelp = false
     private(set) var isAskingAboutVolume = false
-    private(set) var problemsAlarmId: UUID?
     private var alarms: [Alarm] = []
 
     private let repository: AlarmRepository
@@ -49,11 +52,12 @@ final class RootViewModel {
                 // The alarms can't be read. The alarm list says so.
                 continue
             }
-            // Not while some are being solved, so they don't start over.
-            guard !isPresentingProblems else { continue }
+            // Not while one is being solved, so it doesn't start over. Solving it ends
+            // this alarm too.
+            guard !isPresentingQuiz || isQuizOver || isQuizOld else { continue }
             // Another alarm can ring sooner without having started yet.
-            if let wakeUp = wakeUps(at: time.now()).first(where: \.hasRung) {
-                presentProblems(for: wakeUp)
+            if wakeUps(at: time.now()).contains(where: \.hasRung) {
+                presentQuiz()
             } else {
                 // That was the last ring, so there's nothing to solve.
                 await askAboutVolume()
@@ -61,9 +65,32 @@ final class RootViewModel {
         }
     }
 
-    private func presentProblems(for wakeUp: WakeUp) {
-        problemsAlarmId = wakeUp.alarmId
-        isPresentingProblems = true
+    private func presentQuiz() {
+        // The last one may still be there, saying that the rings are off, or fading out.
+        quizNumber += 1
+        isQuizOver = false
+        quizOpenedAt = time.now()
+        isPresentingQuiz = true
+        // They'd come back once it's closed.
+        isPresentingVolumeHelp = false
+        alertError = nil
+    }
+
+    /// From another day, when it was left open without solving it.
+    private var isQuizOld: Bool {
+        !PuzzleSettings.isSameMorning(quizOpenedAt, time.now())
+    }
+
+    /// The puzzles are solved and the rings are off. The screen that says so stays.
+    func quizEnded() {
+        isQuizOver = true
+    }
+
+    /// "Not Now", or "Done" at the end.
+    func closeQuiz() async {
+        isPresentingQuiz = false
+        // Not before, because the quiz covers it.
+        if isQuizOver { await askAboutVolume() }
     }
 
     /// The one to be up by first, when there are more.
@@ -79,7 +106,7 @@ final class RootViewModel {
     /// One tap is enough for waking up early. Once it has rung, it takes more.
     func markUp(_ wakeUp: WakeUp) async {
         guard !wakeUp.hasRung else {
-            presentProblems(for: wakeUp)
+            presentQuiz()
             return
         }
         do throws(AlarmServiceError) {
@@ -130,6 +157,8 @@ final class RootViewModel {
 
     /// Ignoring them is an answer too. They don't come back.
     func appWentToBackground() async {
+        // Nobody can ignore what the quiz covers.
+        guard !isPresentingQuiz else { return }
         // Quiet on purpose: the worst that happens is seeing one of them again.
         try? await hintsRepository.closeAll()
     }
@@ -139,6 +168,7 @@ final class RootViewModel {
     /// iOS may have been told to allow alarms in the meantime, or the quiet
     /// after "I'm Up" is over.
     func appBecameActive() async {
+        if isPresentingQuiz, isQuizOld { await closeQuiz() }
         do throws(AlarmServiceError) {
             try await service.sync()
         } catch {

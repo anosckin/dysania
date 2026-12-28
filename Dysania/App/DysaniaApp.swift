@@ -14,10 +14,37 @@ struct RootView: View {
     @State private var viewModel = RootViewModel()
 
     var body: some View {
+        // Instead of the app and not on top of it. A ring can come while a sheet is open,
+        // and iOS shows nothing over a sheet. This way it closes, and the quiz is there.
+        ZStack {
+            if viewModel.isPresentingQuiz {
+                QuizView(onStopped: viewModel.quizEnded) {
+                    Task { await viewModel.closeQuiz() }
+                }
+                .id(viewModel.quizNumber)
+            } else {
+                home
+            }
+        }
+        .animation(.default, value: viewModel.isPresentingQuiz)
+        .environment(viewModel.router)
+        .task { await viewModel.followAlarms() }
+        .task { await viewModel.followRingAnswers() }
+        .task { await viewModel.followVolumeHints() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active: Task { await viewModel.appBecameActive() }
+            case .background: Task { await viewModel.appWentToBackground() }
+            default: break
+            }
+        }
+    }
+
+    private var home: some View {
         @Bindable var viewModel = viewModel
         @Bindable var router = viewModel.router
 
-        NavigationStack(path: $router.path) {
+        return NavigationStack(path: $router.path) {
             AlarmListView()
                 .navigationDestination(for: Router.Destination.self) { destination in
                     switch destination {
@@ -49,27 +76,9 @@ struct RootView: View {
                 .animation(.default, value: viewModel.isAskingAboutVolume)
             }
         }
-        .sheet(isPresented: $viewModel.isPresentingProblems) {
-            if let alarmId = viewModel.problemsAlarmId {
-                ProblemsView(alarmId: alarmId) {
-                    Task { await viewModel.askAboutVolume() }
-                }
-            }
-        }
         .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
             VolumeHelpView()
         }
-        .environment(viewModel.router)
         .errorAlert($viewModel.alertError)
-        .task { await viewModel.followAlarms() }
-        .task { await viewModel.followRingAnswers() }
-        .task { await viewModel.followVolumeHints() }
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            switch phase {
-            case .active: Task { await viewModel.appBecameActive() }
-            case .background: Task { await viewModel.appWentToBackground() }
-            default: break
-            }
-        }
     }
 }
