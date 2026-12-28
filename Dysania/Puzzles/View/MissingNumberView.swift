@@ -34,6 +34,7 @@ struct MissingNumberView: View {
         .accessibilityElement()
         .accessibilityLabel("\(puzzle.factor) times what, plus \(puzzle.addend), is \(puzzle.total)?")
         .accessibilityValue(digits.map(String.init).joined())
+        .frame(maxHeight: size.spareHeight)
     }
 
     private func check() {

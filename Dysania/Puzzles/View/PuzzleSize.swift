@@ -23,6 +23,12 @@ struct PuzzleSize: Equatable {
         353 * scale
     }
 
+    /// As the `maxHeight` of a part, that part gets the height that's left over. Only on an
+    /// iPhone held upright. On its side there is none, and on iPad it goes around the puzzle.
+    var spareHeight: CGFloat? {
+        isSideways || isCentered ? nil : .infinity
+    }
+
     /// For puzzles that use all the room there is, before it's scaled.
     var room: SIMD2<Double> {
         isSideways ? [400, 296] : [353, 430]

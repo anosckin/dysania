@@ -25,6 +25,7 @@ struct OneLineView: View {
                 .gesture(drag)
                 .accessibilityElement()
                 .accessibilityLabel("\(OneLine.side) by \(OneLine.side) squares")
+                .frame(maxHeight: size.spareHeight)
         } action: {
             PuzzleButton(
                 title: "Reset",

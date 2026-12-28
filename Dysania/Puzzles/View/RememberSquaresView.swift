@@ -31,6 +31,7 @@ struct RememberSquaresView: View {
                 }
             }
             .frame(width: size.square, height: size.square)
+            .frame(maxHeight: size.spareHeight)
         } action: {
             if phase == .picking {
                 PuzzleButton(title: "Check", isEnabled: picked.count == RememberSquares.count, action: check)

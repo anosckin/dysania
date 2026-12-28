@@ -36,14 +36,19 @@ struct PuzzleLayout<Detail: View, Board: View, Action: View>: View {
             .padding(.bottom, 8)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: 0)
+                // Only what the puzzle has no use for, so what to do is on top if it can be.
+                Spacer(minLength: 8)
+                    .layoutPriority(-1)
                 words
                 detail
                 board
                     .frame(width: size.width)
                 button
                     .padding(.top, 16)
-                if size.isCentered { Spacer(minLength: 0) }
+                if size.isCentered {
+                    Spacer(minLength: 0)
+                        .layoutPriority(-1)
+                }
             }
             .frame(width: size.width)
             .frame(maxWidth: .infinity)

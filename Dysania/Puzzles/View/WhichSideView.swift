@@ -26,7 +26,11 @@ struct WhichSideView: View {
                     .frame(width: 1)
                 side(.right)
             }
-            .frame(width: size.area.width, height: size.area.height * (size.isSideways ? 1 : 0.9))
+            // Without a height, the sides take all there is.
+            .frame(
+                width: size.area.width,
+                height: size.spareHeight == nil ? size.area.height * (size.isSideways ? 1 : 0.9) : nil
+            )
         } action: {
             Text(puzzle.done == 0 ? "\(WhichSide.count) in a row" : "\(puzzle.done) of \(WhichSide.count) in a row")
                 .monospacedDigit()
