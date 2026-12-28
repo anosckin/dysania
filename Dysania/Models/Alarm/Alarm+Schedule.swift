@@ -21,23 +21,34 @@ extension Alarm {
 
     /// `nil` unless it's about to start ringing or already has.
     func wakeUp(at now: Date, calendar: Calendar = .current) -> WakeUp? {
-        guard !isQuiet(at: now),
-              let end = nextUpBy(after: now, calendar: calendar),
-              let first = rings.first else { return nil }
-        guard now >= end.earlier(by: first + WakeUp.headStart) else { return nil }
-        let dates = rings.map(end.earlier(by:))
+        guard !isQuiet(at: now), let end = nextUpBy(after: now, calendar: calendar) else { return nil }
+        let dates = ringDates(before: end, calendar: calendar).map(\.date)
+        guard let first = dates.first, now >= first.earlier(by: WakeUp.headStart) else { return nil }
         let left = dates.filter { $0 > now }
-        guard !left.isEmpty, let turnedOnAt else { return nil }
-        // An alarm set for ten minutes from now skipped its early rings. They
-        // don't count, so a mistake can still be undone.
-        let hasRung = dates.contains { $0 > turnedOnAt && $0 <= now }
-        return WakeUp(alarmId: id, upBy: upBy, ringsLeft: left, hasRung: hasRung)
+        guard !left.isEmpty else { return nil }
+        return WakeUp(alarmId: id, upBy: upBy, ringsLeft: left, hasRung: left.count < dates.count)
     }
 
     /// Part of the way through its rings. It can't be changed then, and only
     /// "I'm Up" ends it.
     func isActive(at now: Date, calendar: Calendar = .current) -> Bool {
         wakeUp(at: now, calendar: calendar)?.hasRung ?? false
+    }
+
+    /// The rings that lead up to that time, soonest first. Each is looked up on the
+    /// clock, because that's all iOS is told. Counting back the minutes is an hour off
+    /// when the clocks change in between.
+    private func ringDates(before end: Date, calendar: Calendar) -> [(ring: Int, date: Date)] {
+        guard let turnedOnAt else { return [] }
+        // An alarm set for ten minutes from now skipped its early rings. They don't
+        // count, so a mistake can still be undone. No ring is more than 12 hours
+        // before the end, so from 18 hours before it each time comes only once.
+        let start = max(turnedOnAt, end.addingTimeInterval(-18 * 60 * 60))
+        return rings.compactMap { ring in
+            guard let date = upBy.earlier(by: ring).next(after: start, calendar: calendar), date <= end else { return nil }
+            return (ring, date)
+        }
+        .sorted { $0.date < $1.date }
     }
 
     // MARK: - What iOS should have
@@ -50,22 +61,23 @@ extension Alarm {
     func systemRings(at now: Date, calendar: Calendar = .current) -> [SystemRing] {
         guard let turnedOnAt else { return [] }
         if weekdays.isEmpty {
-            return upBy.next(after: turnedOnAt, calendar: calendar).map { onceRings(before: $0, at: now) } ?? []
+            guard let end = upBy.next(after: turnedOnAt, calendar: calendar) else { return [] }
+            return onceRings(before: end, at: now, calendar: calendar)
         }
         return rings.flatMap { weeklyRings(for: $0, at: now, calendar: calendar) }
     }
 
-    private func onceRings(before end: Date, at now: Date) -> [SystemRing] {
-        rings.compactMap { ring in
-            let date = end.earlier(by: ring)
-            guard date > now.addingTimeInterval(-SystemRing.latest) else { return nil }
-            return SystemRing(
-                id: SystemRing.id(alarmId: id, ring: ring),
-                schedule: .once(upBy.earlier(by: ring)),
-                title: title(for: ring),
-                isDue: date <= now
-            )
-        }
+    private func onceRings(before end: Date, at now: Date, calendar: Calendar) -> [SystemRing] {
+        ringDates(before: end, calendar: calendar)
+            .filter { $0.date > now.addingTimeInterval(-SystemRing.latest) }
+            .map { ring, date in
+                SystemRing(
+                    id: SystemRing.id(alarmId: id, ring: ring),
+                    schedule: .once(upBy.earlier(by: ring)),
+                    title: title(for: ring),
+                    isDue: date <= now
+                )
+            }
     }
 
     /// iOS can't skip one day of a repeating alarm. So a ring that has to stay
