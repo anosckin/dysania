@@ -51,7 +51,8 @@ final class RootViewModel {
             }
             // Not while some are being solved, so they don't start over.
             guard !isPresentingProblems else { continue }
-            if let wakeUp = wakeUp(at: time.now()), wakeUp.hasRung {
+            // Another alarm can ring sooner without having started yet.
+            if let wakeUp = wakeUps(at: time.now()).first(where: \.hasRung) {
                 presentProblems(for: wakeUp)
             } else {
                 // That was the last ring, so there's nothing to solve.
@@ -67,8 +68,12 @@ final class RootViewModel {
 
     /// The one to be up by first, when there are more.
     func wakeUp(at now: Date) -> WakeUp? {
+        wakeUps(at: now).first
+    }
+
+    private func wakeUps(at now: Date) -> [WakeUp] {
         let calendar = time.calendar()
-        return alarms.compactMap { $0.wakeUp(at: now, calendar: calendar) }.min { $0.ringsLeft[0] < $1.ringsLeft[0] }
+        return alarms.compactMap { $0.wakeUp(at: now, calendar: calendar) }.sorted { $0.ringsLeft[0] < $1.ringsLeft[0] }
     }
 
     /// One tap is enough for waking up early. Once it has rung, it takes more.
