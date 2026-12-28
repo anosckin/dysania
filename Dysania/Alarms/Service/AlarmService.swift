@@ -266,7 +266,8 @@ private actor LiveAlarmService {
         for existing in try alarmKit.rings() {
             // Checked for `nil`, because a ring that isn't wanted has no schedule here either.
             let isAsWanted = existing.schedule != nil && existing.schedule == wantedSchedules[existing.id]
-            if existing.isRinging || isAsWanted {
+            let isLate = mayRing.contains(existing.id) && existing.isDue(at: now)
+            if existing.isRinging || isAsWanted || isLate {
                 settled.insert(existing.id)
             } else {
                 try alarmKit.cancel(existing.id)
