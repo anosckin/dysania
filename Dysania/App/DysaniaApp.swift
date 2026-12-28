@@ -49,6 +49,7 @@ struct RootView: View {
                 .navigationDestination(for: Router.Destination.self) { destination in
                     switch destination {
                     case .configs: ConfigListView()
+                    case .puzzles: PuzzleListView()
                     }
                 }
         }

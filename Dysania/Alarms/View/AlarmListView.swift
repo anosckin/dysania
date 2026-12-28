@@ -32,6 +32,17 @@ struct AlarmListView: View {
         .navigationTitle("Alarms")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
+            // On its own side. With three on the right, the title isn't in the middle.
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    router.navigate(to: .puzzles)
+                } label: {
+                    Image(systemName: "puzzlepiece")
+                }
+                .accessibilityLabel("Puzzles")
+            }
+            .flat()
+
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
                     router.navigate(to: .configs)

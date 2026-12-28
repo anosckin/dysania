@@ -7,6 +7,7 @@ final class Router {
 
     enum Destination: Hashable {
         case configs
+        case puzzles
     }
 
     func navigate(to destination: Destination) {
