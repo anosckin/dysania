@@ -50,10 +50,11 @@ struct OneLineView: View {
             Path { path in
                 path.addLines(puzzle.line.map(center))
             }
-            .stroke(.primary, style: StrokeStyle(lineWidth: side * 0.42, lineCap: .round, lineJoin: .round))
+            // Both ends are under a circle. Round ends would show as a thin red edge around it.
+            .stroke(.tint, style: StrokeStyle(lineWidth: side * 0.42, lineJoin: .round))
 
             Circle()
-                .fill(.tint)
+                .fill(.primary)
                 .frame(width: side * 0.42)
                 .position(center(of: puzzle.end))
 
@@ -63,18 +64,17 @@ struct OneLineView: View {
 
     private func number(_ index: Int) -> some View {
         let square = puzzle.numbers[index]
-        let isEnd = puzzle.end == square
         let isDone = puzzle.line.contains(square)
 
         return Text(verbatim: "\(index + 1)")
             .font(.system(size: side * 0.32, weight: .semibold))
-            .foregroundStyle(isEnd ? AnyShapeStyle(.white) : isDone ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
+            .foregroundStyle(isDone ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
             .frame(width: side * 0.6, height: side * 0.6)
             .background {
-                Circle().fill(isEnd ? AnyShapeStyle(.tint) : isDone ? AnyShapeStyle(.primary) : AnyShapeStyle(.background))
+                Circle().fill(isDone ? AnyShapeStyle(.primary) : AnyShapeStyle(.background))
             }
             .overlay {
-                Circle().strokeBorder(isEnd ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary), lineWidth: 2)
+                Circle().strokeBorder(.primary, lineWidth: 2)
             }
             .position(center(of: square))
     }
