@@ -27,7 +27,6 @@ struct RootView: View {
             }
         }
         .animation(.default, value: viewModel.isPresentingQuiz)
-        .environment(viewModel.router)
         .task { await viewModel.followAlarms() }
         .task { await viewModel.followRingAnswers() }
         .task { await viewModel.followVolumeHints() }
@@ -42,44 +41,45 @@ struct RootView: View {
 
     private var home: some View {
         @Bindable var viewModel = viewModel
-        @Bindable var router = viewModel.router
 
-        return NavigationStack(path: $router.path) {
-            AlarmListView()
-                .navigationDestination(for: Router.Destination.self) { destination in
-                    switch destination {
-                    case .configs: ConfigListView()
-                    case .puzzles: PuzzleListView()
-                    }
-                }
-        }
-        .safeAreaInset(edge: .bottom) {
-            // Below every screen, so "I'm Up" is there wherever the app was left.
-            TimelineView(.everyMinute) { context in
-                let wakeUp = viewModel.wakeUp(at: context.date)
-                VStack(spacing: 0) {
-                    if viewModel.isAskingAboutVolume {
-                        VolumeQuestionBar(
-                            onTooQuiet: { Task { await viewModel.answerTooQuiet() } },
-                            onLoudEnough: { Task { await viewModel.answerLoudEnough() } }
-                        )
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                    if let wakeUp {
-                        WakeUpBar(wakeUp: wakeUp) {
-                            Task { await viewModel.markUp(wakeUp) }
-                        }
-                        .id(wakeUp.alarmId)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                }
-                .animation(.default, value: wakeUp)
-                .animation(.default, value: viewModel.isAskingAboutVolume)
+        return TabView(selection: $viewModel.selectedTab) {
+            Tab("Alarms", systemImage: "alarm.fill", value: .alarms) {
+                NavigationStack { AlarmListView() }
+                    .safeAreaInset(edge: .bottom) { bars }
+            }
+            Tab("Settings", systemImage: "gearshape.fill", value: .settings) {
+                NavigationStack { SettingsView() }
+                    .safeAreaInset(edge: .bottom) { bars }
             }
         }
         .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
             VolumeHelpView()
         }
         .errorAlert($viewModel.alertError)
+    }
+
+    /// In both tabs, so "I'm Up" is there wherever the app was left.
+    private var bars: some View {
+        TimelineView(.everyMinute) { context in
+            let wakeUp = viewModel.wakeUp(at: context.date)
+            VStack(spacing: 0) {
+                if viewModel.isAskingAboutVolume {
+                    VolumeQuestionBar(
+                        onTooQuiet: { Task { await viewModel.answerTooQuiet() } },
+                        onLoudEnough: { Task { await viewModel.answerLoudEnough() } }
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                if let wakeUp {
+                    WakeUpBar(wakeUp: wakeUp) {
+                        Task { await viewModel.markUp(wakeUp) }
+                    }
+                    .id(wakeUp.alarmId)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.default, value: wakeUp)
+            .animation(.default, value: viewModel.isAskingAboutVolume)
+        }
     }
 }

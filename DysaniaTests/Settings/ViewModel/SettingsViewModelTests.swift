@@ -1,0 +1,204 @@
+@testable import Dysania
+import Foundation
+import Synchronization
+import Testing
+
+/// The alarm rings at 6:50, 6:55 and 7:00 on 10 March in Dublin.
+@MainActor @Suite(.timeLimit(.minutes(1)))
+struct SettingsViewModelTests {
+    private let calendar = Calendar.dublin
+    private let app = TestApp(at: Calendar.dublin.at(3, 9, 22))
+    private let config = RingConfig(id: UUID(), name: "No Excuses", rings: [10, 5, 0])
+
+    private func settings(
+        configs: RingConfigRepository? = nil,
+        puzzles: PuzzleSettingsRepository? = nil,
+        alarms: AlarmRepository? = nil,
+        alarmService: AlarmService? = nil,
+        puzzleService: PuzzleService? = nil
+    ) -> SettingsViewModel {
+        SettingsViewModel(
+            configRepository: configs ?? app.configs,
+            puzzleRepository: puzzles ?? app.puzzleSettings,
+            alarmRepository: alarms ?? app.alarms,
+            alarmService: alarmService ?? app.service,
+            puzzleService: puzzleService ?? app.puzzles,
+            time: app.clock.client
+        )
+    }
+
+    private func loaded(_ settings: SettingsViewModel) async throws {
+        await settings.setup()
+        try await eventually("the settings") { if case .loaded = settings.viewState { true } else { false } }
+    }
+
+    private func title(_ settings: SettingsViewModel) -> String? {
+        if case let .error(error) = settings.viewState { error.title } else { nil }
+    }
+
+    // MARK: - Loading
+
+    @Test func itLoadsAndFollowsTheConfigs() async throws {
+        let soft = RingConfig(id: UUID(), name: "Soft Start", rings: [0])
+        try await app.service.saveConfig(soft)
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.configs == [soft])
+        try await app.service.saveConfig(config)
+        try await eventually("the new config") { settings.configs == [config, soft] }
+        try await app.service.deleteConfig(soft.id)
+        try await eventually("the config to go") { settings.configs == [config] }
+    }
+
+    @Test func itLoadsOnlyOnce() async {
+        let reads = Mutex(0)
+        var configs = app.configs
+        configs.fetchAll = { reads.withLock { $0 += 1 }; return [] }
+        let settings = settings(configs: configs)
+        await settings.setup()
+        await settings.setup()
+        #expect(reads.withLock { $0 } == 1)
+    }
+
+    @Test func whatCantBeReadIsReported() async throws {
+        var configs = RingConfigRepository.unexpected
+        configs.fetchAll = { throw Broken() }
+        var alarms = AlarmRepository.unexpected
+        alarms.fetchAll = { throw Broken() }
+        for blind in [settings(configs: configs, puzzles: .unexpected, alarms: .unexpected), settings(puzzles: .unexpected, alarms: alarms)] {
+            await blind.setup()
+            #expect(title(blind) == "Couldn't Load Your Settings")
+        }
+    }
+
+    /// The puzzles come in fine, but the screen still says that something is missing.
+    @Test func whatBreaksLaterIsReportedToo() async throws {
+        var configs = app.configs
+        configs.configsStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
+        var alarms = app.alarms
+        alarms.alarmsStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
+        var puzzles = PuzzleSettingsRepository.unexpected
+        puzzles.settingsStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
+        for broken in [settings(configs: configs), settings(alarms: alarms), settings(puzzles: puzzles)] {
+            await broken.setup()
+            try await eventually("the error") { title(broken) == "Couldn't Load Your Settings" }
+            try await app.puzzles.setAmount(broken.puzzles.amount == 3 ? 4 : 3)
+            #expect(title(broken) == "Couldn't Load Your Settings")
+        }
+    }
+
+    @Test func itStopsFollowingWhenItsGone() async throws {
+        let ended = Mutex(0)
+        var configs = app.configs
+        configs.configsStream = { AsyncThrowingStream { $0.onTermination = { _ in ended.withLock { $0 += 1 } } } }
+        var alarms = app.alarms
+        alarms.alarmsStream = { AsyncThrowingStream { $0.onTermination = { _ in ended.withLock { $0 += 1 } } } }
+        var puzzles = PuzzleSettingsRepository.unexpected
+        puzzles.settingsStream = { AsyncThrowingStream { $0.onTermination = { _ in ended.withLock { $0 += 1 } } } }
+        var settings: SettingsViewModel? = settings(configs: configs, puzzles: puzzles, alarms: alarms)
+        await settings?.setup()
+        weak let gone = settings
+        settings = nil
+        try await eventually("the settings to go") { gone == nil }
+        try await eventually("the streams to end") { ended.withLock { $0 } == 3 }
+    }
+
+    // MARK: - Configs
+
+    @Test func theEditorOpensForANewConfigOrThatOne() {
+        let settings = settings()
+        settings.presentEdit(id: config.id)
+        #expect(settings.isPresentingConfigEditor && settings.editingConfigId == config.id)
+        settings.isPresentingConfigEditor = false
+        settings.presentNewConfig()
+        #expect(settings.isPresentingConfigEditor && settings.editingConfigId == nil)
+    }
+
+    @Test func deletingAConfigKeepsTheRingsOfItsAlarms() async throws {
+        let alarm = Alarm.sample(plan: .config(id: config.id), turnedOnAt: app.clock.now)
+        try await app.service.saveConfig(config)
+        try await app.service.saveAlarm(alarm)
+        let settings = settings()
+        await settings.delete(config)
+        #expect(try await app.configs.fetchAll().isEmpty)
+        #expect(try await app.alarms.fetch(alarm.id)?.rings == [10, 5, 0])
+        #expect(settings.alertError == nil)
+    }
+
+    @Test(arguments: [(.notSaved, "Couldn't Delete No Excuses"), (.active, "Can't Change No Excuses Yet")] as [(AlarmServiceError, String)])
+    func aConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
+        let settings = settings(alarmService: failing(with: error))
+        await settings.delete(config)
+        #expect(settings.alertError?.title == title)
+    }
+
+    /// It's gone, and its alarms keep the rings that iOS already has.
+    @Test(arguments: [.tooManyRings, .notScheduled] as [AlarmServiceError])
+    func aDeletedConfigHasNothingToReport(error: AlarmServiceError) async {
+        let settings = settings(alarmService: failing(with: error))
+        await settings.delete(config)
+        #expect(settings.alertError == nil)
+    }
+
+    private func failing(with error: AlarmServiceError) -> AlarmService {
+        var service = AlarmService.unexpected
+        service.deleteConfig = { _ async throws(AlarmServiceError) in throw error }
+        return service
+    }
+
+    // MARK: - Puzzles
+
+    @Test func aPuzzleThatIsTakenOutCanBeAddedAgain() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.otherPuzzles == [.numbersAndLetters, .oneLine, .whichSide, .rememberSquares])
+        #expect(settings.isMine(.movingDots) && !settings.isMine(.oneLine))
+        await settings.remove(.movingDots)
+        try await eventually("Moving Dots to go") { settings.otherPuzzles.contains(.movingDots) }
+        #expect(settings.alertError == nil)
+    }
+
+    @Test func theLastPuzzleCantBeRemoved() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        for kind in [PuzzleKind.missingNumber, .movingDots] { await settings.remove(kind) }
+        try await eventually("one to be left") { settings.puzzles.kinds == [.rememberNumbers] }
+        #expect(!settings.canRemovePuzzle)
+    }
+
+    @Test func theAmountChanges() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        await settings.setAmount(4)
+        try await eventually("the amount") { settings.puzzles.amount == 4 }
+    }
+
+    @Test func thePuzzlesAreLockedFromTheFirstRingToTheLast() async throws {
+        try await app.service.saveAlarm(.sample(turnedOnAt: app.clock.now))
+        let settings = settings()
+        try await loaded(settings)
+        #expect(!settings.arePuzzlesLocked(at: calendar.at(3, 10, 6, 49)))
+        #expect(settings.arePuzzlesLocked(at: calendar.at(3, 10, 6, 50)))
+        #expect(!settings.arePuzzlesLocked(at: calendar.at(3, 10, 7)))
+        // The screen was open since before the first ring.
+        app.clock.move(to: calendar.at(3, 10, 6, 51))
+        await settings.setAmount(1)
+        #expect(settings.alertError == .puzzlesAreLocked)
+        settings.alertError = nil
+        await settings.remove(.movingDots)
+        #expect(settings.alertError == .puzzlesAreLocked)
+        #expect(settings.puzzles == .defaultValue)
+    }
+
+    @Test func whatCouldntBeSavedIsReported() async throws {
+        var service = PuzzleService.unexpected
+        service.remove = { _ async throws(PuzzleServiceError) in throw .notSaved }
+        service.setAmount = { _ async throws(PuzzleServiceError) in throw .notSaved }
+        let settings = settings(puzzleService: service)
+        await settings.remove(.oneLine)
+        #expect(settings.alertError?.title == "Couldn't Remove One Line")
+        await settings.setAmount(9)
+        #expect(settings.alertError?.title == "Couldn't Change How Many to Solve")
+        #expect(settings.alertError?.message.contains("2") == true)
+    }
+}

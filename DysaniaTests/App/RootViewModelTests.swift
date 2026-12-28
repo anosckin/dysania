@@ -315,10 +315,4 @@ struct RootViewModelTests {
         await root.appBecameActive()
         #expect(root.alertError?.title == title)
     }
-
-    @Test func theRouterGoesToTheConfigs() {
-        let root = root()
-        root.router.navigate(to: .configs)
-        #expect(root.router.path == [.configs])
-    }
 }

@@ -3,7 +3,12 @@ import Observation
 
 @MainActor @Observable
 final class RootViewModel {
-    let router = Router()
+    enum Tab {
+        case alarms
+        case settings
+    }
+
+    var selectedTab = Tab.alarms
     var alertError: UserFacingError?
     private(set) var isPresentingQuiz = false
     /// Goes up every time, so a quiz never carries on with the screen of the last one.

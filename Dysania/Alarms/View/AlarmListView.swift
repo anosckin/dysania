@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct AlarmListView: View {
-    @Environment(Router.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = AlarmListViewModel()
 
@@ -32,25 +31,7 @@ struct AlarmListView: View {
         .navigationTitle("Alarms")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
-            // On its own side. With three on the right, the title isn't in the middle.
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    router.navigate(to: .puzzles)
-                } label: {
-                    Image(systemName: "puzzlepiece")
-                }
-                .accessibilityLabel("Puzzles")
-            }
-            .flat()
-
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    router.navigate(to: .configs)
-                } label: {
-                    Image(systemName: "slider.horizontal.3")
-                }
-                .accessibilityLabel("Configs")
-
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     viewModel.presentNewAlarm()
                 } label: {

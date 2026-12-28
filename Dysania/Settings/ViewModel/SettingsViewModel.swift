@@ -1,0 +1,173 @@
+import Foundation
+import Observation
+
+/// The configs and the puzzles, which are the same for every alarm.
+@MainActor @Observable
+final class SettingsViewModel {
+    enum ViewState {
+        case idle
+        case loading
+        case loaded
+        case error(UserFacingError)
+    }
+
+    private(set) var viewState: ViewState = .idle
+    private(set) var configs: [RingConfig] = []
+    private(set) var puzzles = PuzzleSettings.defaultValue
+    private(set) var alarms: [Alarm] = []
+    var isPresentingConfigEditor = false
+    private(set) var editingConfigId: UUID?
+    /// The puzzle being tried out.
+    var trying: PuzzleKind?
+    var alertError: UserFacingError?
+
+    private static let loadError = UserFacingError(
+        title: "Couldn't Load Your Settings",
+        message: "Dysania couldn't read your configs and puzzles. Your alarms still ring. Close the app and open it again."
+    )
+
+    private let configRepository: RingConfigRepository
+    private let puzzleRepository: PuzzleSettingsRepository
+    private let alarmRepository: AlarmRepository
+    private let alarmService: AlarmService
+    private let puzzleService: PuzzleService
+    private let time: TimeClient
+    private var watchers: [Task<Void, Never>] = []
+
+    init(
+        configRepository: RingConfigRepository = .live(),
+        puzzleRepository: PuzzleSettingsRepository = .live(),
+        alarmRepository: AlarmRepository = .live(),
+        alarmService: AlarmService = DependencyContainer.shared.alarms,
+        puzzleService: PuzzleService = DependencyContainer.shared.puzzles,
+        time: TimeClient = .live()
+    ) {
+        self.configRepository = configRepository
+        self.puzzleRepository = puzzleRepository
+        self.alarmRepository = alarmRepository
+        self.alarmService = alarmService
+        self.puzzleService = puzzleService
+        self.time = time
+    }
+
+    func setup() async {
+        guard case .idle = viewState else { return }
+        viewState = .loading
+        do {
+            configs = try await configRepository.fetchAll()
+            alarms = try await alarmRepository.fetchAll()
+        } catch {
+            viewState = .error(Self.loadError)
+            return
+        }
+        startWatching()
+    }
+
+    // MARK: - Configs
+
+    func presentNewConfig() {
+        editingConfigId = nil
+        isPresentingConfigEditor = true
+    }
+
+    func presentEdit(id: UUID) {
+        editingConfigId = id
+        isPresentingConfigEditor = true
+    }
+
+    func delete(_ config: RingConfig) async {
+        do throws(AlarmServiceError) {
+            try await alarmService.deleteConfig(config.id)
+        } catch .notSaved {
+            alertError = UserFacingError(
+                title: "Couldn't Delete \(config.name)",
+                message: "It's still in your list. Try deleting it again."
+            )
+        } catch .active {
+            alertError = .configIsActive(name: config.name)
+        } catch {
+            // Quiet on purpose: the config is gone, and the alarms that used
+            // it keep the same rings.
+        }
+    }
+
+    // MARK: - Puzzles
+
+    /// The ones that can still be added.
+    var otherPuzzles: [PuzzleKind] {
+        PuzzleKind.allCases.filter { !puzzles.kinds.contains($0) }
+    }
+
+    var canRemovePuzzle: Bool {
+        puzzles.kinds.count > 1
+    }
+
+    /// The puzzles can't change while an alarm has rings to go.
+    func arePuzzlesLocked(at now: Date) -> Bool {
+        alarms.contains { $0.isActive(at: now, calendar: time.calendar()) }
+    }
+
+    func isMine(_ kind: PuzzleKind) -> Bool {
+        puzzles.kinds.contains(kind)
+    }
+
+    func remove(_ kind: PuzzleKind) async {
+        do throws(PuzzleServiceError) {
+            try await puzzleService.remove(kind)
+        } catch {
+            alertError = switch error {
+            case .active: .puzzlesAreLocked
+            case .notSaved: UserFacingError(
+                    title: "Couldn't Remove \(kind.name)",
+                    message: "It can still come up in the morning. Try removing it again."
+                )
+            }
+        }
+    }
+
+    func setAmount(_ amount: Int) async {
+        do throws(PuzzleServiceError) {
+            try await puzzleService.setAmount(amount)
+        } catch {
+            alertError = switch error {
+            case .active: .puzzlesAreLocked
+            case .notSaved: UserFacingError(
+                    title: "Couldn't Change How Many to Solve",
+                    message: "It's still \(puzzles.amount). Try changing it again."
+                )
+            }
+        }
+    }
+
+    // MARK: - Watching
+
+    private func startWatching() {
+        watch(configRepository.configsStream) { $0.configs = $1 }
+        watch(alarmRepository.alarmsStream) { $0.alarms = $1 }
+        watch(puzzleRepository.settingsStream) {
+            $0.puzzles = $1
+            // Not after one of the others has failed.
+            if case .loading = $0.viewState { $0.viewState = .loaded }
+        }
+    }
+
+    private func watch<Value: Sendable>(
+        _ stream: @escaping @Sendable () async -> AsyncThrowingStream<Value, Error>,
+        onChange: @escaping (SettingsViewModel, Value) -> Void
+    ) {
+        watchers.append(Task { [weak self] in
+            do {
+                for try await value in await stream() {
+                    guard let self else { return }
+                    onChange(self, value)
+                }
+            } catch {
+                self?.viewState = .error(Self.loadError)
+            }
+        })
+    }
+
+    isolated deinit {
+        watchers.forEach { $0.cancel() }
+    }
+}
