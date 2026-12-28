@@ -108,11 +108,25 @@ extension Alarm {
 }
 
 private extension ClockTime {
-    func next(after date: Date, on day: Weekday? = nil, calendar: Calendar) -> Date? {
+    /// When it rings if iOS is asked at that moment. On the night the clocks skip an
+    /// hour, iOS keeps the minutes: 1:20 rings at 2:20.
+    func next(after date: Date, calendar: Calendar) -> Date? {
+        next(after: date, weekday: nil, calendar: calendar)
+    }
+
+    /// iOS already has a repeating ring from before the clocks skipped an hour, so
+    /// this looks from an hour ago too. From 2:00 on, 1:20 would be next week's.
+    func next(after date: Date, on day: Weekday, calendar: Calendar) -> Date? {
+        [date.addingTimeInterval(-60 * 60), date]
+            .compactMap { next(after: $0, weekday: day.rawValue, calendar: calendar) }
+            .first { $0 > date }
+    }
+
+    private func next(after date: Date, weekday: Int?, calendar: Calendar) -> Date? {
         calendar.nextDate(
             after: date,
-            matching: DateComponents(hour: hour, minute: minute, second: 0, weekday: day?.rawValue),
-            matchingPolicy: .nextTime
+            matching: DateComponents(hour: hour, minute: minute, second: 0, weekday: weekday),
+            matchingPolicy: .nextTimePreservingSmallerComponents
         )
     }
 }
