@@ -14,19 +14,11 @@
 			remoteGlobalIDString = D224037616282EAB24E61AA4;
 			remoteInfo = Dysania;
 		};
-		3241883054AD72D7F32F2FB5 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 93820842396B59B136DCDDAF /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = D224037616282EAB24E61AA4;
-			remoteInfo = Dysania;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		05182B032EFCC75B866B6FB7 /* Dysania.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dysania.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		91CE81D480F692EF85B7D15D /* DysaniaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DysaniaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		E60F1036F65A15072CBC0FDC /* DysaniaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DysaniaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -53,11 +45,6 @@
 			path = DysaniaTests;
 			sourceTree = "<group>";
 		};
-		A864257F550347E893A9CF54 /* DysaniaUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = DysaniaUITests;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,13 +62,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		32789E7451681F9D78567067 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -90,7 +70,6 @@
 			children = (
 				1BB4911EDFBFD9E539B03064 /* Dysania */,
 				DDBBF7705425EF14C7B56336 /* DysaniaTests */,
-				A864257F550347E893A9CF54 /* DysaniaUITests */,
 				B0A85383577465D1CBD2B322 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,7 +79,6 @@
 			children = (
 				05182B032EFCC75B866B6FB7 /* Dysania.app */,
 				91CE81D480F692EF85B7D15D /* DysaniaTests.xctest */,
-				E60F1036F65A15072CBC0FDC /* DysaniaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -153,29 +131,6 @@
 			productReference = 91CE81D480F692EF85B7D15D /* DysaniaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		51DFD4039FAE2654BF299266 /* DysaniaUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 8A61650DF9AC048843DBCD8D /* Build configuration list for PBXNativeTarget "DysaniaUITests" */;
-			buildPhases = (
-				D3CE6E8A9804AC23E7B7056C /* Sources */,
-				32789E7451681F9D78567067 /* Frameworks */,
-				C5126FF49D076DDD22D9BE7B /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				B255C4D8CB67293156157E37 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A864257F550347E893A9CF54 /* DysaniaUITests */,
-			);
-			name = DysaniaUITests;
-			packageProductDependencies = (
-			);
-			productName = DysaniaUITests;
-			productReference = E60F1036F65A15072CBC0FDC /* DysaniaUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -190,10 +145,6 @@
 						CreatedOnToolsVersion = 26.2;
 					};
 					9A2EB65DA31A912FE74EA3E8 = {
-						CreatedOnToolsVersion = 26.2;
-						TestTargetID = D224037616282EAB24E61AA4;
-					};
-					51DFD4039FAE2654BF299266 = {
 						CreatedOnToolsVersion = 26.2;
 						TestTargetID = D224037616282EAB24E61AA4;
 					};
@@ -215,7 +166,6 @@
 			targets = (
 				D224037616282EAB24E61AA4 /* Dysania */,
 				9A2EB65DA31A912FE74EA3E8 /* DysaniaTests */,
-				51DFD4039FAE2654BF299266 /* DysaniaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -229,13 +179,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E97B56283CC1040A7F8D1F79 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		C5126FF49D076DDD22D9BE7B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -259,13 +202,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D3CE6E8A9804AC23E7B7056C /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -273,11 +209,6 @@
 			isa = PBXTargetDependency;
 			target = D224037616282EAB24E61AA4 /* Dysania */;
 			targetProxy = 6CB995209721789414A08D2A /* PBXContainerItemProxy */;
-		};
-		B255C4D8CB67293156157E37 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = D224037616282EAB24E61AA4 /* Dysania */;
-			targetProxy = 3241883054AD72D7F32F2FB5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -513,46 +444,6 @@
 			};
 			name = Release;
 		};
-		A12BD48AC742A176621AF894 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3LS84Z95V8;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nikasalia.DysaniaUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Dysania;
-			};
-			name = Debug;
-		};
-		90E8357E6949C60B98C2678F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3LS84Z95V8;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nikasalia.DysaniaUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Dysania;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -579,15 +470,6 @@
 			buildConfigurations = (
 				A58F48C2FF575137AC5C025D /* Debug */,
 				27CBAE8137EA784D15844A37 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		8A61650DF9AC048843DBCD8D /* Build configuration list for PBXNativeTarget "DysaniaUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A12BD48AC742A176621AF894 /* Debug */,
-				90E8357E6949C60B98C2678F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
