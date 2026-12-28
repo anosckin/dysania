@@ -55,21 +55,19 @@ final class ConfigListViewModel {
         isPresentingEditor = true
     }
 
-    func delete(_ config: RingConfig) {
-        Task {
-            do throws(AlarmServiceError) {
-                try await service.deleteConfig(config.id)
-            } catch .notSaved {
-                alertError = UserFacingError(
-                    title: "Couldn't Delete \(config.name)",
-                    message: "It's still in your list. Try deleting it again."
-                )
-            } catch .active {
-                alertError = .configIsActive(name: config.name)
-            } catch {
-                // Quiet on purpose: the config is gone, and the alarms that used
-                // it keep the same rings.
-            }
+    func delete(_ config: RingConfig) async {
+        do throws(AlarmServiceError) {
+            try await service.deleteConfig(config.id)
+        } catch .notSaved {
+            alertError = UserFacingError(
+                title: "Couldn't Delete \(config.name)",
+                message: "It's still in your list. Try deleting it again."
+            )
+        } catch .active {
+            alertError = .configIsActive(name: config.name)
+        } catch {
+            // Quiet on purpose: the config is gone, and the alarms that used
+            // it keep the same rings.
         }
     }
 

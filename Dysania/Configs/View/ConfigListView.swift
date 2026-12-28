@@ -77,7 +77,7 @@ struct ConfigListView: View {
 
     private func deleteButton(_ config: RingConfig, role: ButtonRole? = nil) -> some View {
         Button(role: role) {
-            viewModel.delete(config)
+            Task { await viewModel.delete(config) }
         } label: {
             Label("Delete", systemImage: "trash")
         }

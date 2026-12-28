@@ -69,9 +69,9 @@ final class AlarmListViewModel {
     }
 
     /// Back on this screen, from the editor or from outside the app.
-    func refresh() {
+    func refresh() async {
         refreshIsAllowed()
-        showVolumeTip()
+        await showVolumeTip()
     }
 
     private func refreshIsAllowed() {
@@ -80,30 +80,26 @@ final class AlarmListViewModel {
 
     // MARK: - Alarm volume
 
-    func presentVolumeHelp() {
+    func presentVolumeHelp() async {
         isPresentingVolumeHelp = true
         guard isShowingVolumeTip else { return }
-        Task {
-            // Quiet on purpose: the steps are open, and that's all the tip was for.
-            try? await hintsRepository.closeTip()
-        }
+        // Quiet on purpose: the steps are open, and that's all the tip was for.
+        try? await hintsRepository.closeTip()
     }
 
-    func closeVolumeTip() {
-        Task {
-            do {
-                try await hintsRepository.closeTip()
-            } catch {
-                alertError = UserFacingError(
-                    title: "Couldn't Close the Volume Tip",
-                    message: "It's still under your alarms. Try closing it again."
-                )
-            }
+    func closeVolumeTip() async {
+        do {
+            try await hintsRepository.closeTip()
+        } catch {
+            alertError = UserFacingError(
+                title: "Couldn't Close the Volume Tip",
+                message: "It's still under your alarms. Try closing it again."
+            )
         }
     }
 
     /// Waits until there's an alarm that can ring, and until it's in sight.
-    private func showVolumeTip() {
+    private func showVolumeTip() async {
         let now = time.now()
         let calendar = time.calendar()
         guard case .loaded = viewState,
@@ -111,10 +107,8 @@ final class AlarmListViewModel {
               !isPresentingEditor,
               !isBlocked(at: now),
               !alarms.contains(where: { $0.isActive(at: now, calendar: calendar) }) else { return }
-        Task {
-            // Quiet on purpose: it's only a tip, and the line above it stays.
-            try? await hintsRepository.showTip()
-        }
+        // Quiet on purpose: it's only a tip, and the line above it stays.
+        try? await hintsRepository.showTip()
     }
 
     // MARK: - Alarms
@@ -146,13 +140,11 @@ final class AlarmListViewModel {
         isPresentingEditor = true
     }
 
-    func setOn(_ isOn: Bool, _ alarm: Alarm) {
-        Task {
-            if isOn {
-                await turnOn(alarm)
-            } else {
-                await turnOff(alarm)
-            }
+    func setOn(_ isOn: Bool, _ alarm: Alarm) async {
+        if isOn {
+            await turnOn(alarm)
+        } else {
+            await turnOff(alarm)
         }
     }
 
@@ -204,25 +196,23 @@ final class AlarmListViewModel {
         }
     }
 
-    func delete(_ alarm: Alarm) {
-        Task {
-            do throws(AlarmServiceError) {
-                try await service.delete(alarm.id)
-            } catch {
-                alertError = switch error {
-                case .notSaved:
-                    UserFacingError(
-                        title: "Couldn't Delete \(alarm.upBy.text)",
-                        message: "It's still in your list. Try deleting it again."
-                    )
-                case .active:
-                    .alarmIsActive(alarm)
-                case .tooManyRings, .notScheduled:
-                    UserFacingError(
-                        title: "\(alarm.upBy.text) May Still Ring",
-                        message: "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again."
-                    )
-                }
+    func delete(_ alarm: Alarm) async {
+        do throws(AlarmServiceError) {
+            try await service.delete(alarm.id)
+        } catch {
+            alertError = switch error {
+            case .notSaved:
+                UserFacingError(
+                    title: "Couldn't Delete \(alarm.upBy.text)",
+                    message: "It's still in your list. Try deleting it again."
+                )
+            case .active:
+                .alarmIsActive(alarm)
+            case .tooManyRings, .notScheduled:
+                UserFacingError(
+                    title: "\(alarm.upBy.text) May Still Ring",
+                    message: "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again."
+                )
             }
         }
     }
@@ -245,7 +235,7 @@ final class AlarmListViewModel {
             do {
                 for try await alarms in await repository.alarmsStream() {
                     self?.alarms = alarms
-                    self?.showVolumeTip()
+                    await self?.showVolumeTip()
                 }
             } catch {
                 self?.viewState = .error(Self.loadError)

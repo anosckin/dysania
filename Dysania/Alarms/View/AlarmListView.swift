@@ -49,7 +49,7 @@ struct AlarmListView: View {
             }
             .flat()
         }
-        .sheet(isPresented: $viewModel.isPresentingEditor, onDismiss: viewModel.refresh) {
+        .sheet(isPresented: $viewModel.isPresentingEditor, onDismiss: refresh) {
             AlarmEditorView(alarmId: viewModel.editingAlarmId)
         }
         .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
@@ -64,7 +64,7 @@ struct AlarmListView: View {
         .onChange(of: scenePhase) { _, phase in
             // Back from Settings, maybe with alarms allowed.
             guard phase == .active else { return }
-            viewModel.refresh()
+            refresh()
         }
     }
 
@@ -81,7 +81,7 @@ struct AlarmListView: View {
                         planName: viewModel.planName(of: alarm),
                         now: context.date,
                         onEdit: { viewModel.presentEdit(alarm) },
-                        onSwitch: { viewModel.setOn($0, alarm) }
+                        onSwitch: { isOn in Task { await viewModel.setOn(isOn, alarm) } }
                     )
                     .swipeActions(edge: .trailing) {
                         // Not destructive here: that hides the row before it's deleted, and
@@ -95,8 +95,9 @@ struct AlarmListView: View {
                 }
                 VolumeFooter(
                     isShowingTip: viewModel.isShowingVolumeTip,
-                    onHelp: viewModel.presentVolumeHelp,
-                    onCloseTip: viewModel.closeVolumeTip
+                    // Immediate, so the steps open with the tap.
+                    onHelp: { Task.immediate { await viewModel.presentVolumeHelp() } },
+                    onCloseTip: { Task { await viewModel.closeVolumeTip() } }
                 )
                 .listRowSeparator(.hidden, edges: .bottom)
             }
@@ -117,9 +118,15 @@ struct AlarmListView: View {
         .padding(.vertical, 8)
     }
 
+    /// Immediate, so the screen doesn't come back with an old answer to whether
+    /// iOS allows alarms.
+    private func refresh() {
+        Task.immediate { await viewModel.refresh() }
+    }
+
     private func deleteButton(_ alarm: Alarm, role: ButtonRole? = nil) -> some View {
         Button(role: role) {
-            viewModel.delete(alarm)
+            Task { await viewModel.delete(alarm) }
         } label: {
             Label("Delete", systemImage: "trash")
         }
