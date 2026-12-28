@@ -24,17 +24,28 @@ struct VolumeFooter: View {
 
     private var link: some View {
         Button(action: onHelp) {
-            Text("Make Sure Alarms Are Loud Enough")
-                .font(.footnote.weight(.semibold))
-                .contentShape(.rect.inset(by: -10))
-        }
-        .overlay(alignment: .bottom) {
-            if isShowingTip {
-                TipArrow()
-                    .offset(y: 13)
-                    .transition(.opacity)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) { words }
+                VStack(alignment: .leading, spacing: 2) { words }
             }
+            .font(.footnote)
+            .contentShape(.rect.inset(by: -10))
         }
+    }
+
+    @ViewBuilder
+    private var words: some View {
+        Text("Make sure alarms are loud enough.")
+        Text("See How")
+            .fontWeight(.semibold)
+            .underline()
+            .overlay(alignment: .bottom) {
+                if isShowingTip {
+                    TipArrow()
+                        .offset(y: 13)
+                        .transition(.opacity)
+                }
+            }
     }
 
     private var tip: some View {
