@@ -26,8 +26,8 @@ struct AlarmService: Sendable {
     var turnOff: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Up before it rang. Keeps this alarm's rings from going off, and no others.
     var markUp: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
-    /// The puzzles are solved. Ends every alarm that has started and the ones that
-    /// overlap them, also what's ringing now. Returns when the next ring is.
+    /// The puzzles are solved. Ends every alarm that has started, also what's ringing
+    /// now, and no others. Returns when the next ring is.
     var endWakeUps: @Sendable () async throws(AlarmServiceError) -> Date?
     var delete: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Ends everything that's ringing now. Rings that are still to come stay.

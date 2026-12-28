@@ -140,19 +140,18 @@ extension Alarm {
 }
 
 extension [Alarm] {
-    /// What being awake now ends: every alarm that has started ringing, and the ones
-    /// that start before those are over. The others are for another time of the day.
-    private func overlapping(at now: Date, calendar: Calendar) -> [(alarm: Alarm, dates: [Date], end: Date)] {
-        let next = compactMap { alarm in
-            alarm.nextRings(after: now, calendar: calendar).map { (alarm: alarm, dates: $0.dates, end: $0.end) }
+    /// What being awake now ends: every alarm that has started ringing. One that hasn't
+    /// stays on, even if it would start before these are over.
+    private func active(at now: Date, calendar: Calendar) -> [(alarm: Alarm, dates: [Date], end: Date)] {
+        compactMap { alarm in
+            guard let next = alarm.nextRings(after: now, calendar: calendar), next.dates[0] <= now else { return nil }
+            return (alarm, next.dates, next.end)
         }
-        guard let lastEnd = next.filter({ $0.dates[0] <= now }).map(\.end).max() else { return [] }
-        return next.filter { $0.dates[0] <= lastEnd }
     }
 
     /// Those alarms, changed so they stay quiet. One that repeats rings again the next time.
     func ended(at now: Date, calendar: Calendar = .current) -> [Alarm] {
-        overlapping(at: now, calendar: calendar).map { alarm, _, end in
+        active(at: now, calendar: calendar).map { alarm, _, end in
             var alarm = alarm
             if alarm.weekdays.isEmpty {
                 alarm.turnedOnAt = nil
@@ -165,7 +164,7 @@ extension [Alarm] {
 
     /// How many rings that is.
     func ringsLeft(at now: Date, calendar: Calendar = .current) -> Int {
-        overlapping(at: now, calendar: calendar).reduce(0) { $0 + $1.dates.filter { $0 > now }.count }
+        active(at: now, calendar: calendar).reduce(0) { $0 + $1.dates.filter { $0 > now }.count }
     }
 }
 

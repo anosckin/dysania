@@ -41,15 +41,18 @@ struct EndWakeUpsTests {
         #expect(app.ios.ring() == 3)
     }
 
-    /// At 6:15 the second one hasn't rung yet, but it would before the first is over.
-    @Test func oneThatStartsBeforeTheyAreOverIsToo() async throws {
+    /// At 6:15 the second one hasn't rung yet. It would before the first is over, but it
+    /// stays on all the same.
+    @Test func oneThatHasNotRungYetStaysOn() async throws {
         let first = Alarm.sample(rings: [60, 30, 0], turnedOnAt: app.clock.now)
-        let second = Alarm.sample(upBy: .at(8), weekdays: .workdays, rings: [60, 0], turnedOnAt: app.clock.now)
+        let second = Alarm.sample(upBy: .at(7, 30), weekdays: .workdays, rings: [60, 0], turnedOnAt: app.clock.now)
         try await save(first, second)
         move(to: 6, 15)
-        _ = try await app.service.endWakeUps()
+        #expect(try await app.service.endWakeUps() == calendar.at(3, 10, 6, 30))
         #expect(try await stored(first).turnedOnAt == nil)
-        #expect(try await stored(second).quietUntil == calendar.at(3, 10, 8))
+        #expect(try await stored(second) == second)
+        app.clock.move(to: calendar.at(3, 10, 8))
+        #expect(app.ios.ring() == 2)
     }
 
     @Test func oneForLaterStillRings() async throws {
@@ -60,18 +63,6 @@ struct EndWakeUpsTests {
         #expect(try await app.service.endWakeUps() == calendar.at(3, 10, 7, 20))
         #expect(try await stored(later) == later)
         #expect(app.ios.schedules == [.once(.at(7, 20)), .once(.at(7, 25)), .once(.at(7, 30))])
-    }
-
-    /// It overlaps the second one, which hasn't started either.
-    @Test func aChainOfAlarmsIsNotOneMorning() async throws {
-        let first = Alarm.sample(rings: [30, 0], turnedOnAt: app.clock.now)
-        let second = Alarm.sample(upBy: .at(8), rings: [60, 0], turnedOnAt: app.clock.now)
-        let third = Alarm.sample(upBy: .at(9), rings: [70, 0], turnedOnAt: app.clock.now)
-        try await save(first, second, third)
-        move(to: 6, 31)
-        #expect(try await app.service.endWakeUps() == calendar.at(3, 10, 7, 50))
-        #expect(try await stored(second).turnedOnAt == nil)
-        #expect(try await stored(third) == third)
     }
 
     // MARK: - The last ring
@@ -110,12 +101,14 @@ struct EndWakeUpsTests {
     @Test func ringsLeftAreTheOnesThatWouldStop() {
         let now = calendar.at(3, 9, 12)
         let first = Alarm.sample(turnedOnAt: now)
-        let second = Alarm.sample(upBy: .at(7, 20), rings: [20, 10, 0], turnedOnAt: now)
+        let second = Alarm.sample(upBy: .at(7, 20), rings: [25, 10, 0], turnedOnAt: now)
         let later = Alarm.sample(upBy: .at(9), turnedOnAt: now)
         let alarms = [first, second, later]
         #expect(alarms.ringsLeft(at: calendar.at(3, 10, 6, 49), calendar: calendar) == 0)
-        #expect(alarms.ringsLeft(at: calendar.at(3, 10, 6, 50), calendar: calendar) == 5)
-        #expect(alarms.ringsLeft(at: calendar.at(3, 10, 6, 55), calendar: calendar) == 4)
+        #expect(alarms.ringsLeft(at: calendar.at(3, 10, 6, 50), calendar: calendar) == 2)
+        // Now the second one has started too.
+        #expect(alarms.ringsLeft(at: calendar.at(3, 10, 6, 55), calendar: calendar) == 3)
+        #expect(alarms.ringsLeft(at: calendar.at(3, 10, 7), calendar: calendar) == 2)
         #expect(alarms.ringsLeft(at: calendar.at(3, 10, 7, 20), calendar: calendar) == 0)
     }
 
