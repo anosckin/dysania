@@ -9,11 +9,10 @@ struct VolumeHelpView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("You only have to do this once on this device.")
-                        .foregroundStyle(.secondary)
-                    step(1, Text("\(settingsLink), then \(soundsPage)."))
-                    step(2, Text("Under Alarms and Timers, turn off \(Text("Match Ringtone Volume").bold())."))
-                    step(3, Text("Drag its slider up until it's loud enough."))
+                    step(settingsLink)
+                    step(Text("Go to \(soundsPage)"))
+                    step(Text("Turn off \(Text("Match Ringtone Volume").bold()) under Alarms and Timers"))
+                    step(Text("Drag the slider up until it's loud enough"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -30,11 +29,11 @@ struct VolumeHelpView: View {
         .presentationBackground(.background)
     }
 
-    private func step(_ number: Int, _ text: Text) -> some View {
+    private func step(_ text: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(number, format: .number)
-                .monospacedDigit()
+            Text("•")
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             text
                 // The link, which would be red.
                 .tint(.primary)
