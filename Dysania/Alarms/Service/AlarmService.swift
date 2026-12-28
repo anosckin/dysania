@@ -32,6 +32,8 @@ struct AlarmService: Sendable {
     var delete: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Ends everything that's ringing now. Rings that are still to come stay.
     var stopRinging: @Sendable () async throws(AlarmServiceError) -> Void
+    /// An alarm has started, and more of its rings are to come.
+    var hasRingsLeft: @Sendable () async throws -> Bool
     /// "I'm Up" on a ring. Ends it, and lets the app know through `ringAnswers`.
     var answerRing: @Sendable () async throws(AlarmServiceError) -> Void
     /// A value each time a ring is answered, also for one that opened the app.
@@ -70,6 +72,7 @@ extension AlarmService {
             endWakeUps: { () async throws(AlarmServiceError) in try await service.endWakeUps() },
             delete: { id async throws(AlarmServiceError) in try await service.delete(id: id) },
             stopRinging: { () async throws(AlarmServiceError) in try await service.stopRinging() },
+            hasRingsLeft: { try await service.hasRingsLeft() },
             answerRing: { () async throws(AlarmServiceError) in try await service.answerRing() },
             ringAnswers: { await service.ringAnswers() },
             saveConfig: { config async throws(AlarmServiceError) in try await service.save(config) },
@@ -196,6 +199,10 @@ private actor LiveAlarmService {
             throw .notScheduled
         }
         try await sync()
+    }
+
+    func hasRingsLeft() async throws -> Bool {
+        try await alarmRepository.fetchAll().contains { $0.isActive(at: time.now(), calendar: time.calendar()) }
     }
 
     func answerRing() async throws(AlarmServiceError) {

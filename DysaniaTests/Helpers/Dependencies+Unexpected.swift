@@ -57,6 +57,7 @@ extension AlarmService {
         endWakeUps: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.endWakeUps") },
         delete: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.delete") },
         stopRinging: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.stopRinging") },
+        hasRingsLeft: { try notExpected("AlarmService.hasRingsLeft") },
         answerRing: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.answerRing") },
         ringAnswers: {
             Issue.record("AlarmService.ringAnswers wasn't expected")

@@ -119,6 +119,18 @@ struct EndWakeUpsTests {
         #expect(alarms.ringsLeft(at: calendar.at(3, 10, 7, 20), calendar: calendar) == 0)
     }
 
+    // MARK: - What's left
+
+    @Test func ringsAreLeftFromTheFirstUntilTheLast() async throws {
+        try await app.service.saveAlarm(.sample(turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 49))
+        #expect(try await !app.service.hasRingsLeft())
+        app.clock.move(to: calendar.at(3, 10, 6, 50))
+        #expect(try await app.service.hasRingsLeft())
+        app.clock.move(to: calendar.at(3, 10, 7))
+        #expect(try await !app.service.hasRingsLeft())
+    }
+
     // MARK: - Failures
 
     @Test func itSaysSoWhenItCouldntBeStored() async throws {
