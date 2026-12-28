@@ -9,11 +9,12 @@ struct SolidButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .multilineTextAlignment(.center)
-            .foregroundStyle(.background)
+            // Still readable when it can't be pressed. It says what comes next.
+            .foregroundStyle(isEnabled ? AnyShapeStyle(.background) : AnyShapeStyle(.secondary))
             .padding(.vertical, 14)
             .padding(.horizontal)
             .frame(maxWidth: .infinity)
-            .background(.primary, in: .rect(cornerRadius: 12))
-            .opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.6 : 1)
+            .background(.primary.opacity(isEnabled ? 1 : 0.12), in: .rect(cornerRadius: 12))
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
