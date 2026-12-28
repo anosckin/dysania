@@ -73,7 +73,7 @@ private extension ScheduledRing {
     }
 }
 
-private extension SystemRing.Schedule {
+extension SystemRing.Schedule {
     init?(_ schedule: AlarmKit.Alarm.Schedule) {
         switch schedule {
         case let .fixed(date):
