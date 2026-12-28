@@ -14,8 +14,8 @@ protocol VolumeHintsRepositoryProtocol: Sendable {
 struct VolumeHintsRepository: VolumeHintsRepositoryProtocol {
     private let local: LocalDataSourceProtocol
 
-    init() {
-        local = DataSourceContainer.shared.local
+    init(local: LocalDataSourceProtocol = DataSourceContainer.shared.local) {
+        self.local = local
     }
 
     func showTip() async throws {

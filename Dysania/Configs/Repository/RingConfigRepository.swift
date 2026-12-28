@@ -12,8 +12,8 @@ protocol RingConfigRepositoryProtocol: Sendable {
 struct RingConfigRepository: RingConfigRepositoryProtocol {
     private let local: LocalDataSourceProtocol
 
-    init() {
-        local = DataSourceContainer.shared.local
+    init(local: LocalDataSourceProtocol = DataSourceContainer.shared.local) {
+        self.local = local
     }
 
     func fetchAll() async throws -> [RingConfig] {

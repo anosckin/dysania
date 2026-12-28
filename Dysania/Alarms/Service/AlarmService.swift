@@ -1,6 +1,5 @@
 import AlarmKit
 import Foundation
-import SwiftUI
 
 enum AlarmServiceError: Error {
     /// Nothing changed.
@@ -44,11 +43,9 @@ protocol AlarmServiceProtocol: Actor {
 /// and iOS holds a copy, so there is no "schedule" or "cancel": `sync()` makes
 /// iOS match what is stored, whatever changed.
 actor AlarmService: AlarmServiceProtocol {
-    /// As plain numbers. iOS draws the alert, and there `.accentColor` is blue.
-    private static let tint = Color(Color(.accent).resolve(in: EnvironmentValues()))
-
     private let alarmRepository: AlarmRepositoryProtocol
     private let configRepository: RingConfigRepositoryProtocol
+    private let alarmKit: AlarmKitClientProtocol
     private var lastSync: Task<Void, Error>?
     private var answerWatcher: AsyncStream<Void>.Continuation?
     /// The answer can come before the app is there to hear it.
@@ -56,18 +53,20 @@ actor AlarmService: AlarmServiceProtocol {
 
     init(
         alarmRepository: AlarmRepositoryProtocol = AlarmRepository(),
-        configRepository: RingConfigRepositoryProtocol = RingConfigRepository()
+        configRepository: RingConfigRepositoryProtocol = RingConfigRepository(),
+        alarmKit: AlarmKitClientProtocol = AlarmKitClient()
     ) {
         self.alarmRepository = alarmRepository
         self.configRepository = configRepository
+        self.alarmKit = alarmKit
     }
 
     nonisolated var isAllowed: Bool {
-        AlarmManager.shared.authorizationState == .authorized
+        alarmKit.authorizationState == .authorized
     }
 
     func requestPermission() async throws -> Bool {
-        try await AlarmManager.shared.requestAuthorization() == .authorized
+        try await alarmKit.requestAuthorization() == .authorized
     }
 
     // MARK: - Changes
@@ -117,8 +116,8 @@ actor AlarmService: AlarmServiceProtocol {
     /// only shows a Stop button for the newest.
     func stopRinging() async throws(AlarmServiceError) {
         do {
-            for ringing in try AlarmManager.shared.alarms where ringing.state == .alerting {
-                try AlarmManager.shared.stop(id: ringing.id)
+            for ringing in try alarmKit.rings() where ringing.isRinging {
+                try alarmKit.stop(id: ringing.id)
             }
         } catch {
             throw .notScheduled
@@ -213,91 +212,31 @@ actor AlarmService: AlarmServiceProtocol {
 
     private func matchStoredAlarms() async throws {
         guard isAllowed else { return }
-        let manager = AlarmManager.shared
         let alarms = try await alarmRepository.fetchAll()
         let now = Date.now
 
         // What's ringing right now only stops if its alarm was turned off,
         // changed or deleted, or the user is up.
         let mayRing = Set(alarms.filter { $0.turnedOnAt != nil && !$0.isQuiet(at: now) }.flatMap(\.systemRingIds))
-        for ringing in try manager.alarms where ringing.state == .alerting && !mayRing.contains(ringing.id) {
-            try manager.stop(id: ringing.id)
+        for ringing in try alarmKit.rings() where ringing.isRinging && !mayRing.contains(ringing.id) {
+            try alarmKit.stop(id: ringing.id)
         }
 
         let wanted = alarms.flatMap { $0.systemRings(at: now) }
         let wantedSchedules = Dictionary(uniqueKeysWithValues: wanted.map { ($0.id, $0.schedule) })
         var settled: Set<UUID> = []
-        for existing in try manager.alarms {
-            if existing.state == .alerting || wantedSchedules[existing.id]?.matches(existing.schedule) == true {
+        for existing in try alarmKit.rings() {
+            // Checked for `nil`, because a ring that isn't wanted has no schedule here either.
+            let isAsWanted = existing.schedule != nil && existing.schedule == wantedSchedules[existing.id]
+            if existing.isRinging || isAsWanted {
                 settled.insert(existing.id)
             } else {
-                try manager.cancel(id: existing.id)
+                try alarmKit.cancel(id: existing.id)
             }
         }
 
         for ring in wanted where !ring.isDue && !settled.contains(ring.id) {
-            _ = try await manager.schedule(id: ring.id, configuration: Self.configuration(for: ring))
-        }
-    }
-
-    private static func configuration(for ring: SystemRing) -> AlarmManager.AlarmConfiguration<RingMetadata> {
-        let alert = AlarmPresentation.Alert(
-            title: "\(ring.title)",
-            secondaryButton: AlarmButton(text: "I'm Up", textColor: .white, systemImageName: "sun.max.fill"),
-            secondaryButtonBehavior: .custom
-        )
-        return .alarm(
-            schedule: ring.schedule.systemSchedule,
-            attributes: AlarmAttributes(presentation: AlarmPresentation(alert: alert), tintColor: tint),
-            stopIntent: RingStoppedIntent(),
-            secondaryIntent: OpenWakeUpIntent()
-        )
-    }
-}
-
-/// AlarmKit wants a type here even when there's nothing to add.
-private struct RingMetadata: AlarmMetadata {}
-
-private extension SystemRing.Schedule {
-    var systemSchedule: AlarmKit.Alarm.Schedule {
-        switch self {
-        case let .once(time):
-            .relative(.init(time: time.systemTime))
-        case let .weekly(time, days):
-            .relative(.init(time: time.systemTime, repeats: .weekly(days.map(\.systemDay))))
-        case let .on(date):
-            .fixed(date)
-        }
-    }
-
-    /// iOS may hand the days back in another order.
-    func matches(_ schedule: AlarmKit.Alarm.Schedule?) -> Bool {
-        if case let .weekly(time, days) = self,
-           case let .relative(relative) = schedule,
-           case let .weekly(systemDays) = relative.repeats
-        {
-            return relative.time == time.systemTime && Set(systemDays) == Set(days.map(\.systemDay))
-        }
-        return schedule == systemSchedule
-    }
-}
-
-private extension ClockTime {
-    var systemTime: AlarmKit.Alarm.Schedule.Relative.Time {
-        .init(hour: hour, minute: minute)
-    }
-}
-
-private extension Weekday {
-    var systemDay: Locale.Weekday {
-        switch self {
-        case .sunday: .sunday
-        case .monday: .monday
-        case .tuesday: .tuesday
-        case .wednesday: .wednesday
-        case .thursday: .thursday
-        case .friday: .friday
-        case .saturday: .saturday
+            try await alarmKit.schedule(ring)
         }
     }
 }
