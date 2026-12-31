@@ -51,6 +51,7 @@ struct SettingsView: View {
         .listStyle(.plain)
         .frame(maxWidth: 700)
         .animation(.default, value: viewModel.configs)
+        .animation(.default, value: viewModel.standards)
         .animation(.default, value: viewModel.puzzles)
         .animation(.default, value: arePuzzlesLocked)
         .animation(.default, value: viewModel.needsReopen)

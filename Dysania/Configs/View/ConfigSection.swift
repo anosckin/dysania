@@ -6,6 +6,7 @@ struct ConfigSection: View {
 
     var body: some View {
         Section {
+            ForEach(viewModel.standards, id: \.self, content: row)
             ForEach(viewModel.configs, content: row)
             Button {
                 viewModel.presentNewConfig()
@@ -16,7 +17,44 @@ struct ConfigSection: View {
             }
             .buttonStyle(.plain)
         } header: {
-            SettingsHeader(title: String(localized: "Configs"), text: String(localized: "Rings you can use on any alarm."))
+            SettingsHeader(
+                title: String(localized: "Configs"),
+                text: String(localized: "Rings you can use on any alarm. \(Severity.standard.name) always stays.")
+            )
+        }
+    }
+
+    /// A built-in one. Its rings are fixed, so there's nothing to open.
+    @ViewBuilder
+    private func row(_ severity: Severity) -> some View {
+        let row = VStack(alignment: .leading, spacing: 2) {
+            Text(severity.name)
+            Text(ringsText(severity.rings))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        if severity.canBeRemoved {
+            row
+                .swipeActions(edge: .trailing) {
+                    // Not destructive here, for the same reason as below.
+                    deleteButton(severity)
+                        .tint(.red)
+                }
+                .contextMenu {
+                    deleteButton(severity, role: .destructive)
+                }
+        } else {
+            row
+        }
+    }
+
+    private func deleteButton(_ severity: Severity, role: ButtonRole? = nil) -> some View {
+        Button(role: role) {
+            Task { await viewModel.remove(severity) }
+        } label: {
+            Label("Delete", systemImage: "trash")
         }
     }
 
@@ -26,7 +64,7 @@ struct ConfigSection: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(config.name)
-                Text(config.ringsText)
+                Text(ringsText(config.rings))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -54,9 +92,7 @@ struct ConfigSection: View {
     }
 }
 
-private extension RingConfig {
-    var ringsText: String {
-        let first = DraftRing(minutesBefore: rings.first ?? 0).leadText
-        return rings.count == 1 ? String(localized: "1 ring · \(first)") : String(localized: "\(rings.count) rings · First \(first)")
-    }
+private func ringsText(_ rings: [Int]) -> String {
+    let first = DraftRing(minutesBefore: rings.first ?? 0).leadText
+    return rings.count == 1 ? String(localized: "1 ring · \(first)") : String(localized: "\(rings.count) rings · First \(first)")
 }

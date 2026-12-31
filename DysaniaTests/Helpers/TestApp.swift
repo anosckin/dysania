@@ -8,6 +8,7 @@ struct TestApp {
     let ios: FakeIOS
     let alarms: AlarmRepository
     let configs: RingConfigRepository
+    let standards: StandardConfigsRepository
     let hints: VolumeHintsRepository
     let puzzleSettings: PuzzleSettingsRepository
     let service: AlarmService
@@ -19,9 +20,12 @@ struct TestApp {
         ios = FakeIOS(clock: clock)
         alarms = .live(local: local)
         configs = .live(local: local)
+        standards = .live(local: local)
         hints = .live(local: local)
         puzzleSettings = .live(local: local)
-        service = .live(alarmRepository: alarms, configRepository: configs, alarmKit: ios.client, time: clock.client)
+        service = .live(
+            alarmRepository: alarms, configRepository: configs, standardRepository: standards, alarmKit: ios.client, time: clock.client
+        )
         puzzles = .live(settingsRepository: puzzleSettings, alarmRepository: alarms, time: clock.client)
     }
 
@@ -30,6 +34,7 @@ struct TestApp {
         .live(
             alarmRepository: alarms ?? self.alarms,
             configRepository: configs ?? self.configs,
+            standardRepository: standards,
             alarmKit: alarmKit ?? ios.client,
             time: clock.client
         )

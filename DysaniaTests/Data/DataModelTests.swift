@@ -25,7 +25,7 @@ struct DataModelTests {
     /// Xcode has switched it back to an older one by itself.
     @Test func theAppUsesTheNewestVersion() throws {
         let newest = try #require(Self.versions.last)
-        #expect(Self.versions.count >= 5)
+        #expect(Self.versions.count >= 6)
         let used = CoreDataStack(inMemory: true).container.managedObjectModel
         #expect(try used.entityVersionHashesByName == Self.model(newest).entityVersionHashesByName)
     }
@@ -84,6 +84,10 @@ struct DataModelTests {
         #expect(try await RingConfigRepository.live(local: local).fetchAll() == [RingConfig(id: configId, name: "No Excuses", rings: [15, 0])])
         // What the old version didn't have can be saved now.
         try await VolumeHintsRepository.live(local: local).showTip()
+        let standards = StandardConfigsRepository.live(local: local)
+        #expect(try await standards.fetch().kept == Severity.allCases)
+        try await standards.removeUpdatingAlarms(.mild, [])
+        #expect(try await standards.fetch().kept == [.standard, .severe])
         #expect(try await PuzzleSettingsRepository.live(local: local).openMorning(.now).left == PuzzleSettings.defaultValue.amount)
     }
 

@@ -19,6 +19,7 @@ struct AlarmEditorViewModelTests {
             alarmId: alarmId,
             repository: alarms ?? app.alarms,
             configRepository: configs ?? app.configs,
+            standardRepository: app.standards,
             service: service ?? app.service,
             time: app.clock.client
         )
@@ -99,6 +100,13 @@ struct AlarmEditorViewModelTests {
         let editor = editor()
         await editor.setup()
         #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Severe", "No Excuses", "Soft Start", "Custom"])
+    }
+
+    @Test func aBuiltInOneThatWasRemovedIsntOffered() async throws {
+        try await app.service.removeStandardConfig(.severe)
+        let editor = editor()
+        await editor.setup()
+        #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Custom"])
     }
 
     @Test func pickingAPlanTakesItsRings() async throws {

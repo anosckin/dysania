@@ -12,6 +12,8 @@ final class SettingsViewModel {
     }
 
     private(set) var viewState: ViewState = .idle
+    /// The built-in ones that are still offered.
+    private(set) var standards: [Severity] = []
     private(set) var configs: [RingConfig] = []
     private(set) var puzzles = PuzzleSettings.defaultValue
     private(set) var alarms: [Alarm] = []
@@ -33,6 +35,7 @@ final class SettingsViewModel {
     )
 
     private let configRepository: RingConfigRepository
+    private let standardRepository: StandardConfigsRepository
     private let puzzleRepository: PuzzleSettingsRepository
     private let alarmRepository: AlarmRepository
     private let alarmService: AlarmService
@@ -44,6 +47,7 @@ final class SettingsViewModel {
 
     init(
         configRepository: RingConfigRepository = .live(),
+        standardRepository: StandardConfigsRepository = .live(),
         puzzleRepository: PuzzleSettingsRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
         alarmService: AlarmService = DependencyContainer.shared.alarms,
@@ -53,6 +57,7 @@ final class SettingsViewModel {
         time: TimeClient = .live()
     ) {
         self.configRepository = configRepository
+        self.standardRepository = standardRepository
         self.puzzleRepository = puzzleRepository
         self.alarmRepository = alarmRepository
         self.alarmService = alarmService
@@ -67,6 +72,7 @@ final class SettingsViewModel {
         viewState = .loading
         readLanguage()
         do {
+            standards = try await standardRepository.fetch().kept
             configs = try await configRepository.fetchAll()
             alarms = try await alarmRepository.fetchAll()
         } catch {
@@ -100,6 +106,22 @@ final class SettingsViewModel {
             alertError = .configIsActive(name: config.name)
         } catch {
             // Quiet on purpose: the config is gone, and the alarms that used
+            // it keep the same rings.
+        }
+    }
+
+    func remove(_ severity: Severity) async {
+        do throws(AlarmServiceError) {
+            try await alarmService.removeStandardConfig(severity)
+        } catch .notSaved {
+            alertError = UserFacingError(
+                title: String(localized: "Couldn't Delete \(severity.name)"),
+                message: String(localized: "It's still in your list. Try deleting it again.")
+            )
+        } catch .active {
+            alertError = .configIsActive(name: severity.name)
+        } catch {
+            // Quiet on purpose: it's off the list, and the alarms that used
             // it keep the same rings.
         }
     }
@@ -193,6 +215,7 @@ final class SettingsViewModel {
 
     private func startWatching() {
         watch(configRepository.configsStream) { $0.configs = $1 }
+        watch(standardRepository.standardsStream) { $0.standards = $1.kept }
         watch(alarmRepository.alarmsStream) { $0.alarms = $1 }
         watch(puzzleRepository.settingsStream) {
             $0.puzzles = $1

@@ -163,10 +163,17 @@ actor LocalDataSource {
 
     // A missing row reads as `T.defaultValue`.
 
-    /// Returns it as it's stored now.
+    func fetchSingleton<T: PersistableSingleton>(_: T.Type) async throws -> T {
+        try await context.perform { [context] in
+            try Self.row(T.CDEntity.self, named: T.entityName, id: T.singletonId, in: context).map(T.map) ?? T.defaultValue
+        }
+    }
+
+    /// Returns it as it's stored now. The values are stored in the same save.
     @discardableResult
     func updateSingleton<T: PersistableSingleton>(
         _: T.Type,
+        storing values: [any PersistableModel] = [],
         change: @escaping @Sendable (inout T) -> Void
     ) async throws -> T {
         try await write { context in
@@ -174,6 +181,9 @@ actor LocalDataSource {
             var value = existing.map(T.map) ?? T.defaultValue
             change(&value)
             try T.apply(value, to: existing ?? Self.insert(T.CDEntity.self, named: T.entityName, in: context))
+            for value in values {
+                try Self.apply(value, in: context)
+            }
             return value
         }
     }

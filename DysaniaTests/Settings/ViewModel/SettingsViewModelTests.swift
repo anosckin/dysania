@@ -12,6 +12,7 @@ struct SettingsViewModelTests {
 
     private func settings(
         configs: RingConfigRepository? = nil,
+        standards: StandardConfigsRepository? = nil,
         puzzles: PuzzleSettingsRepository? = nil,
         alarms: AlarmRepository? = nil,
         alarmService: AlarmService? = nil,
@@ -21,6 +22,7 @@ struct SettingsViewModelTests {
     ) -> SettingsViewModel {
         SettingsViewModel(
             configRepository: configs ?? app.configs,
+            standardRepository: standards ?? app.standards,
             puzzleRepository: puzzles ?? app.puzzleSettings,
             alarmRepository: alarms ?? app.alarms,
             alarmService: alarmService ?? app.service,
@@ -144,8 +146,32 @@ struct SettingsViewModelTests {
         #expect(settings.alertError == nil)
     }
 
+    @Test func theBuiltInConfigsComeFirstAndCanBeRemoved() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.standards == [.standard, .mild, .severe])
+        await settings.remove(.mild)
+        try await eventually("mild to go") { settings.standards == [.standard, .severe] }
+        #expect(settings.alertError == nil)
+    }
+
+    @Test func theOnesThatWereRemovedStayRemoved() async throws {
+        try await app.service.removeStandardConfig(.severe)
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.standards == [.standard, .mild])
+    }
+
+    @Test(arguments: [(.notSaved, "Couldn't Delete Mild"), (.active, "Can't Change Mild Yet")] as [(AlarmServiceError, String)])
+    func aBuiltInConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
+        let settings = settings(alarmService: failing(with: error))
+        await settings.remove(.mild)
+        #expect(settings.alertError?.title == title)
+    }
+
     private func failing(with error: AlarmServiceError) -> AlarmService {
         var service = AlarmService.unexpected
+        service.removeStandardConfig = { _ async throws(AlarmServiceError) in throw error }
         service.deleteConfig = { _ async throws(AlarmServiceError) in throw error }
         return service
     }

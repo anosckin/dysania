@@ -67,6 +67,7 @@ extension AlarmService {
         },
         saveConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveConfig") },
         deleteConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.deleteConfig") },
+        removeStandardConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.removeStandardConfig") },
         sync: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.sync") }
     )
 }
@@ -83,6 +84,14 @@ extension RingConfigRepository {
         saveUpdatingAlarms: { _, _ in try notExpected("RingConfigRepository.saveUpdatingAlarms") },
         deleteUpdatingAlarms: { _, _ in try notExpected("RingConfigRepository.deleteUpdatingAlarms") },
         configsStream: { .unexpected("RingConfigRepository.configsStream") }
+    )
+}
+
+extension StandardConfigsRepository {
+    static let unexpected = StandardConfigsRepository(
+        fetch: { try notExpected("StandardConfigsRepository.fetch") },
+        removeUpdatingAlarms: { _, _ in try notExpected("StandardConfigsRepository.removeUpdatingAlarms") },
+        standardsStream: { .unexpected("StandardConfigsRepository.standardsStream") }
     )
 }
 

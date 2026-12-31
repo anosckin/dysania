@@ -48,6 +48,8 @@ struct AlarmService: Sendable {
     var saveConfig: @Sendable (_ config: RingConfig) async throws(AlarmServiceError) -> Void
     /// Alarms that use the config keep their rings, as custom ones.
     var deleteConfig: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// Takes a built-in one off the list. Alarms that use it keep their rings.
+    var removeStandardConfig: @Sendable (_ severity: Severity) async throws(AlarmServiceError) -> Void
 
     var sync: @Sendable () async throws(AlarmServiceError) -> Void
 }
@@ -58,12 +60,14 @@ extension AlarmService {
     static func live(
         alarmRepository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
+        standardRepository: StandardConfigsRepository = .live(),
         alarmKit: AlarmKitClient = .live(),
         time: TimeClient = .live()
     ) -> Self {
         let service = LiveAlarmService(
             alarmRepository: alarmRepository,
             configRepository: configRepository,
+            standardRepository: standardRepository,
             alarmKit: alarmKit,
             time: time
         )
@@ -84,6 +88,7 @@ extension AlarmService {
             ringAnswers: { await service.ringAnswers() },
             saveConfig: { config async throws(AlarmServiceError) in try await service.save(config) },
             deleteConfig: { id async throws(AlarmServiceError) in try await service.deleteConfig(id: id) },
+            removeStandardConfig: { severity async throws(AlarmServiceError) in try await service.removeStandardConfig(severity) },
             sync: { () async throws(AlarmServiceError) in try await service.sync() }
         )
     }
@@ -92,6 +97,7 @@ extension AlarmService {
 private actor LiveAlarmService {
     private let alarmRepository: AlarmRepository
     private let configRepository: RingConfigRepository
+    private let standardRepository: StandardConfigsRepository
     private let alarmKit: AlarmKitClient
     private let time: TimeClient
     private var lastSync: Task<Void, Error>?
@@ -102,11 +108,13 @@ private actor LiveAlarmService {
     init(
         alarmRepository: AlarmRepository,
         configRepository: RingConfigRepository,
+        standardRepository: StandardConfigsRepository,
         alarmKit: AlarmKitClient,
         time: TimeClient
     ) {
         self.alarmRepository = alarmRepository
         self.configRepository = configRepository
+        self.standardRepository = standardRepository
         self.alarmKit = alarmKit
         self.time = time
     }
@@ -273,6 +281,18 @@ private actor LiveAlarmService {
                 alarms[index].plan = .custom
             }
             try await self.configRepository.deleteUpdatingAlarms(id, alarms)
+        }
+    }
+
+    func removeStandardConfig(_ severity: Severity) async throws(AlarmServiceError) {
+        try await store {
+            guard severity.canBeRemoved else { return }
+            var alarms = try await self.alarmRepository.fetchAll().filter { $0.plan == .severity(severity) }
+            try self.refuseIfActive(alarms)
+            for index in alarms.indices {
+                alarms[index].plan = .custom
+            }
+            try await self.standardRepository.removeUpdatingAlarms(severity, alarms)
         }
     }
 

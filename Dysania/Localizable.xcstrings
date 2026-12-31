@@ -3107,18 +3107,18 @@
         }
       }
     },
-    "Rings you can use on any alarm.": {
+    "Rings you can use on any alarm. %@ always stays.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toques que puedes usar en cualquier alarma."
+            "value": "Toques que puedes usar en cualquier alarma. %@ siempre se queda."
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ზარები, რომლებსაც ნებისმიერ მაღვიძარაში გამოიყენებთ."
+            "value": "ზარები, რომლებსაც ნებისმიერ მაღვიძარაში გამოიყენებთ. %@ ყოველთვის რჩება."
           }
         }
       }

@@ -29,6 +29,11 @@ enum Severity: String, CaseIterable, Sendable {
         }
     }
 
+    /// Standard always stays, so there's something to pick that isn't a guess.
+    var canBeRemoved: Bool {
+        self != .standard
+    }
+
     /// What it rang when it could take up to an hour. Alarms saved back then still have these.
     var formerRings: [Int]? {
         switch self {

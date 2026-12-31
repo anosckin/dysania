@@ -21,6 +21,7 @@ final class AlarmEditorViewModel {
     var configName = ""
 
     private var configs: [RingConfig] = []
+    private var standards = Severity.allCases
     private var quietUntil: Date?
     var alertError: UserFacingError?
     var permissionError: UserFacingError?
@@ -31,6 +32,7 @@ final class AlarmEditorViewModel {
     private let isNew: Bool
     private let repository: AlarmRepository
     private let configRepository: RingConfigRepository
+    private let standardRepository: StandardConfigsRepository
     private let service: AlarmService
     private let time: TimeClient
 
@@ -38,6 +40,7 @@ final class AlarmEditorViewModel {
         alarmId: UUID?,
         repository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
+        standardRepository: StandardConfigsRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
         time: TimeClient = .live()
     ) {
@@ -45,6 +48,7 @@ final class AlarmEditorViewModel {
         isNew = alarmId == nil
         self.repository = repository
         self.configRepository = configRepository
+        self.standardRepository = standardRepository
         self.service = service
         self.time = time
     }
@@ -59,7 +63,7 @@ final class AlarmEditorViewModel {
     }
 
     var plans: [RingPlan] {
-        Severity.allCases.map(RingPlan.severity) + configs.map { .config(id: $0.id) } + [.custom]
+        standards.map(RingPlan.severity) + configs.map { .config(id: $0.id) } + [.custom]
     }
 
     func name(of plan: RingPlan) -> String {
@@ -75,6 +79,7 @@ final class AlarmEditorViewModel {
         viewState = .loading
         do {
             configs = try await configRepository.fetchAll()
+            standards = try await standardRepository.fetch().kept
             if let alarmId, let alarm = try await repository.fetch(alarmId) {
                 name = alarm.name
                 upBy = alarm.upBy
