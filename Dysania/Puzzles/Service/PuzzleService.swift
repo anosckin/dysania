@@ -14,6 +14,8 @@ struct PuzzleService: Sendable {
     var add: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
     var remove: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
     var setAmount: @Sendable (_ amount: Int) async throws(PuzzleServiceError) -> Void
+    /// For one kind only. With `nil` it follows the others again.
+    var setOwnAmount: @Sendable (_ kind: PuzzleKind, _ amount: Int?) async throws(PuzzleServiceError) -> Void
 }
 
 extension PuzzleService {
@@ -32,6 +34,9 @@ extension PuzzleService {
             },
             setAmount: { amount async throws(PuzzleServiceError) in
                 try await service.change { try await settingsRepository.setAmount(amount) }
+            },
+            setOwnAmount: { kind, amount async throws(PuzzleServiceError) in
+                try await service.change { try await settingsRepository.setOwnAmount(kind, amount) }
             }
         )
     }

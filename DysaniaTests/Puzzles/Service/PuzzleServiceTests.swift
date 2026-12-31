@@ -19,8 +19,10 @@ struct PuzzleServiceTests {
         try await app.puzzles.add(.oneLine)
         try await app.puzzles.remove(.missingNumber)
         try await app.puzzles.setAmount(5)
+        try await app.puzzles.setOwnAmount(.oneLine, 1)
         #expect(try await settings().kinds == [.movingDots, .rememberNumbers, .oneLine])
         #expect(try await settings().amount == 5)
+        #expect(try await settings().ownAmounts == [.oneLine: 1])
     }
 
     @Test func onceItRangTheyStayUntilYoureUp() async throws {
@@ -29,6 +31,7 @@ struct PuzzleServiceTests {
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.add(.oneLine) }
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.remove(.movingDots) }
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.setAmount(1) }
+        await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.setOwnAmount(.movingDots, 1) }
         #expect(try await settings() == .defaultValue)
         _ = try await app.service.endWakeUps()
         try await app.puzzles.setAmount(1)

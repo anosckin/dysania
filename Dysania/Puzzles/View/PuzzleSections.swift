@@ -9,7 +9,7 @@ struct PuzzleSections: View {
         Section {
             amount
             ForEach(viewModel.puzzles.kinds) { kind in
-                PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle) {
+                PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle, amount: ownAmount(kind)) {
                     Task { await viewModel.remove(kind) }
                 } onTry: {
                     viewModel.trying = kind
@@ -41,6 +41,12 @@ struct PuzzleSections: View {
             : "Keep at least one. Tap it to try it."
     }
 
+    private func ownAmount(_ kind: PuzzleKind) -> AmountMenu {
+        AmountMenu(kind: kind, settings: viewModel.puzzles, isLocked: isLocked) { amount in
+            Task { await viewModel.setOwnAmount(kind, amount) }
+        }
+    }
+
     private var amount: some View {
         Stepper(
             value: Binding(get: { viewModel.puzzles.amount }, set: { amount in
@@ -59,12 +65,52 @@ struct PuzzleSections: View {
     }
 }
 
+/// How many to solve of one kind. Grey while it follows the others.
+private struct AmountMenu: View {
+    let kind: PuzzleKind
+    let settings: PuzzleSettings
+    let isLocked: Bool
+    let onChange: (Int?) -> Void
+
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        Menu {
+            Picker("How many to solve", selection: Binding(get: { settings.ownAmounts[kind] }, set: { onChange($0) })) {
+                Text("Same as the others (\(settings.amount))").tag(Int?.none)
+                ForEach(PuzzleSettings.amounts, id: \.self) { amount in
+                    Text("\(amount)").tag(Int?.some(amount))
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 4) {
+                // On a line of its own, a number alone doesn't say what it is.
+                Text(textSize.isAccessibilitySize ? "\(settings.amount(for: kind)) to solve" : "\(settings.amount(for: kind))")
+                    .font(.headline.monospacedDigit())
+                    .contentTransition(.numericText())
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote)
+            }
+            .foregroundStyle(settings.ownAmounts[kind] == nil ? .secondary : .primary)
+            .frame(minWidth: 44, minHeight: 44, alignment: textSize.isAccessibilitySize ? .leading : .trailing)
+            .contentShape(.rect)
+        }
+        .menuOrder(.fixed)
+        .disabled(isLocked)
+        .opacity(isLocked ? 0.3 : 1)
+        .accessibilityLabel("How many \(kind.name) to solve")
+        .accessibilityValue("\(settings.amount(for: kind))")
+    }
+}
+
 /// The button in front puts it in or takes it out, like in Control Center's settings.
 /// The rest of the row tries it.
 private struct PuzzleRow: View {
     let kind: PuzzleKind
     let isMine: Bool
     let isLocked: Bool
+    var amount: AmountMenu?
     let onChange: () -> Void
     let onTry: () -> Void
 
@@ -84,31 +130,41 @@ private struct PuzzleRow: View {
             .opacity(isLocked ? 0.3 : 1)
             .accessibilityLabel(isMine ? "Remove \(kind.name)" : "Add \(kind.name)")
 
-            Button(action: onTry) {
-                HStack(spacing: 12) {
-                    Image(systemName: kind.icon)
-                        .font(.title3)
-                        .frame(width: iconWidth)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(kind.name)
-                            Spacer(minLength: 0)
-                            // Next to text that large there's no room for it.
-                            if !textSize.isAccessibilitySize { difficulty }
+            layout {
+                Button(action: onTry) {
+                    HStack(spacing: 12) {
+                        Image(systemName: kind.icon)
+                            .font(.title3)
+                            .frame(width: iconWidth)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(kind.name)
+                                Spacer(minLength: 0)
+                                // Next to text that large there's no room for it.
+                                if !textSize.isAccessibilitySize { difficulty }
+                            }
+                            Text(kind.about)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            if textSize.isAccessibilitySize { difficulty }
                         }
-                        Text(kind.about)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        if textSize.isAccessibilitySize { difficulty }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
+                .disabled(isLocked && !isMine)
+                .accessibilityHint("Opens it to try")
+
+                amount
+                    .padding(.leading, textSize.isAccessibilitySize ? iconWidth + 12 : 0)
             }
-            .disabled(isLocked && !isMine)
-            .accessibilityHint("Opens it to try")
         }
         .buttonStyle(.plain)
+    }
+
+    /// The amount goes below text that large, for the same reason as the difficulty.
+    private var layout: AnyLayout {
+        textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
     }
 
     private var difficulty: some View {

@@ -139,6 +139,21 @@ final class SettingsViewModel {
         }
     }
 
+    /// With `nil` it follows the others again.
+    func setOwnAmount(_ kind: PuzzleKind, _ amount: Int?) async {
+        do throws(PuzzleServiceError) {
+            try await puzzleService.setOwnAmount(kind, amount)
+        } catch {
+            alertError = switch error {
+            case .active: .puzzlesAreLocked
+            case .notSaved: UserFacingError(
+                    title: "Couldn't Change \(kind.name)",
+                    message: "It's still \(puzzles.amount(for: kind)) to solve. Try changing it again."
+                )
+            }
+        }
+    }
+
     // MARK: - Watching
 
     private func startWatching() {

@@ -92,6 +92,7 @@ extension PuzzleSettingsRepository {
         add: { _ in try notExpected("PuzzleSettingsRepository.add") },
         remove: { _ in try notExpected("PuzzleSettingsRepository.remove") },
         setAmount: { _ in try notExpected("PuzzleSettingsRepository.setAmount") },
+        setOwnAmount: { _, _ in try notExpected("PuzzleSettingsRepository.setOwnAmount") },
         settingsStream: { .unexpected("PuzzleSettingsRepository.settingsStream") }
     )
 }
@@ -100,7 +101,8 @@ extension PuzzleService {
     static let unexpected = PuzzleService(
         add: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.add") },
         remove: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.remove") },
-        setAmount: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setAmount") }
+        setAmount: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setAmount") },
+        setOwnAmount: { _, _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setOwnAmount") }
     )
 }
 

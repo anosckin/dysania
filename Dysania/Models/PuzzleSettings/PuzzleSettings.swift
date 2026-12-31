@@ -7,8 +7,10 @@ struct PuzzleSettings: Hashable, Sendable {
 
     /// Never empty, in the order they were added.
     var kinds: [PuzzleKind]
-    /// How many to solve.
+    /// How many to solve, unless the kind has its own.
     var amount: Int
+    /// Only for the kinds that don't follow `amount`.
+    var ownAmounts: [PuzzleKind: Int]
     /// The last one that came up.
     var lastKind: PuzzleKind?
     /// When this morning's were first opened. `nil` once the rings are off.
@@ -32,16 +34,20 @@ extension PuzzleSettings {
         abs(one.timeIntervalSince(other)) < longestMorning
     }
 
+    func amount(for kind: PuzzleKind) -> Int {
+        ownAmounts[kind] ?? amount
+    }
+
     /// Carries on with this morning's, or starts a new one with another kind than last time.
     mutating func open(at now: Date) -> PuzzleMorning {
         if let lastKind, let startedAt, kinds.contains(lastKind), Self.isSameMorning(startedAt, now) {
-            return PuzzleMorning(kind: lastKind, left: max(0, amount - solved))
+            return PuzzleMorning(kind: lastKind, left: max(0, amount(for: lastKind) - solved))
         }
         let kind = kinds.filter { $0 != lastKind }.randomElement() ?? kinds[0]
         lastKind = kind
         startedAt = now
         solved = 0
-        return PuzzleMorning(kind: kind, left: amount)
+        return PuzzleMorning(kind: kind, left: amount(for: kind))
     }
 
     mutating func solveOne() {
@@ -60,6 +66,13 @@ extension PuzzleSettings {
         closeMorning()
     }
 
+    /// With `nil` it follows `amount` again.
+    mutating func setOwnAmount(_ kind: PuzzleKind, _ amount: Int?) {
+        guard kinds.contains(kind) else { return }
+        ownAmounts[kind] = amount
+        closeMorning()
+    }
+
     mutating func add(_ kind: PuzzleKind) {
         guard !kinds.contains(kind) else { return }
         kinds.append(kind)
@@ -69,5 +82,7 @@ extension PuzzleSettings {
     mutating func remove(_ kind: PuzzleKind) {
         guard kinds != [kind] else { return }
         kinds.removeAll { $0 == kind }
+        // Added again later, it starts out like the others.
+        ownAmounts[kind] = nil
     }
 }

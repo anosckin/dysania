@@ -60,6 +60,38 @@ struct PuzzleSettingsRepositoryTests {
         #expect(try await puzzles.openMorning(calendar.at(3, 10, 7)).left == 7)
     }
 
+    @Test func oneKindCanHaveItsOwnAmount() async throws {
+        try await start([.missingNumber, .numbersAndLetters])
+        try await puzzles.setOwnAmount(.numbersAndLetters, 1)
+        try await puzzles.setAmount(5)
+        #expect(try await now()?.ownAmounts == [.numbersAndLetters: 1])
+        for day in 1 ... 4 {
+            let morning = try await puzzles.openMorning(calendar.at(3, day, 7))
+            #expect(morning.left == (morning.kind == .numbersAndLetters ? 1 : 5))
+            try await puzzles.solveOne()
+            #expect(try await puzzles.openMorning(calendar.at(3, day, 7, 5)).left == morning.left - 1)
+            try await puzzles.closeMorning()
+        }
+    }
+
+    @Test func withoutItsOwnAmountItFollowsTheOthersAgain() async throws {
+        try await start([.oneLine])
+        try await puzzles.setOwnAmount(.oneLine, 1)
+        try await puzzles.setOwnAmount(.oneLine, nil)
+        #expect(try await now()?.ownAmounts == [:])
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 7)).left == 3)
+    }
+
+    @Test func takenOutAndAddedAgainItHasNoAmountOfItsOwn() async throws {
+        try await start([.oneLine, .whichSide])
+        try await puzzles.setOwnAmount(.oneLine, 1)
+        try await puzzles.remove(.oneLine)
+        // The screen can be a moment behind.
+        try await puzzles.setOwnAmount(.oneLine, 4)
+        try await puzzles.add(.oneLine)
+        #expect(try await now()?.ownAmounts == [:])
+    }
+
     // MARK: - A morning
 
     @Test func openedAgainItGoesOn() async throws {
@@ -133,6 +165,15 @@ struct PuzzleSettingsRepositoryTests {
         #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 30)).left == 2)
     }
 
+    @Test func anotherAmountForOneKindStartsOverToo() async throws {
+        try await start([.oneLine])
+        _ = try await puzzles.openMorning(calendar.at(3, 10, 6))
+        try await puzzles.solveOne()
+        try await puzzles.solveOne()
+        try await puzzles.setOwnAmount(.oneLine, 2)
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 30)).left == 2)
+    }
+
     // MARK: - What's saved
 
     /// From a newer version of the app, or a broken database.
@@ -142,12 +183,14 @@ struct PuzzleSettingsRepositoryTests {
         try await context.perform {
             let row = NSEntityDescription.insertNewObject(forEntityName: PuzzleSettings.entityName, into: context)
             row.setValuesForKeys([
-                "id": PuzzleSettings.singletonId, "kinds": ["juggling", "oneLine"], "amount": 400, "lastKind": "juggling"
+                "id": PuzzleSettings.singletonId, "kinds": ["juggling", "oneLine"], "amount": 400, "lastKind": "juggling",
+                "ownAmounts": ["juggling": 3, "oneLine": 0]
             ])
             try context.save()
         }
         var stream = await PuzzleSettingsRepository.live(local: LocalDataSource(stack: stack)).settingsStream().makeAsyncIterator()
         let settings = try #require(try await stream.next())
         #expect(settings.kinds == [.oneLine] && settings.amount == 10 && settings.lastKind == nil)
+        #expect(settings.ownAmounts == [.oneLine: 1])
     }
 }

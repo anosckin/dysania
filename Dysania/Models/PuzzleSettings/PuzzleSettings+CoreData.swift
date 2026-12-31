@@ -6,6 +6,7 @@ extension PuzzleSettings: PersistableSingleton {
     static let defaultValue = PuzzleSettings(
         kinds: [.missingNumber, .movingDots, .rememberNumbers],
         amount: 2,
+        ownAmounts: [:],
         lastKind: nil,
         startedAt: nil,
         solved: 0
@@ -15,7 +16,11 @@ extension PuzzleSettings: PersistableSingleton {
         let kinds = cd.kinds.compactMap(PuzzleKind.init)
         return PuzzleSettings(
             kinds: kinds.isEmpty ? defaultValue.kinds : kinds,
-            amount: min(max(Int(cd.amount), amounts.lowerBound), amounts.upperBound),
+            amount: allowed(Int(cd.amount)),
+            ownAmounts: (cd.ownAmounts ?? [:]).reduce(into: [:]) { result, own in
+                guard let kind = PuzzleKind(rawValue: own.key) else { return }
+                result[kind] = allowed(own.value)
+            },
             lastKind: cd.lastKind.flatMap(PuzzleKind.init),
             startedAt: cd.startedAt,
             solved: Int(cd.solved)
@@ -26,8 +31,13 @@ extension PuzzleSettings: PersistableSingleton {
         cd.id = singletonId
         cd.kinds = value.kinds.map(\.rawValue)
         cd.amount = Int32(value.amount)
+        cd.ownAmounts = value.ownAmounts.reduce(into: [:]) { $0[$1.key.rawValue] = $1.value }
         cd.lastKind = value.lastKind?.rawValue
         cd.startedAt = value.startedAt
         cd.solved = Int32(value.solved)
+    }
+
+    private static func allowed(_ amount: Int) -> Int {
+        min(max(amount, amounts.lowerBound), amounts.upperBound)
     }
 }

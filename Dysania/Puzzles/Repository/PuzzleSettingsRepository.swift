@@ -9,6 +9,8 @@ struct PuzzleSettingsRepository: Sendable {
     /// Does nothing when it's the only one.
     var remove: @Sendable (_ kind: PuzzleKind) async throws -> Void
     var setAmount: @Sendable (_ amount: Int) async throws -> Void
+    /// For one kind only. With `nil` it follows the others again.
+    var setOwnAmount: @Sendable (_ kind: PuzzleKind, _ amount: Int?) async throws -> Void
     var settingsStream: @Sendable () async -> AsyncThrowingStream<PuzzleSettings, Error>
 }
 
@@ -34,6 +36,9 @@ extension PuzzleSettingsRepository {
             },
             setAmount: { amount in
                 try await local.updateSingleton(PuzzleSettings.self) { $0.setAmount(amount) }
+            },
+            setOwnAmount: { kind, amount in
+                try await local.updateSingleton(PuzzleSettings.self) { $0.setOwnAmount(kind, amount) }
             },
             settingsStream: {
                 local.observeSingleton(PuzzleSettings.self)

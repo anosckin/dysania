@@ -173,6 +173,17 @@ struct SettingsViewModelTests {
         try await eventually("the amount") { settings.puzzles.amount == 4 }
     }
 
+    @Test func oneKindGetsItsOwnAmountAndLosesItAgain() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        await settings.setOwnAmount(.movingDots, 1)
+        try await eventually("its own amount") { settings.puzzles.amount(for: .movingDots) == 1 }
+        #expect(settings.puzzles.amount(for: .missingNumber) == 2)
+        await settings.setOwnAmount(.movingDots, nil)
+        try await eventually("the amount of the others") { settings.puzzles.amount(for: .movingDots) == 2 }
+        #expect(settings.alertError == nil)
+    }
+
     @Test func thePuzzlesAreLockedFromTheFirstRingToTheLast() async throws {
         try await app.service.saveAlarm(.sample(turnedOnAt: app.clock.now))
         let settings = settings()
@@ -185,6 +196,9 @@ struct SettingsViewModelTests {
         await settings.setAmount(1)
         #expect(settings.alertError == .puzzlesAreLocked)
         settings.alertError = nil
+        await settings.setOwnAmount(.movingDots, 1)
+        #expect(settings.alertError == .puzzlesAreLocked)
+        settings.alertError = nil
         await settings.remove(.movingDots)
         #expect(settings.alertError == .puzzlesAreLocked)
         #expect(settings.puzzles == .defaultValue)
@@ -194,11 +208,15 @@ struct SettingsViewModelTests {
         var service = PuzzleService.unexpected
         service.remove = { _ async throws(PuzzleServiceError) in throw .notSaved }
         service.setAmount = { _ async throws(PuzzleServiceError) in throw .notSaved }
+        service.setOwnAmount = { _, _ async throws(PuzzleServiceError) in throw .notSaved }
         let settings = settings(puzzleService: service)
         await settings.remove(.oneLine)
         #expect(settings.alertError?.title == "Couldn't Remove One Line")
         await settings.setAmount(9)
         #expect(settings.alertError?.title == "Couldn't Change How Many to Solve")
+        #expect(settings.alertError?.message.contains("2") == true)
+        await settings.setOwnAmount(.movingDots, 9)
+        #expect(settings.alertError?.title == "Couldn't Change Moving Dots")
         #expect(settings.alertError?.message.contains("2") == true)
     }
 }
