@@ -26,8 +26,9 @@ final class SettingsViewModel {
     var alertError: UserFacingError?
     /// `nil` while it follows the device.
     private(set) var language: AppLanguage?
-    /// The app is still in another language than the one picked.
-    private(set) var needsReopen = false
+    /// Set when the one that was picked only shows once the app is opened again. Says so
+    /// in an alert, which can't be missed the way a line of text can.
+    var reopenLanguage: AppLanguage?
 
     private static let loadError = UserFacingError(
         title: String(localized: "Couldn't Load Your Settings"),
@@ -203,12 +204,14 @@ final class SettingsViewModel {
     func setLanguage(_ language: AppLanguage?) {
         languages.choose(language)
         readLanguage()
+        // Not when it's back to the one the app is in.
+        let next = languages.next()
+        reopenLanguage = next == languages.shown() ? nil : next
     }
 
     /// Read back and not kept from what was picked, so the screen shows what iOS has.
     private func readLanguage() {
         language = languages.chosen()
-        needsReopen = languages.next() != languages.shown()
     }
 
     // MARK: - Watching

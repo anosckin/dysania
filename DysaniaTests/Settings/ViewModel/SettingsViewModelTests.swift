@@ -273,7 +273,7 @@ struct SettingsViewModelTests {
         let settings = settings(languages: FakeLanguages(chosen: .spanish, shown: .spanish))
         try await loaded(settings)
         #expect(settings.language == .spanish)
-        #expect(!settings.needsReopen)
+        #expect(settings.reopenLanguage == nil)
     }
 
     @Test func aNewLanguageNeedsTheAppReopened() async throws {
@@ -282,11 +282,11 @@ struct SettingsViewModelTests {
         #expect(settings.language == nil)
         settings.setLanguage(.georgian)
         #expect(settings.language == .georgian)
-        #expect(settings.needsReopen)
+        #expect(settings.reopenLanguage == .georgian)
         // Back to the one it's in.
         settings.setLanguage(.english)
         #expect(settings.language == .english)
-        #expect(!settings.needsReopen)
+        #expect(settings.reopenLanguage == nil)
     }
 
     @Test func followingTheDeviceNeedsTheAppReopenedWhenItsInAnotherLanguage() async throws {
@@ -294,6 +294,7 @@ struct SettingsViewModelTests {
         try await loaded(settings)
         settings.setLanguage(nil)
         #expect(settings.language == nil)
-        #expect(settings.needsReopen)
+        // The device's, which is the one it will open in.
+        #expect(settings.reopenLanguage == .spanish)
     }
 }

@@ -38,6 +38,15 @@ struct SettingsView: View {
         } message: { _ in
             Text("You have to see it to solve it. While VoiceOver is on, it won't come up in the morning.")
         }
+        .alert(
+            "Reopen Dysania to Change the Language",
+            isPresented: Binding(get: { viewModel.reopenLanguage != nil }, set: { if !$0 { viewModel.reopenLanguage = nil } }),
+            presenting: viewModel.reopenLanguage
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { language in
+            Text("It switches to \(language.name) the next time you open it.")
+        }
         .errorAlert($viewModel.alertError)
         .task { await viewModel.setup() }
     }
@@ -54,24 +63,25 @@ struct SettingsView: View {
         .animation(.default, value: viewModel.standards)
         .animation(.default, value: viewModel.puzzles)
         .animation(.default, value: arePuzzlesLocked)
-        .animation(.default, value: viewModel.needsReopen)
     }
 }
 
 /// What to know comes first. Below the rows it would be off the screen.
 struct SettingsHeader: View {
     let title: String
-    let text: String
+    var text: String?
     /// What a symbol in the rows means. The rows say it themselves with VoiceOver on.
     var legend: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-            Text(text)
-                .font(.subheadline)
-                .fontWeight(.regular)
-                .contentTransition(.opacity)
+            if let text {
+                Text(text)
+                    .font(.subheadline)
+                    .fontWeight(.regular)
+                    .contentTransition(.opacity)
+            }
             if let legend {
                 legend
                     .font(.subheadline)

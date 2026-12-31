@@ -15,12 +15,7 @@ struct LanguageSection: View {
             }
             .tint(.secondary)
         } header: {
-            SettingsHeader(
-                title: String(localized: "Language"),
-                text: viewModel.needsReopen
-                    ? String(localized: "Close Dysania and open it again to see it.")
-                    : String(localized: "Changes the next time you open Dysania.")
-            )
+            SettingsHeader(title: String(localized: "Language"))
         }
     }
 

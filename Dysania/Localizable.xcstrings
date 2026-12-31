@@ -961,22 +961,6 @@
         }
       }
     },
-    "Changes the next time you open Dysania.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambia la próxima vez que abras Dysania."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "შეიცვლება, როცა Dysania-ს შემდეგ ჯერზე გახსნით."
-          }
-        }
-      }
-    },
     "Changes the time": {
       "localizations": {
         "es": {
@@ -1037,22 +1021,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "დახურვა"
-          }
-        }
-      }
-    },
-    "Close Dysania and open it again to see it.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cierra Dysania y ábrela de nuevo para verlo."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "სანახავად დახურეთ Dysania და ხელახლა გახსენით."
           }
         }
       }
@@ -2049,6 +2017,22 @@
         }
       }
     },
+    "It switches to %@ the next time you open it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiará a %@ la próxima vez que la abras."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგ გახსნაზე გადავა ენაზე: %@."
+          }
+        }
+      }
+    },
     "It was %@, not %@.": {
       "localizations": {
         "es": {
@@ -2990,6 +2974,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "მოხსნა: %@"
+          }
+        }
+      }
+    },
+    "Reopen Dysania to Change the Language": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a abrir Dysania para cambiar el idioma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ენის შესაცვლელად ხელახლა გახსენით Dysania"
           }
         }
       }
