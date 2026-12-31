@@ -153,19 +153,20 @@ private struct PuzzleRow: View {
 
                 layout {
                     Button(action: onTry) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        // In the middle of the row like the amount next to it, and not up on
+                        // the name's line, where the two look out of step.
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.name)
-                                Spacer(minLength: 8)
+                                Text(kind.about)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
                                 // Next to text that large there's no room for it.
-                                if !textSize.isAccessibilitySize { difficulty }
+                                if textSize.isAccessibilitySize { difficulty }
                             }
-                            Text(kind.about)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            if textSize.isAccessibilitySize { difficulty }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            if !textSize.isAccessibilitySize { difficulty }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
                     }
                     .disabled(isLocked && !isMine)
