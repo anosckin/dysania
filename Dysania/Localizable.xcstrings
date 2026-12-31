@@ -42,18 +42,18 @@
         }
       }
     },
-    "%@ Doesn't Work with VoiceOver": {
+    "%@ Doesn't Support VoiceOver": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no funciona con VoiceOver"
+            "value": "%@ no es compatible con VoiceOver"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ VoiceOver-თან არ მუშაობს"
+            "value": "%@ VoiceOver-ს მხარს არ უჭერს"
           }
         }
       }
@@ -170,6 +170,22 @@
         }
       }
     },
+    "%@ Supports VoiceOver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Compatible con VoiceOver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ VoiceOver-ის მხარდაჭერა"
+          }
+        }
+      }
+    },
     "%@ will still ring on %@. Try skipping it again.": {
       "localizations": {
         "es": {
@@ -214,22 +230,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$@ გამოტოვდება. ერთი კვირის შემდეგ ისევ დარეკავს."
-          }
-        }
-      }
-    },
-    "%@ works with VoiceOver, which reads the screen aloud.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ funciona con VoiceOver, que lee la pantalla en voz alta."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ მუშაობს VoiceOver-თან, რომელიც ეკრანს ხმამაღლა კითხულობს."
           }
         }
       }
@@ -1425,18 +1425,18 @@
         }
       }
     },
-    "Doesn't work with VoiceOver": {
+    "Doesn't support VoiceOver": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No funciona con VoiceOver"
+            "value": "No es compatible con VoiceOver"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "VoiceOver-თან არ მუშაობს"
+            "value": "VoiceOver-ს მხარს არ უჭერს"
           }
         }
       }
@@ -2109,6 +2109,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "მაინც დარეკავს. სცადეთ ხელახლა გამორთვა."
+          }
+        }
+      }
+    },
+    "It won't come up while VoiceOver is on.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saldrá mientras VoiceOver esté activado."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არ შეგხვდებათ, სანამ VoiceOver ჩართულია."
           }
         }
       }
@@ -3501,6 +3517,22 @@
         }
       }
     },
+    "Supports VoiceOver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compatible con VoiceOver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხარს უჭერს VoiceOver-ს"
+          }
+        }
+      }
+    },
     "Tap the circle, or the other side": {
       "localizations": {
         "es": {
@@ -4110,22 +4142,6 @@
         }
       }
     },
-    "Works with VoiceOver": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funciona con VoiceOver"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "მუშაობს VoiceOver-თან"
-          }
-        }
-      }
-    },
     "You Solved It": {
       "localizations": {
         "es": {
@@ -4202,22 +4218,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ხელახლა ამოხსნა საჭირო არ არის, უბრალოდ დააჭირეთ „დამატება: %@“."
-          }
-        }
-      }
-    },
-    "You have to see it to solve it. While VoiceOver is on, it won't come up in the morning.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hay que verlo para resolverlo. Mientras VoiceOver esté activado, no saldrá por la mañana."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ამოსახსნელად უნდა ხედავდეთ. სანამ VoiceOver ჩართულია, დილით არ შეგხვდებათ."
           }
         }
       }

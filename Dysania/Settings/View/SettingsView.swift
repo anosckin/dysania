@@ -29,14 +29,14 @@ struct SettingsView: View {
             PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))
         }
         .alert(
-            "\(viewModel.confirming?.name ?? String(localized: "This Puzzle")) Doesn't Work with VoiceOver",
+            "\(viewModel.confirming?.name ?? String(localized: "This Puzzle")) Doesn't Support VoiceOver",
             isPresented: Binding(get: { viewModel.confirming != nil }, set: { if !$0 { viewModel.confirming = nil } }),
             presenting: viewModel.confirming
         ) { kind in
             Button("Open Anyway") { viewModel.trying = kind }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("You have to see it to solve it. While VoiceOver is on, it won't come up in the morning.")
+            Text("It won't come up while VoiceOver is on.")
         }
         .alert(
             "Reopen Dysania to Change the Language",

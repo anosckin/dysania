@@ -19,7 +19,7 @@ struct PuzzleSections: View {
             SettingsHeader(
                 title: String(localized: "Puzzles"),
                 text: text,
-                legend: Text("\(Image(systemName: "voiceover")) works with VoiceOver, which reads the screen aloud.")
+                legend: Text("\(Image(systemName: "voiceover")) Supports VoiceOver")
             )
         }
 
@@ -170,7 +170,7 @@ private struct PuzzleRow: View {
                         .contentShape(.rect)
                     }
                     .disabled(isLocked && !isMine)
-                    .accessibilityValue(kind.worksWithVoiceOver ? String(localized: "Works with VoiceOver") : String(localized: "Doesn't work with VoiceOver"))
+                    .accessibilityValue(kind.worksWithVoiceOver ? String(localized: "Supports VoiceOver") : String(localized: "Doesn't support VoiceOver"))
                     .accessibilityHint("Opens it to try")
 
                     amount
