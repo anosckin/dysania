@@ -21,9 +21,10 @@ enum Severity: String, CaseIterable, Sendable {
     /// Never over half an hour either, so waking up isn't dragged out.
     var rings: [Int] {
         switch self {
-        // What a sleep lab tried (Sundelin and others, 2023): half an hour, a ring every
-        // ten minutes. People got up as rested as from one alarm, and a little sharper.
-        case .standard: [30, 20, 10, 0]
+        // For not sleeping through it, not for feeling rested. In sleep labs, alarms that
+        // keep coming hold people awake or in light sleep, where a sound wakes them most
+        // easily (Ogawa and others, 2022). So as close together as iOS manages, and short.
+        case .standard: [15, 10, 5, 0]
         case .mild: [10, 5, 0]
         case .severe: [30, 25, 20, 15, 10, 5, 0]
         }
@@ -34,12 +35,13 @@ enum Severity: String, CaseIterable, Sendable {
         self != .standard
     }
 
-    /// What it rang when it could take up to an hour. Alarms saved back then still have these.
-    var formerRings: [Int]? {
+    /// What it has rung before, like when it could take up to an hour. Alarms saved back
+    /// then still have these.
+    var formerRings: [[Int]] {
         switch self {
-        case .standard: [30, 20, 10, 5, 0]
-        case .mild: nil
-        case .severe: [60, 45, 30, 20, 15, 10, 5, 0]
+        case .standard: [[30, 20, 10, 5, 0], [30, 20, 10, 0]]
+        case .mild: []
+        case .severe: [[60, 45, 30, 20, 15, 10, 5, 0]]
         }
     }
 }

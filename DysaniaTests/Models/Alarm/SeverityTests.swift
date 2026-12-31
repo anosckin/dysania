@@ -32,7 +32,7 @@ struct SeverityTests {
     /// Or alarms that have the old ones would never be told apart from ones set by hand.
     @Test(arguments: Severity.allCases)
     func theOldRingsAreNotTodays(severity: Severity) {
-        #expect(severity.formerRings != severity.rings)
+        #expect(!severity.formerRings.contains(severity.rings))
     }
 
     /// They're in people's databases.

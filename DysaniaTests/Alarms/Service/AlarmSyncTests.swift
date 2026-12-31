@@ -23,8 +23,8 @@ struct AlarmSyncTests {
         try await app.alarms.save(standard)
         try await app.service.sync()
         #expect(try await app.alarms.fetch(severe.id)?.rings == Severity.severe.rings)
-        #expect(try await app.alarms.fetch(standard.id)?.rings == [30, 20, 10, 0])
-        #expect(app.ios.schedules == [.once(.at(8, 30)), .once(.at(8, 40)), .once(.at(8, 50)), .once(.at(9))])
+        #expect(try await app.alarms.fetch(standard.id)?.rings == [15, 10, 5, 0])
+        #expect(app.ios.schedules == [.once(.at(8, 45)), .once(.at(8, 50)), .once(.at(8, 55)), .once(.at(9))])
     }
 
     @Test func ringsSetByHandStayAsTheyAre() async throws {

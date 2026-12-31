@@ -375,13 +375,13 @@ private actor LiveAlarmService {
         }
     }
 
-    /// The built-in rings used to take up to an hour. An alarm that still has those gets
+    /// The built-in rings have changed, and used to take up to an hour. An alarm that still has old ones gets
     /// today's, once it isn't in the middle of ringing them.
     private func shortened(_ alarms: [Alarm], now: Date, calendar: Calendar) async throws -> [Alarm] {
         var alarms = alarms
         var changed: [Alarm] = []
         for index in alarms.indices {
-            guard case let .severity(severity) = alarms[index].plan, alarms[index].rings == severity.formerRings,
+            guard case let .severity(severity) = alarms[index].plan, severity.formerRings.contains(alarms[index].rings),
                   !alarms[index].isActive(at: now, calendar: calendar) else { continue }
             alarms[index].rings = severity.rings
             changed.append(alarms[index])
