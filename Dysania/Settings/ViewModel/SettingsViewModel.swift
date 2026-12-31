@@ -19,6 +19,8 @@ final class SettingsViewModel {
     private(set) var editingConfigId: UUID?
     /// The puzzle being tried out.
     var trying: PuzzleKind?
+    /// Has to be seen to be solved, and VoiceOver is on. Asks before it opens.
+    var confirming: PuzzleKind?
     var alertError: UserFacingError?
 
     private static let loadError = UserFacingError(
@@ -31,6 +33,7 @@ final class SettingsViewModel {
     private let alarmRepository: AlarmRepository
     private let alarmService: AlarmService
     private let puzzleService: PuzzleService
+    private let voiceOver: VoiceOverClient
     private let time: TimeClient
     private var watchers: [Task<Void, Never>] = []
 
@@ -40,6 +43,7 @@ final class SettingsViewModel {
         alarmRepository: AlarmRepository = .live(),
         alarmService: AlarmService = DependencyContainer.shared.alarms,
         puzzleService: PuzzleService = DependencyContainer.shared.puzzles,
+        voiceOver: VoiceOverClient = .live(),
         time: TimeClient = .live()
     ) {
         self.configRepository = configRepository
@@ -47,6 +51,7 @@ final class SettingsViewModel {
         self.alarmRepository = alarmRepository
         self.alarmService = alarmService
         self.puzzleService = puzzleService
+        self.voiceOver = voiceOver
         self.time = time
     }
 
@@ -109,6 +114,15 @@ final class SettingsViewModel {
 
     func isMine(_ kind: PuzzleKind) -> Bool {
         puzzles.kinds.contains(kind)
+    }
+
+    /// To try it, or to solve it and add it.
+    func open(_ kind: PuzzleKind) async {
+        if !kind.worksWithVoiceOver, await voiceOver.isOn() {
+            confirming = kind
+        } else {
+            trying = kind
+        }
     }
 
     func remove(_ kind: PuzzleKind) async {

@@ -28,6 +28,16 @@ struct SettingsView: View {
         .fullScreenCover(item: $viewModel.trying) { kind in
             PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))
         }
+        .alert(
+            "\(viewModel.confirming?.name ?? "This Puzzle") Doesn't Work with VoiceOver",
+            isPresented: Binding(get: { viewModel.confirming != nil }, set: { if !$0 { viewModel.confirming = nil } }),
+            presenting: viewModel.confirming
+        ) { kind in
+            Button("Open Anyway") { viewModel.trying = kind }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("You have to see it to solve it. While VoiceOver is on, it won't come up in the morning.")
+        }
         .errorAlert($viewModel.alertError)
         .task { await viewModel.setup() }
     }
@@ -49,6 +59,8 @@ struct SettingsView: View {
 struct SettingsHeader: View {
     let title: String
     let text: String
+    /// What a symbol in the rows means. The rows say it themselves with VoiceOver on.
+    var legend: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -57,6 +69,14 @@ struct SettingsHeader: View {
                 .font(.subheadline)
                 .fontWeight(.regular)
                 .contentTransition(.opacity)
+            if let legend {
+                legend
+                    .font(.subheadline)
+                    .fontWeight(.regular)
+                    .accessibilityHidden(true)
+            }
         }
+        // Or large text is cut off.
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

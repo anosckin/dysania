@@ -15,7 +15,8 @@ struct SettingsViewModelTests {
         puzzles: PuzzleSettingsRepository? = nil,
         alarms: AlarmRepository? = nil,
         alarmService: AlarmService? = nil,
-        puzzleService: PuzzleService? = nil
+        puzzleService: PuzzleService? = nil,
+        voiceOver: FakeVoiceOver = FakeVoiceOver()
     ) -> SettingsViewModel {
         SettingsViewModel(
             configRepository: configs ?? app.configs,
@@ -23,6 +24,7 @@ struct SettingsViewModelTests {
             alarmRepository: alarms ?? app.alarms,
             alarmService: alarmService ?? app.service,
             puzzleService: puzzleService ?? app.puzzles,
+            voiceOver: voiceOver.client,
             time: app.clock.client
         )
     }
@@ -156,6 +158,23 @@ struct SettingsViewModelTests {
         await settings.remove(.movingDots)
         try await eventually("Moving Dots to go") { settings.otherPuzzles.contains(.movingDots) }
         #expect(settings.alertError == nil)
+    }
+
+    @Test(arguments: PuzzleKind.allCases)
+    func withoutVoiceOverAPuzzleJustOpens(kind: PuzzleKind) async {
+        let settings = settings()
+        await settings.open(kind)
+        #expect(settings.trying == kind && settings.confirming == nil)
+    }
+
+    /// Before the puzzle and not after, because it can't be solved without seeing it.
+    @Test(arguments: PuzzleKind.allCases)
+    func withVoiceOverItAsksFirstIfItDoesntWork(kind: PuzzleKind) async {
+        let settings = settings(voiceOver: FakeVoiceOver(isOn: true))
+        await settings.open(kind)
+        let needsSight = [.movingDots, .oneLine].contains(kind)
+        #expect(settings.confirming == (needsSight ? kind : nil))
+        #expect(settings.trying == (needsSight ? nil : kind))
     }
 
     @Test func theLastPuzzleCantBeRemoved() async throws {

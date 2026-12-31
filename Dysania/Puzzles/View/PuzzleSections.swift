@@ -12,20 +12,24 @@ struct PuzzleSections: View {
                 PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle, amount: ownAmount(kind)) {
                     Task { await viewModel.remove(kind) }
                 } onTry: {
-                    viewModel.trying = kind
+                    Task { await viewModel.open(kind) }
                 }
             }
         } header: {
-            SettingsHeader(title: "Puzzles", text: text)
+            SettingsHeader(
+                title: "Puzzles",
+                text: text,
+                legend: Text("\(Image(systemName: "voiceover")) works with VoiceOver, which reads the screen aloud.")
+            )
         }
 
         if !viewModel.otherPuzzles.isEmpty {
             Section {
                 ForEach(viewModel.otherPuzzles) { kind in
                     PuzzleRow(kind: kind, isMine: false, isLocked: isLocked) {
-                        viewModel.trying = kind
+                        Task { await viewModel.open(kind) }
                     } onTry: {
-                        viewModel.trying = kind
+                        Task { await viewModel.open(kind) }
                     }
                 }
             } header: {
@@ -121,7 +125,7 @@ private struct PuzzleRow: View {
     @ScaledMetric private var iconWidth: CGFloat = 32
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Button(action: onChange) {
                 Image(systemName: isMine ? "minus.circle" : "plus.circle.fill")
                     .font(.title2)
@@ -141,7 +145,7 @@ private struct PuzzleRow: View {
                         .font(.title3)
                         .frame(width: iconWidth)
                         .frame(minHeight: 44)
-                        .padding(.trailing, 12)
+                        .padding(.trailing, 10)
                         .contentShape(.rect)
                 }
                 .disabled(isLocked && !isMine)
@@ -150,9 +154,9 @@ private struct PuzzleRow: View {
                 layout {
                     Button(action: onTry) {
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline) {
+                            HStack(alignment: .firstTextBaseline, spacing: 0) {
                                 Text(kind.name)
-                                Spacer(minLength: 0)
+                                Spacer(minLength: 8)
                                 // Next to text that large there's no room for it.
                                 if !textSize.isAccessibilitySize { difficulty }
                             }
@@ -165,6 +169,7 @@ private struct PuzzleRow: View {
                         .contentShape(.rect)
                     }
                     .disabled(isLocked && !isMine)
+                    .accessibilityValue(kind.worksWithVoiceOver ? "Works with VoiceOver" : "Doesn't work with VoiceOver")
                     .accessibilityHint("Opens it to try")
 
                     amount
@@ -180,10 +185,16 @@ private struct PuzzleRow: View {
     }
 
     private var difficulty: some View {
-        Text(kind.difficulty.name)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .fixedSize()
+        HStack(spacing: 4) {
+            if kind.worksWithVoiceOver {
+                Image(systemName: "voiceover")
+                    .accessibilityHidden(true)
+            }
+            Text(kind.difficulty.name)
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .fixedSize()
     }
 }
 
