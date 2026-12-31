@@ -5,6 +5,7 @@ extension Alarm {
     /// Up by 7:00 with three rings, unless a test says otherwise.
     static func sample(
         id: UUID = UUID(),
+        name: String = "",
         upBy: ClockTime = .at(7),
         weekdays: Set<Weekday> = [],
         plan: RingPlan = .severity(.mild),
@@ -14,6 +15,7 @@ extension Alarm {
     ) -> Alarm {
         Alarm(
             id: id,
+            name: name,
             upBy: upBy,
             weekdays: weekdays,
             plan: plan,

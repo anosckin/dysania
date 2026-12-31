@@ -17,7 +17,7 @@ struct SystemRingsTests {
         let alarm = Alarm.sample(turnedOnAt: calendar.at(3, 9, 22))
         let rings = alarm.systemRings(at: calendar.at(3, 9, 22), calendar: calendar)
         #expect(rings.map(\.schedule) == [.once(.at(6, 50)), .once(.at(6, 55)), .once(.at(7))])
-        #expect(rings.map(\.id) == [10, 5, 0].map { SystemRing.id(alarmId: alarm.id, ring: $0) })
+        #expect(rings.map(\.id) == [10, 5, 0].map { SystemRing.id(alarmId: alarm.id, name: "", ring: $0) })
         #expect(rings.allSatisfy { !$0.isDue })
     }
 
@@ -62,7 +62,7 @@ struct SystemRingsTests {
         #expect(rings.map(\.schedule) == [
             .weekly(.at(6, 50), [.monday, .friday]), .weekly(.at(6, 55), [.monday, .friday]), .weekly(.at(7), [.monday, .friday])
         ])
-        #expect(rings.map(\.id) == [10, 5, 0].map { SystemRing.id(alarmId: alarm.id, ring: $0) })
+        #expect(rings.map(\.id) == [10, 5, 0].map { SystemRing.id(alarmId: alarm.id, name: "", ring: $0) })
         #expect(rings.allSatisfy { !$0.isDue })
     }
 
@@ -180,15 +180,35 @@ struct SystemRingsTests {
         // iOS has rings from earlier versions of the app. With another id they
         // would never be cancelled.
         let id = UUID(uuidString: "6E2B4F3A-0C1D-4E5F-8A9B-0C1D2E3F4A5B")!
-        #expect(SystemRing.id(alarmId: id, ring: 10) == UUID(uuidString: "98A45E6D-E63E-B48B-9076-A3AED1B55240"))
-        #expect(SystemRing.id(alarmId: id, comebackOf: 10) == UUID(uuidString: "FBC80F4D-04DF-C0CD-41E6-608E36E54D2F"))
+        #expect(SystemRing.id(alarmId: id, name: "", ring: 10) == UUID(uuidString: "98A45E6D-E63E-B48B-9076-A3AED1B55240"))
+        #expect(SystemRing.id(alarmId: id, name: "", comebackOf: 10) == UUID(uuidString: "FBC80F4D-04DF-C0CD-41E6-608E36E54D2F"))
+    }
+
+    @Test func aNamedAlarmSaysItsNameOnEachRing() {
+        let alarm = Alarm.sample(name: "Gym", turnedOnAt: calendar.at(3, 9, 22))
+        let titles = alarm.systemRings(at: calendar.at(3, 9, 22), calendar: calendar).map(\.title)
+        #expect(titles == ["Be Up by \(alarm.upBy.text) · Gym", "Be Up by \(alarm.upBy.text) · Gym", "Time to Be Up · Gym"])
+    }
+
+    @Test func aRenamedAlarmGetsNewIds() {
+        // iOS can't rename a ring it has, so the old ones have to go.
+        let id = UUID()
+        let ids = ["", "Gym", "Flight", "comeback"].flatMap { name in
+            [SystemRing.id(alarmId: id, name: name, ring: 10), SystemRing.id(alarmId: id, name: name, comebackOf: 10)]
+        }
+        #expect(Set(ids).count == 8)
+        let named = Alarm.sample(id: id, name: "Gym", turnedOnAt: calendar.at(3, 9, 22))
+        #expect(named.systemRings(at: calendar.at(3, 9, 22), calendar: calendar).map(\.id) == [10, 5, 0].map {
+            SystemRing.id(alarmId: id, name: "Gym", ring: $0)
+        })
+        #expect(named.systemRingIds.contains(SystemRing.id(alarmId: id, name: "Gym", comebackOf: 5)))
     }
 
     @Test func noTwoRingsShareAnId() {
         let alarms = [UUID(), UUID()]
         let rings = Array(0 ... 60) + [100, 720]
         let ids = alarms.flatMap { alarm in
-            rings.flatMap { [SystemRing.id(alarmId: alarm, ring: $0), SystemRing.id(alarmId: alarm, comebackOf: $0)] }
+            rings.flatMap { [SystemRing.id(alarmId: alarm, name: "", ring: $0), SystemRing.id(alarmId: alarm, name: "", comebackOf: $0)] }
         }
         #expect(Set(ids).count == alarms.count * rings.count * 2)
     }

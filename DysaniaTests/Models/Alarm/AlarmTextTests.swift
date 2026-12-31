@@ -6,6 +6,13 @@ import Testing
 struct AlarmTextTests {
     private let calendar = Calendar.dublin
 
+    // MARK: - Name
+
+    @Test func anAlarmWithoutANameGoesByItsTime() {
+        #expect(Alarm.sample(turnedOnAt: nil).label == ClockTime.at(7).text)
+        #expect(Alarm.sample(name: "Gym", turnedOnAt: nil).label == "Gym")
+    }
+
     // MARK: - Rings
 
     @Test func ringsAreCountedFromTheFirst() {

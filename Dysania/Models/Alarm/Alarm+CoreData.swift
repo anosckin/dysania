@@ -14,6 +14,7 @@ extension Alarm: PersistableModel {
     static func map(_ cd: CDAlarm) -> Alarm {
         Alarm(
             id: cd.id,
+            name: cd.name,
             upBy: ClockTime(minutesAfterMidnight: Int(cd.upByMinutes)),
             weekdays: Set(Weekday.allCases.filter { cd.weekdays & $0.bit != 0 }),
             plan: plan(of: cd),
@@ -25,6 +26,7 @@ extension Alarm: PersistableModel {
 
     static func apply(_ alarm: Alarm, to cd: CDAlarm) {
         cd.id = alarm.id
+        cd.name = alarm.name
         cd.upByMinutes = Int32(alarm.upBy.minutesAfterMidnight)
         cd.weekdays = alarm.weekdays.reduce(0) { $0 | $1.bit }
         cd.rings = alarm.rings

@@ -156,19 +156,19 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Turn On \(alarm.upBy.text)",
+                    title: "Couldn't Turn On \(alarm.label)",
                     message: "It's still off. Try turning it on again."
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings:
                 UserFacingError(
-                    title: "No Room for All of \(alarm.upBy.text)'s Rings",
+                    title: "No Room for All of \(alarm.label)'s Rings",
                     message: "iOS won't take any more alarms. Turn off or delete one, then turn this one off and on again."
                 )
             case .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.upBy.text) May Not Ring",
+                    title: "\(alarm.label) May Not Ring",
                     message: "It's on, but iOS didn't take all of its rings. Turn it off and on again."
                 )
             }
@@ -182,14 +182,14 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Turn Off \(alarm.upBy.text)",
+                    title: "Couldn't Turn Off \(alarm.label)",
                     message: "It will still ring. Try turning it off again."
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.upBy.text) May Still Ring",
+                    title: "\(alarm.label) May Still Ring",
                     message: "It's off, but iOS may not have dropped all of its rings. Turn it on and off again."
                 )
             }
@@ -203,14 +203,14 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Delete \(alarm.upBy.text)",
+                    title: "Couldn't Delete \(alarm.label)",
                     message: "It's still in your list. Try deleting it again."
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.upBy.text) May Still Ring",
+                    title: "\(alarm.label) May Still Ring",
                     message: "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again."
                 )
             }

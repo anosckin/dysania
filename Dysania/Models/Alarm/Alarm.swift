@@ -3,6 +3,8 @@ import Foundation
 /// A time to be up by, and the rings that lead up to it.
 struct Alarm: Identifiable, Hashable, Sendable {
     let id: UUID
+    /// Empty when it has none.
+    var name: String
     var upBy: ClockTime
     /// Empty rings once, the next time it's that time.
     var weekdays: Set<Weekday>

@@ -17,6 +17,14 @@ struct AlarmRepositoryTests {
         #expect(try await repository.fetch(alarm.id) == alarm)
     }
 
+    @Test func withAndWithoutAName() async throws {
+        for name in ["", "Gym", "Zürich ✈️ 6:40"] {
+            let alarm = Alarm.sample(name: name, turnedOnAt: on)
+            try await repository.save(alarm)
+            #expect(try await repository.fetch(alarm.id) == alarm)
+        }
+    }
+
     @Test func everySetOfDays() async throws {
         let days = [[]] + Weekday.allCases.map { [$0] } + [.everyDay, .workdays, [.saturday, .sunday]] as [Set<Weekday>]
         for weekdays in days {

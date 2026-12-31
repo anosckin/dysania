@@ -75,7 +75,7 @@ extension Alarm {
 
     /// Every id iOS can know this alarm's rings by.
     var systemRingIds: [UUID] {
-        rings.flatMap { [SystemRing.id(alarmId: id, ring: $0), SystemRing.id(alarmId: id, comebackOf: $0)] }
+        rings.flatMap { [SystemRing.id(alarmId: id, name: name, ring: $0), SystemRing.id(alarmId: id, name: name, comebackOf: $0)] }
     }
 
     func systemRings(at now: Date, calendar: Calendar = .current) -> [SystemRing] {
@@ -92,7 +92,7 @@ extension Alarm {
             .filter { $0.date > now.addingTimeInterval(-SystemRing.latest) }
             .map { ring, date in
                 SystemRing(
-                    id: SystemRing.id(alarmId: id, ring: ring),
+                    id: SystemRing.id(alarmId: id, name: name, ring: ring),
                     schedule: .once(upBy.earlier(by: ring)),
                     title: title(for: ring),
                     isDue: date <= now
@@ -110,7 +110,7 @@ extension Alarm {
 
         func weekly(on days: Set<Weekday>) -> SystemRing {
             SystemRing(
-                id: SystemRing.id(alarmId: id, ring: ring),
+                id: SystemRing.id(alarmId: id, name: name, ring: ring),
                 schedule: .weekly(time, days),
                 title: title(for: ring)
             )
@@ -127,15 +127,17 @@ extension Alarm {
 
         let otherDays = days.subtracting([next.day])
         let single = SystemRing(
-            id: SystemRing.id(alarmId: id, comebackOf: ring),
+            id: SystemRing.id(alarmId: id, name: name, comebackOf: ring),
             schedule: .on(comeback),
             title: title(for: ring)
         )
         return otherDays.isEmpty ? [single] : [single, weekly(on: otherDays)]
     }
 
+    /// The name comes last, so a long one is cut off and not the time.
     private func title(for ring: Int) -> String {
-        ring == 0 ? "Time to Be Up" : "Be Up by \(upBy.text)"
+        let title = ring == 0 ? "Time to Be Up" : "Be Up by \(upBy.text)"
+        return name.isEmpty ? title : "\(title) · \(name)"
     }
 }
 

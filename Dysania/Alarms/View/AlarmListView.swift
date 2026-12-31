@@ -142,6 +142,9 @@ private struct AlarmRow: View {
                     Text(alarm.upBy.text)
                         .font(.largeTitle.monospacedDigit())
                         .foregroundStyle(isOn ? .primary : .secondary)
+                    if !alarm.name.isEmpty {
+                        Text(alarm.name)
+                    }
                     Text("\(planName) · \(alarm.daysText(at: now))")
                     Text(isActive ? "Locked until you're up" : alarm.ringsText)
                         .foregroundStyle(.secondary)
@@ -153,7 +156,7 @@ private struct AlarmRow: View {
             .buttonStyle(.plain)
             .accessibilityHint("Edits this alarm")
 
-            Toggle("Up by \(alarm.upBy.text)", isOn: Binding(get: { isOn }, set: { onSwitch($0) }))
+            Toggle(alarm.name.isEmpty ? "Up by \(alarm.upBy.text)" : "\(alarm.name), up by \(alarm.upBy.text)", isOn: Binding(get: { isOn }, set: { onSwitch($0) }))
                 .labelsHidden()
                 .tint(.accentColor)
                 .disabled(isActive)

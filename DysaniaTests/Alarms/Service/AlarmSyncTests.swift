@@ -11,7 +11,7 @@ struct AlarmSyncTests {
     private let app = TestApp(at: Calendar.dublin.at(3, 10, 5))
 
     private func id(_ alarm: Alarm, _ ring: Int) -> UUID {
-        SystemRing.id(alarmId: alarm.id, ring: ring)
+        SystemRing.id(alarmId: alarm.id, name: "", ring: ring)
     }
 
     // MARK: - What's scheduled, cancelled and left alone

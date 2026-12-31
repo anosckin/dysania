@@ -13,6 +13,7 @@ final class AlarmEditorViewModel {
     private(set) var viewState: ViewState = .idle
     private var isSaving = false
 
+    var name = ""
     var upBy = ClockTime(hour: 7, minute: 0)
     var weekdays: Set<Weekday> = []
     private(set) var plan: RingPlan = .severity(.moderate)
@@ -75,6 +76,7 @@ final class AlarmEditorViewModel {
         do {
             configs = try await configRepository.fetchAll()
             if let alarmId, let alarm = try await repository.fetch(alarmId) {
+                name = alarm.name
                 upBy = alarm.upBy
                 weekdays = alarm.weekdays
                 plan = alarm.plan
@@ -135,6 +137,7 @@ final class AlarmEditorViewModel {
 
         let alarm = Alarm(
             id: alarmId ?? UUID(),
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             upBy: upBy,
             weekdays: weekdays,
             plan: plan,

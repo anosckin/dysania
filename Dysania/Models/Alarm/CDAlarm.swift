@@ -4,6 +4,7 @@ import Foundation
 @objc(CDAlarm)
 final class CDAlarm: NSManagedObject {
     @NSManaged var id: UUID
+    @NSManaged var name: String
     @NSManaged var upByMinutes: Int32
     /// One bit per weekday.
     @NSManaged var weekdays: Int32

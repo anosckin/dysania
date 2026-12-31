@@ -32,6 +32,17 @@ struct AlarmChangesTests {
         #expect(app.ios.schedules == [.once(.at(7, 45)), .once(.at(8))])
     }
 
+    @Test func aRenamedAlarmRingsUnderItsNewName() async throws {
+        var alarm = try await saved(.sample(turnedOnAt: app.clock.now))
+        let old = Set(app.ios.rings.map(\.id))
+        alarm.name = "Gym"
+        try await app.service.saveAlarm(alarm)
+        #expect(try await app.alarms.fetch(alarm.id)?.name == "Gym")
+        #expect(Set(app.ios.rings.map(\.id)) == Set([10, 5, 0].map { SystemRing.id(alarmId: alarm.id, name: "Gym", ring: $0) }))
+        #expect(Set(app.ios.rings.map(\.id)).isDisjoint(with: old))
+        #expect(app.ios.schedules == [.once(.at(6, 50)), .once(.at(6, 55)), .once(.at(7))])
+    }
+
     @Test func turningOnStartsFromNow() async throws {
         let alarm = try await saved(.sample(turnedOnAt: nil))
         app.clock.move(to: calendar.at(3, 10, 6, 52))

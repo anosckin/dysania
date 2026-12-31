@@ -25,7 +25,7 @@ struct DataModelTests {
     /// Xcode has switched it back to an older one by itself.
     @Test func theAppUsesTheNewestVersion() throws {
         let newest = try #require(Self.versions.last)
-        #expect(Self.versions.count >= 4)
+        #expect(Self.versions.count >= 5)
         let used = CoreDataStack(inMemory: true).container.managedObjectModel
         #expect(try used.entityVersionHashesByName == Self.model(newest).entityVersionHashesByName)
     }
@@ -37,6 +37,7 @@ struct DataModelTests {
         let config = "7lsKmZt6kAMPcb8o6qAw/kVDQEG5Kl6l1wh8+4xKE+M="
         let hints = "EteLYbxR9Abdjpo06QvN6WobB6W3YApl+P02BGFPKkQ="
         let puzzles = "3m/lqrbbowHVyyB9SXDaYlXRhlAdXBZwpx5HMZcqcys="
+        let alarmWithName = "asVJX2HL0IkauLcX9j7zDys+Tp4sSrk++1LQxWIyF/g="
         let puzzlesWithOwnAmounts = "MKhFlWEO39U0hlXM6BVPkQWqrIF12JDOdnZ2O3MB+Kw="
         #expect(try hashes("Dysania") == ["CDAlarm": alarm, "CDRingConfig": config])
         #expect(try hashes("Dysania 2") == ["CDAlarm": alarm, "CDRingConfig": config, "CDVolumeHints": hints])
@@ -45,6 +46,9 @@ struct DataModelTests {
         ])
         #expect(try hashes("Dysania 4") == [
             "CDAlarm": alarm, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzlesWithOwnAmounts
+        ])
+        #expect(try hashes("Dysania 5") == [
+            "CDAlarm": alarmWithName, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzlesWithOwnAmounts
         ])
     }
 
@@ -59,6 +63,7 @@ struct DataModelTests {
         let file = try DatabaseFile()
 
         let configId = UUID()
+        // An alarm from before they had names has none.
         let severe = Alarm.sample(
             upBy: .at(5, 30), weekdays: [.sunday, .monday, .saturday], plan: .severity(.severe), rings: [60, 0],
             turnedOnAt: Calendar.dublin.at(3, 9, 22), quietUntil: Calendar.dublin.at(3, 10, 5, 30)

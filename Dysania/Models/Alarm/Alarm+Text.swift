@@ -1,6 +1,11 @@
 import Foundation
 
 extension Alarm {
+    /// What to call it in a sentence: its name, or its time when it has none.
+    var label: String {
+        name.isEmpty ? upBy.text : name
+    }
+
     var ringsText: String {
         let first = upBy.earlier(by: rings.first ?? 0).text
         return rings.count == 1 ? "1 ring at \(first)" : "\(rings.count) rings from \(first)"

@@ -22,7 +22,7 @@ struct RingingTests {
     @Test func stoppingEndsEverythingThatRingsAndLeavesTheRest() async throws {
         let alarm = try await sleepThroughTheFirst()
         try await app.service.stopRinging()
-        #expect(app.ios.takeCalls() == [10, 5].map { .stop(SystemRing.id(alarmId: alarm.id, ring: $0)) })
+        #expect(app.ios.takeCalls() == [10, 5].map { .stop(SystemRing.id(alarmId: alarm.id, name: "", ring: $0)) })
         #expect(app.ios.schedules == [.once(.at(7))])
         // It doesn't count as being up.
         #expect(try await app.alarms.fetchAll() == [alarm])

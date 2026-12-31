@@ -27,12 +27,19 @@ struct SystemRing: Identifiable, Hashable, Sendable {
     }
 
     /// The same ring always gets the same id, so there's no list of ids to keep.
-    static func id(alarmId: UUID, ring: Int) -> UUID {
-        id(for: "\(alarmId.uuidString).\(ring)")
+    /// The name is part of it: iOS shows it on the ring and can't rename one it has,
+    /// so a new id makes `sync()` replace it. Without a name the id is what it was
+    /// before alarms had names.
+    static func id(alarmId: UUID, name: String, ring: Int) -> UUID {
+        id(for: "\(alarmId.uuidString).\(ring)\(suffix(for: name))")
     }
 
-    static func id(alarmId: UUID, comebackOf ring: Int) -> UUID {
-        id(for: "\(alarmId.uuidString).\(ring).comeback")
+    static func id(alarmId: UUID, name: String, comebackOf ring: Int) -> UUID {
+        id(for: "\(alarmId.uuidString).\(ring).comeback\(suffix(for: name))")
+    }
+
+    private static func suffix(for name: String) -> String {
+        name.isEmpty ? "" : ".named.\(name)"
     }
 
     private static func id(for name: String) -> UUID {

@@ -143,6 +143,23 @@ struct AlarmEditorViewModelTests {
         #expect(editor.alertError == nil && editor.permissionError == nil)
     }
 
+    @Test func theNameIsSavedWithoutTheSpacesAroundIt() async throws {
+        let editor = editor()
+        await editor.setup()
+        #expect(editor.name.isEmpty)
+        editor.name = "  Gym \n"
+        #expect(await editor.save())
+        let stored = try #require(try await app.alarms.fetchAll().first)
+        #expect(stored.name == "Gym")
+
+        let again = self.editor(stored.id)
+        await again.setup()
+        #expect(again.name == "Gym")
+        again.name = " "
+        #expect(await again.save())
+        #expect(try await app.alarms.fetch(stored.id)?.name == "")
+    }
+
     @Test func anEditedAlarmStaysTheSameOneAndIsOn() async throws {
         let alarm = Alarm.sample(turnedOnAt: nil)
         try await app.alarms.save(alarm)

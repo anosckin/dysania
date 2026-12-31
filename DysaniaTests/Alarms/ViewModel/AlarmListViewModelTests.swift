@@ -183,6 +183,14 @@ struct AlarmListViewModelTests {
         #expect(list.alertError?.title.contains(alarm.upBy.text) == true)
     }
 
+    @Test func anAlarmWithANameIsCalledByIt() {
+        let alarm = Alarm.sample(name: "Gym", turnedOnAt: app.clock.now)
+        let list = list()
+        app.clock.move(to: calendar.at(3, 10, 6, 50))
+        list.presentEdit(alarm)
+        #expect(list.alertError?.title == "Can't Change Gym Yet")
+    }
+
     // MARK: - On, off and delete
 
     @Test func theSwitchTurnsItOffAndOn() async throws {

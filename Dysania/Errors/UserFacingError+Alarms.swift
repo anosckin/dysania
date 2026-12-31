@@ -18,7 +18,7 @@ extension UserFacingError {
 
     static func alarmIsActive(_ alarm: Alarm) -> UserFacingError {
         UserFacingError(
-            title: "Can't Change \(alarm.upBy.text) Yet",
+            title: "Can't Change \(alarm.label) Yet",
             message: "It still has rings to go. Press I'm Up first."
         )
     }

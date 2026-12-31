@@ -73,6 +73,11 @@ struct AlarmEditorView: View {
                     .frame(maxWidth: .infinity)
             }
 
+            Section {
+                TextField("Name", text: $viewModel.name)
+                    .textInputAutocapitalization(.words)
+            }
+
             Section("How hard is it to get up?") {
                 PresetGrid(values: viewModel.plans, columns: columns) { plan in
                     let name = viewModel.name(of: plan)
