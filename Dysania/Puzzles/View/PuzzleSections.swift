@@ -130,12 +130,22 @@ private struct PuzzleRow: View {
             .opacity(isLocked ? 0.3 : 1)
             .accessibilityLabel(isMine ? "Remove \(kind.name)" : "Add \(kind.name)")
 
-            layout {
+            HStack(spacing: 0) {
+                // Not part of the button next to it. It would be centered on the text alone,
+                // and out of line with the button in front once the amount goes below.
                 Button(action: onTry) {
-                    HStack(spacing: 12) {
-                        Image(systemName: kind.icon)
-                            .font(.title3)
-                            .frame(width: iconWidth)
+                    Image(systemName: kind.icon)
+                        .font(.title3)
+                        .frame(width: iconWidth)
+                        .frame(minHeight: 44)
+                        .padding(.trailing, 12)
+                        .contentShape(.rect)
+                }
+                .disabled(isLocked && !isMine)
+                .accessibilityHidden(true)
+
+                layout {
+                    Button(action: onTry) {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(kind.name)
@@ -148,15 +158,14 @@ private struct PuzzleRow: View {
                                 .foregroundStyle(.secondary)
                             if textSize.isAccessibilitySize { difficulty }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(.rect)
-                }
-                .disabled(isLocked && !isMine)
-                .accessibilityHint("Opens it to try")
+                    .disabled(isLocked && !isMine)
+                    .accessibilityHint("Opens it to try")
 
-                amount
-                    .padding(.leading, textSize.isAccessibilitySize ? iconWidth + 12 : 0)
+                    amount
+                }
             }
         }
         .buttonStyle(.plain)
