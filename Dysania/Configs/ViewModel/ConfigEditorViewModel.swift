@@ -14,7 +14,7 @@ final class ConfigEditorViewModel {
     private var isSaving = false
 
     var name = ""
-    var ringSetup = RingSetup(Severity.moderate.rings)
+    var ringSetup = RingSetup(Severity.standard.rings)
     var alertError: UserFacingError?
 
     /// `nil` while the config is new.

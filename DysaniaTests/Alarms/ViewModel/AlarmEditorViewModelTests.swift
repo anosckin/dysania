@@ -49,8 +49,8 @@ struct AlarmEditorViewModelTests {
         #expect(isLoaded(editor) && editor.canSave)
         #expect(editor.upBy == .at(7))
         #expect(editor.weekdays.isEmpty)
-        #expect(editor.plan == .severity(.moderate))
-        #expect(editor.ringSetup.rings.minutesBefore == Severity.moderate.rings)
+        #expect(editor.plan == .severity(.standard))
+        #expect(editor.ringSetup.rings.minutesBefore == Severity.standard.rings)
     }
 
     @Test func anExistingAlarmOpensAsItIs() async throws {
@@ -98,7 +98,7 @@ struct AlarmEditorViewModelTests {
         try await app.service.saveConfig(config)
         let editor = editor()
         await editor.setup()
-        #expect(editor.plans.map(editor.name) == ["Mild", "Moderate", "Severe", "No Excuses", "Soft Start", "Custom"])
+        #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Severe", "No Excuses", "Soft Start", "Custom"])
     }
 
     @Test func pickingAPlanTakesItsRings() async throws {
@@ -284,7 +284,7 @@ struct AlarmEditorViewModelTests {
         let stored = try #require(try await app.configs.fetchAll().first)
         #expect(stored.name == "Easy Does It" && stored.rings == [20, 0])
         #expect(editor.plan == .config(id: stored.id))
-        #expect(editor.plans.map(editor.name) == ["Mild", "Moderate", "Severe", "Easy Does It", "No Excuses", "Custom"])
+        #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Severe", "Easy Does It", "No Excuses", "Custom"])
         #expect(editor.configName.isEmpty && editor.alertError == nil)
     }
 

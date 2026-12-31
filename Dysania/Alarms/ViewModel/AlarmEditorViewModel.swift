@@ -16,8 +16,8 @@ final class AlarmEditorViewModel {
     var name = ""
     var upBy = ClockTime(hour: 7, minute: 0)
     var weekdays: Set<Weekday> = []
-    private(set) var plan: RingPlan = .severity(.moderate)
-    var ringSetup = RingSetup(Severity.moderate.rings)
+    private(set) var plan: RingPlan = .severity(.standard)
+    var ringSetup = RingSetup(Severity.standard.rings)
     var configName = ""
 
     private var configs: [RingConfig] = []

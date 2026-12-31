@@ -10,7 +10,7 @@ struct AlarmRepositoryTests {
 
     // MARK: - An alarm comes back as it was saved
 
-    @Test(arguments: [.severity(.mild), .severity(.moderate), .severity(.severe), .config(id: UUID()), .custom] as [RingPlan])
+    @Test(arguments: [.severity(.mild), .severity(.standard), .severity(.severe), .config(id: UUID()), .custom] as [RingPlan])
     func everyPlan(plan: RingPlan) async throws {
         let alarm = Alarm.sample(plan: plan, turnedOnAt: on)
         try await repository.save(alarm)

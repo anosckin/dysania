@@ -321,10 +321,10 @@ private actor LiveAlarmService {
     }
 
     private func matchStoredAlarms() async throws {
-        guard isAllowed else { return }
-        let alarms = try await alarmRepository.fetchAll()
         let now = time.now()
         let calendar = time.calendar()
+        let alarms = try await shortened(alarmRepository.fetchAll(), now: now, calendar: calendar)
+        guard isAllowed else { return }
 
         // What's ringing right now only stops if its alarm was turned off,
         // changed or deleted, or the user is up.
@@ -353,5 +353,20 @@ private actor LiveAlarmService {
         for ring in missing.filter({ !$0.isComeback }) + missing.filter(\.isComeback) {
             try await alarmKit.schedule(ring)
         }
+    }
+
+    /// The built-in rings used to take up to an hour. An alarm that still has those gets
+    /// today's, once it isn't in the middle of ringing them.
+    private func shortened(_ alarms: [Alarm], now: Date, calendar: Calendar) async throws -> [Alarm] {
+        var alarms = alarms
+        var changed: [Alarm] = []
+        for index in alarms.indices {
+            guard case let .severity(severity) = alarms[index].plan, alarms[index].rings == severity.formerRings,
+                  !alarms[index].isActive(at: now, calendar: calendar) else { continue }
+            alarms[index].rings = severity.rings
+            changed.append(alarms[index])
+        }
+        if !changed.isEmpty { try await alarmRepository.saveTogether(changed) }
+        return alarms
     }
 }

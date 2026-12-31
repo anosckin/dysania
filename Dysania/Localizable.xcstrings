@@ -2530,22 +2530,6 @@
         }
       }
     },
-    "Moderate": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moderado"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "საშუალო"
-          }
-        }
-      }
-    },
     "More puzzles": {
       "localizations": {
         "es": {
@@ -3449,6 +3433,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sounds & Haptics"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estándar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სტანდარტული"
           }
         }
       }

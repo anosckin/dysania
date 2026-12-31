@@ -17,15 +17,26 @@ struct SeverityTests {
         }
     }
 
-    @Test func harderStartsEarlierAndRingsMore() {
-        for (easier, harder) in [(Severity.mild, Severity.moderate), (.moderate, .severe)] {
-            #expect(harder.rings[0] > easier.rings[0])
+    @Test func harderRingsMore() {
+        for (easier, harder) in [(Severity.mild, Severity.standard), (.standard, .severe)] {
             #expect(harder.rings.count > easier.rings.count)
         }
     }
 
+    /// Longer than that drags waking up out.
+    @Test(arguments: Severity.allCases)
+    func noneTakesOverHalfAnHour(severity: Severity) {
+        #expect(severity.rings[0] <= 30)
+    }
+
+    /// Or alarms that have the old ones would never be told apart from ones set by hand.
+    @Test(arguments: Severity.allCases)
+    func theOldRingsAreNotTodays(severity: Severity) {
+        #expect(severity.formerRings != severity.rings)
+    }
+
     /// They're in people's databases.
     @Test func theSavedNamesStayTheSame() {
-        #expect(Severity.allCases.map(\.rawValue) == ["mild", "moderate", "severe"])
+        #expect(Severity.allCases.map(\.rawValue) == ["moderate", "mild", "severe"])
     }
 }
