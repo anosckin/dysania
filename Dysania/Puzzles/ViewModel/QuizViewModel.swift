@@ -26,9 +26,12 @@ final class QuizViewModel {
     var alertError: UserFacingError?
 
     private var alarms: [Alarm] = []
+    private var kind: PuzzleKind?
+    private var voiceOverTask: Task<Void, Never>?
     private let repository: PuzzleSettingsRepository
     private let alarmRepository: AlarmRepository
     private let service: AlarmService
+    private let voiceOver: VoiceOverClient
     private let time: TimeClient
     private let pause: (Duration) async -> Void
 
@@ -36,12 +39,14 @@ final class QuizViewModel {
         repository: PuzzleSettingsRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
+        voiceOver: VoiceOverClient = .live(),
         time: TimeClient = .live(),
         pause: @escaping (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.repository = repository
         self.alarmRepository = alarmRepository
         self.service = service
+        self.voiceOver = voiceOver
         self.time = time
         self.pause = pause
     }
@@ -49,9 +54,17 @@ final class QuizViewModel {
     func setup() async {
         guard case .idle = viewState else { return }
         viewState = .loading
+        followVoiceOver()
+        await open()
+    }
+
+    private func open() async {
         do {
-            let morning = try await repository.openMorning(time.now())
+            let morning = await voiceOver.isOn()
+                ? try await repository.openMorningWithVoiceOver(time.now())
+                : try await repository.openMorning(time.now())
             alarms = try await alarmRepository.fetchAll()
+            kind = morning.kind
             left = morning.left
             round = PuzzleRound(kind: morning.kind, pause: pause) { [weak self] in await self?.solved() }
             // All solved earlier, but the rings couldn't be stopped.
@@ -65,6 +78,18 @@ final class QuizViewModel {
         }
     }
 
+    /// Turned on while the puzzle is there. One that can't be solved without seeing it makes
+    /// room for one that can. The others stay, and so does what's solved.
+    private func followVoiceOver() {
+        let changes = voiceOver.changes()
+        voiceOverTask = Task { [weak self] in
+            for await isOn in changes {
+                guard let self else { return }
+                if isOn, step == .solving, kind?.worksWithVoiceOver == false { await open() }
+            }
+        }
+    }
+
     /// `nil` once the last one has rung.
     func ringsLeftText(at now: Date) -> String? {
         let count = alarms.ringsLeft(at: now, calendar: time.calendar())
@@ -75,7 +100,10 @@ final class QuizViewModel {
         // Quiet on purpose: it only counts if the rings can't be stopped. At worst they have
         // to be solved again then.
         try? await repository.solveOne()
+        let solved = round
         await pause(.milliseconds(600))
+        // VoiceOver was turned on just now, and there's another puzzle.
+        guard round === solved else { return }
         left -= 1
         if left > 0 {
             round?.next()
@@ -110,5 +138,9 @@ final class QuizViewModel {
         default:
             "The next ring is on \(date.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))) at \(clock)."
         }
+    }
+
+    isolated deinit {
+        voiceOverTask?.cancel()
     }
 }

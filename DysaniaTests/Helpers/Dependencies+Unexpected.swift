@@ -87,6 +87,7 @@ extension RingConfigRepository {
 extension PuzzleSettingsRepository {
     static let unexpected = PuzzleSettingsRepository(
         openMorning: { _ in try notExpected("PuzzleSettingsRepository.openMorning") },
+        openMorningWithVoiceOver: { _ in try notExpected("PuzzleSettingsRepository.openMorningWithVoiceOver") },
         solveOne: { try notExpected("PuzzleSettingsRepository.solveOne") },
         closeMorning: { try notExpected("PuzzleSettingsRepository.closeMorning") },
         add: { _ in try notExpected("PuzzleSettingsRepository.add") },

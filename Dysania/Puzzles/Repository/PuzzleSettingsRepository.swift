@@ -4,6 +4,8 @@ struct PuzzleSettingsRepository: Sendable {
     /// What there is to solve. The same kind when it's opened again, until it's closed, but
     /// from the start.
     var openMorning: @Sendable (_ now: Date) async throws -> PuzzleMorning
+    /// The same, but only with kinds that can be solved without seeing them.
+    var openMorningWithVoiceOver: @Sendable (_ now: Date) async throws -> PuzzleMorning
     var solveOne: @Sendable () async throws -> Void
     var closeMorning: @Sendable () async throws -> Void
     var add: @Sendable (_ kind: PuzzleKind) async throws -> Void
@@ -22,6 +24,10 @@ extension PuzzleSettingsRepository {
                 var settings = try await local.updateSingleton(PuzzleSettings.self) { _ = $0.open(at: now) }
                 // It has just been opened, so this only reads what's left.
                 return settings.open(at: now)
+            },
+            openMorningWithVoiceOver: { now in
+                var settings = try await local.updateSingleton(PuzzleSettings.self) { _ = $0.open(at: now, isVoiceOverOn: true) }
+                return settings.open(at: now, isVoiceOverOn: true)
             },
             solveOne: {
                 try await local.updateSingleton(PuzzleSettings.self) { $0.solveOne() }

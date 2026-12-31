@@ -41,19 +41,31 @@ extension PuzzleSettings {
     /// Stays with this morning's kind, or starts a new one with another kind than last time.
     /// How many to solve always starts over. One now and one after some more sleep doesn't
     /// mean that anyone is awake.
-    mutating func open(at now: Date) -> PuzzleMorning {
-        if let lastKind, let startedAt, kinds.contains(lastKind), Self.isSameMorning(startedAt, now) {
+    ///
+    /// With VoiceOver on, it's always one that can be solved without seeing it, even if that
+    /// means another kind halfway through the morning. Nobody should be stuck with an alarm.
+    mutating func open(at now: Date, isVoiceOverOn: Bool = false) -> PuzzleMorning {
+        let choices = isVoiceOverOn ? kindsForVoiceOver : kinds
+        if let lastKind, let startedAt, (kinds + choices).contains(lastKind), Self.isSameMorning(startedAt, now) {
             let amount = amount(for: lastKind)
             // All solved in one go, but the rings couldn't be stopped.
             guard solved < amount else { return PuzzleMorning(kind: lastKind, left: 0) }
-            solved = 0
-            return PuzzleMorning(kind: lastKind, left: amount)
+            if choices.contains(lastKind) {
+                solved = 0
+                return PuzzleMorning(kind: lastKind, left: amount)
+            }
         }
-        let kind = kinds.filter { $0 != lastKind }.randomElement() ?? kinds[0]
+        let kind = choices.filter { $0 != lastKind }.randomElement() ?? choices[0]
         lastKind = kind
         startedAt = now
         solved = 0
         return PuzzleMorning(kind: kind, left: amount(for: kind))
+    }
+
+    /// Never empty. If they all need to be seen, it's one that isn't in the list.
+    private var kindsForVoiceOver: [PuzzleKind] {
+        let working = kinds.filter(\.worksWithVoiceOver)
+        return working.isEmpty ? [.missingNumber] : working
     }
 
     mutating func solveOne() {

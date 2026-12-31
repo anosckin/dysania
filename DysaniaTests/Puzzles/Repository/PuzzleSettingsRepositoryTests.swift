@@ -185,6 +185,47 @@ struct PuzzleSettingsRepositoryTests {
         #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 30)).left == 2)
     }
 
+    // MARK: - With VoiceOver
+
+    @Test func withVoiceOverOnlyWhatWorksComesUp() async throws {
+        try await start(PuzzleKind.allCases)
+        var seen: Set<PuzzleKind> = []
+        for day in 1 ... 31 {
+            try await seen.insert(puzzles.openMorningWithVoiceOver(calendar.at(3, day, 7)).kind)
+            try await solveAll()
+        }
+        #expect(seen.isDisjoint(with: [.movingDots, .oneLine]) && seen.count > 1)
+    }
+
+    @Test func turnedOnHalfwayItsAnotherKindFromTheStart() async throws {
+        try await start([.movingDots, .oneLine, .whichSide])
+        try await local.updateSingleton(PuzzleSettings.self) { $0.lastKind = .whichSide }
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6)).kind != .whichSide)
+        try await puzzles.solveOne()
+        let second = try await puzzles.openMorningWithVoiceOver(calendar.at(3, 10, 6, 5))
+        #expect(second == PuzzleMorning(kind: .whichSide, left: 3))
+        // It works without VoiceOver too, so turning that off again changes nothing.
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 10)) == second)
+    }
+
+    @Test func ifNoneOfThemWorkItIsMissingNumber() async throws {
+        try await start([.oneLine])
+        let first = try await puzzles.openMorningWithVoiceOver(calendar.at(3, 10, 6))
+        #expect(first == PuzzleMorning(kind: .missingNumber, left: 3))
+        #expect(try await puzzles.openMorningWithVoiceOver(calendar.at(3, 10, 6, 5)) == first)
+        // Only for now. The list stays as it is.
+        #expect(try await now()?.kinds == [.oneLine])
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 10)).kind == .oneLine)
+    }
+
+    /// Solved, but the rings are still on. Turning VoiceOver on doesn't take that away.
+    @Test func whatIsSolvedStaysSolvedWithVoiceOver() async throws {
+        try await start([.oneLine])
+        _ = try await puzzles.openMorning(calendar.at(3, 10, 6))
+        for _ in 0 ..< 3 { try await puzzles.solveOne() }
+        #expect(try await puzzles.openMorningWithVoiceOver(calendar.at(3, 10, 6, 5)).left == 0)
+    }
+
     // MARK: - What's saved
 
     /// From a newer version of the app, or a broken database.

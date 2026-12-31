@@ -9,6 +9,7 @@ import Testing
 struct QuizViewModelTests {
     private let calendar = Calendar.dublin
     private let app = TestApp(at: Calendar.dublin.at(3, 9, 22))
+    private let voiceOver = FakeVoiceOver()
 
     private func quiz(
         amount: Int = 2,
@@ -27,6 +28,7 @@ struct QuizViewModelTests {
             repository: settings ?? app.puzzleSettings,
             alarmRepository: app.alarms,
             service: service ?? app.service,
+            voiceOver: voiceOver.client,
             time: app.clock.client,
             pause: { _ in }
         )
@@ -80,6 +82,60 @@ struct QuizViewModelTests {
         let quiz = try await quiz(amount: 1, settings: broken)
         try await solve(quiz)
         #expect(quiz.step == .done(nextRing: nil) && quiz.alertError == nil)
+    }
+
+    // MARK: - With VoiceOver
+
+    private func onlyMovingDots() async throws {
+        try await app.puzzles.remove(.missingNumber)
+        try await app.puzzles.remove(.rememberNumbers)
+    }
+
+    private func isMovingDots(_ quiz: QuizViewModel) -> Bool {
+        if case .movingDots = quiz.round?.puzzle { true } else { false }
+    }
+
+    private func isMissingNumber(_ quiz: QuizViewModel) -> Bool {
+        if case .missingNumber = quiz.round?.puzzle { true } else { false }
+    }
+
+    @Test func withVoiceOverThereIsAlwaysOneToSolve() async throws {
+        try await onlyMovingDots()
+        voiceOver.turn(on: true)
+        let quiz = try await quiz()
+        #expect(isMissingNumber(quiz) && quiz.left == 2)
+        try await solve(quiz)
+        try await solve(quiz)
+        #expect(quiz.step == .done(nextRing: nil) && app.ios.rings.isEmpty)
+    }
+
+    @Test func turnedOnLaterItMakesRoomForOneThatWorks() async throws {
+        try await onlyMovingDots()
+        let quiz = try await quiz()
+        #expect(isMovingDots(quiz))
+        try await solve(quiz)
+        voiceOver.turn(on: true)
+        try await eventually("the other puzzle") { isMissingNumber(quiz) }
+        #expect(quiz.left == 2 && quiz.step == .solving)
+    }
+
+    /// Nothing is lost when it could be solved all along.
+    @Test func turnedOnLaterAPuzzleThatWorksStays() async throws {
+        try await app.puzzles.remove(.movingDots)
+        let quiz = try await quiz()
+        try await solve(quiz)
+        let round = quiz.round
+        voiceOver.turn(on: true)
+        voiceOver.turn(on: false)
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(quiz.round === round && quiz.left == 1)
+    }
+
+    @Test func itStopsFollowingVoiceOverWhenItsGone() async throws {
+        var quiz: QuizViewModel? = try await quiz()
+        weak let gone = quiz
+        quiz = nil
+        try await eventually("the quiz to go") { gone == nil }
     }
 
     // MARK: - What it says

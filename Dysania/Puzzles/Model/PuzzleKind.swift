@@ -50,6 +50,14 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Can be solved without seeing it. Following dots and drawing a line can't.
+    var worksWithVoiceOver: Bool {
+        switch self {
+        case .missingNumber, .rememberNumbers, .numbersAndLetters, .whichSide, .rememberSquares: true
+        case .movingDots, .oneLine: false
+        }
+    }
+
     var about: String {
         switch self {
         case .missingNumber: "Work out what goes in the gap"
