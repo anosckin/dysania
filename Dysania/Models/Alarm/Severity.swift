@@ -9,9 +9,9 @@ enum Severity: String, CaseIterable, Sendable {
 
     var name: String {
         switch self {
-        case .mild: "Mild"
-        case .moderate: "Moderate"
-        case .severe: "Severe"
+        case .mild: String(localized: "Mild")
+        case .moderate: String(localized: "Moderate")
+        case .severe: String(localized: "Severe")
         }
     }
 

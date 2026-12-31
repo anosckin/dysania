@@ -14,7 +14,7 @@ struct RingListEditor: View {
         Button {
             withAnimation { setup.openRing = setup.isAdding ? nil : setup.rings.next(atMost: setup.mode.limit) }
         } label: {
-            Label(setup.isAdding ? "Cancel" : "Add Ring", systemImage: setup.isAdding ? "xmark" : "plus")
+            Label(setup.isAdding ? String(localized: "Cancel") : String(localized: "Add Ring"), systemImage: setup.isAdding ? "xmark" : "plus")
                 .foregroundStyle(Color.primary)
         }
         if setup.isAdding, let openRing = setup.openRing {
@@ -52,7 +52,7 @@ struct RingListEditor: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityHint(isOpen ? "Closes the time" : "Changes the time")
+            .accessibilityHint(isOpen ? String(localized: "Closes the time") : String(localized: "Changes the time"))
 
             Button {
                 withAnimation {
@@ -72,7 +72,7 @@ struct RingListEditor: View {
 
     private func wheel(for ring: DraftRing) -> some View {
         let time = upBy.earlier(by: ring.minutesBefore)
-        let title = setup.mode == .minutes ? "\(ring.minutesBefore) min before" : time.text
+        let title = setup.mode == .minutes ? String(localized: "\(ring.minutesBefore) min before") : time.text
 
         return VStack(spacing: 12) {
             switch setup.mode {
@@ -105,7 +105,7 @@ struct RingListEditor: View {
                     .font(.subheadline)
                     .foregroundStyle(ring.isTooLate ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
             }
-            Button(setup.isAdding ? "Add \(title)" : "Change to \(title)") {
+            Button(setup.isAdding ? String(localized: "Add \(title)") : String(localized: "Change to \(title)")) {
                 withAnimation {
                     setup.rings.put(ring)
                     setup.openRing = nil

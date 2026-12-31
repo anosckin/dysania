@@ -16,7 +16,7 @@ struct MissingNumberView: View {
                 round.isWrong ? round.next() : check()
             }
         } action: {
-            PuzzleButton(title: "Check", isEnabled: !digits.isEmpty, action: check)
+            PuzzleButton(title: String(localized: "Check"), isEnabled: !digits.isEmpty, action: check)
         }
     }
 
@@ -44,7 +44,7 @@ struct MissingNumberView: View {
             if puzzle.isRight(typed) {
                 await round.solve(number)
             } else {
-                await round.miss(number, "It was \(puzzle.answer), not \(typed).", typed: typed)
+                await round.miss(number, String(localized: "It was \(puzzle.answer), not \(typed)."), typed: typed)
             }
         }
     }

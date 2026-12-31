@@ -1,0 +1,4358 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    " ": {
+      "shouldTranslate": false
+    },
+    "%@": {
+      "shouldTranslate": false
+    },
+    "%@\n%@": {
+      "shouldTranslate": false
+    },
+    "%@  Tap it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@  Tócalo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@  შეეხეთ."
+          }
+        }
+      }
+    },
+    "%@  Tap the other side.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@  Toca el otro lado."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@  შეეხეთ მეორე მხარეს."
+          }
+        }
+      }
+    },
+    "%@ Doesn't Work with VoiceOver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no funciona con VoiceOver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ VoiceOver-თან არ მუშაობს"
+          }
+        }
+      }
+    },
+    "%@ May Not Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que %@ no suene"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შეიძლება არ დარეკოს"
+          }
+        }
+      }
+    },
+    "%@ May Not Ring on %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que %1$@ no suene el %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ შეიძლება არ დარეკოს (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ May Still Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que %@ aún suene"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შეიძლება მაინც დარეკოს"
+          }
+        }
+      }
+    },
+    "%@ May Still Ring on %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que %1$@ aún suene el %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ შეიძლება მაინც დარეკოს (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ before": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ antes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-ით ადრე"
+          }
+        }
+      }
+    },
+    "%@ is saved, but iOS won't take more alarms for the ones that use it. Pick fewer rings and save again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero iOS no admite más alarmas para las que la usan. Elige menos toques y guarda de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ iOS მეტ მაღვიძარას აღარ იღებს იმათთვის, რომლებიც მას იყენებს. აირჩიეთ ნაკლები ზარი და ხელახლა შეინახეთ."
+          }
+        }
+      }
+    },
+    "%@ is still skipping it. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lo sigue omitiendo. Inténtalo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ მას ისევ ტოვებს. სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "%@ will still ring on %@. Try skipping it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sonará igualmente el %2$@. Intenta omitirlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ მაინც დარეკავს (%2$@). სცადეთ ხელახლა გამოტოვება."
+          }
+        }
+      }
+    },
+    "%@ won't ring on %@. It rings again on %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no sonará el %2$@. Volverá a sonar el %3$@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ გამოტოვდება. შემდეგი ზარი: %3$@."
+          }
+        }
+      }
+    },
+    "%@ won't ring on %@. It rings again the %@ after.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no sonará el %2$@. Volverá a sonar el %3$@ siguiente."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ გამოტოვდება. ერთი კვირის შემდეგ ისევ დარეკავს."
+          }
+        }
+      }
+    },
+    "%@ works with VoiceOver, which reads the screen aloud.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ funciona con VoiceOver, que lee la pantalla en voz alta."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ მუშაობს VoiceOver-თან, რომელიც ეკრანს ხმამაღლა კითხულობს."
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "shouldTranslate": false
+    },
+    "%@, up by %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, hora límite: %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, ადგომის დრო: %2$@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld by %lld squares": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld por %2$lld casillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld × %2$lld უჯრა"
+          }
+        }
+      }
+    },
+    "%lld comes before %lld.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld va antes que %2$lld."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ %1$lld, მერე %2$lld."
+          }
+        }
+      }
+    },
+    "%lld in a row": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld seguidas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ზედიზედ"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld წთ"
+          }
+        }
+      }
+    },
+    "%lld min before": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min antes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld წთ-ით ადრე"
+          }
+        }
+      }
+    },
+    "%lld of %lld in a row": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld seguidas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld-დან %1$lld ზედიზედ"
+          }
+        }
+      }
+    },
+    "%lld rings from %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld toques · desde %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ზარი · %2$@-დან"
+          }
+        }
+      }
+    },
+    "%lld rings left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %lld toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარჩა %lld ზარი"
+          }
+        }
+      }
+    },
+    "%lld rings left, next at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %1$lld toques, el próximo: %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარჩა %1$lld ზარი, შემდეგი: %2$@"
+          }
+        }
+      }
+    },
+    "%lld rings · First %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld toques · Primero %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ზარი · პირველი %2$@"
+          }
+        }
+      }
+    },
+    "%lld squares are still empty.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún quedan %lld casillas vacías."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld უჯრა ჯერ ცარიელია."
+          }
+        }
+      }
+    },
+    "%lld times what, plus %lld, is %lld?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿%1$lld por cuánto, más %2$lld, da %3$lld?"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld გამრავლებული რაზე, პლუს %2$lld, არის %3$lld?"
+          }
+        }
+      }
+    },
+    "%lld to solve": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld por resolver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოსახსნელია %lld"
+          }
+        }
+      }
+    },
+    "1 ring at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 toque · %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ზარი · %@"
+          }
+        }
+      }
+    },
+    "1 ring left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda 1 toque"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარჩა 1 ზარი"
+          }
+        }
+      }
+    },
+    "1 ring left, at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda 1 toque: %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარჩა 1 ზარი: %@"
+          }
+        }
+      }
+    },
+    "1 ring · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 toque · %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ზარი · %@"
+          }
+        }
+      }
+    },
+    "1 square is still empty.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún queda 1 casilla vacía."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 უჯრა ჯერ ცარიელია."
+          }
+        }
+      }
+    },
+    "5, K, 6, L, 7 and so on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5, K, 6, L, 7 y así"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5, K, 6, L, 7 და ასე შემდეგ"
+          }
+        }
+      }
+    },
+    "A different one each morning. Tap one to try it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno distinto cada mañana. Toca uno para probarlo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყოველ დილით სხვა. შეეხეთ, რომ სცადოთ."
+          }
+        }
+      }
+    },
+    "Add %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამატება: %@"
+          }
+        }
+      }
+    },
+    "Add Alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარას დამატება"
+          }
+        }
+      }
+    },
+    "Add Config": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir plantilla"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონის დამატება"
+          }
+        }
+      }
+    },
+    "Add Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir toque"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარის დამატება"
+          }
+        }
+      }
+    },
+    "Add at least one ring.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade al menos un toque."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაამატეთ ერთი ზარი მაინც."
+          }
+        }
+      }
+    },
+    "After you have to be up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de la hora de estar en pie"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დროის შემდეგ"
+          }
+        }
+      }
+    },
+    "Alarm Volume": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen de la alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარას ხმა"
+          }
+        }
+      }
+    },
+    "Alarm volume is an %@ setting. You can't change it in Dysania.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen de la alarma es un ajuste del %@. No se puede cambiar en Dysania."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარას ხმა %@-ის პარამეტრია. Dysania-ში მას ვერ შეცვლით."
+          }
+        }
+      }
+    },
+    "Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები"
+          }
+        }
+      }
+    },
+    "Alarms Using %@ May Not Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que las alarmas con %@ no suenen"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები შაბლონით %@ შეიძლება არ დარეკოს"
+          }
+        }
+      }
+    },
+    "Alarms and Timers": {
+      "comment": "A heading in Apple's Settings app, as iOS names it.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmas y temporizadores"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarms and Timers"
+          }
+        }
+      }
+    },
+    "All solved": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo resuelto"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველა ამოხსნილია"
+          }
+        }
+      }
+    },
+    "Allow alarms for Dysania in the Settings app, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite las alarmas de Dysania en la app Ajustes e inténtalo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დართეთ Dysania-ს მაღვიძარების ნება Settings აპში და სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "An alarm still has rings to go. Try again once you're up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A una alarma aún le quedan toques. Inténtalo cuando te hayas levantado."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთ მაღვიძარას ჯერ კიდევ დარჩა ზარები. სცადეთ, როცა ადგებით."
+          }
+        }
+      }
+    },
+    "An alarm that uses it still has rings to go. Try again once you're up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A una alarma que la usa aún le quedan toques. Inténtalo cuando te hayas levantado."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარას, რომელიც მას იყენებს, ჯერ კიდევ დარჩა ზარები. სცადეთ, როცა ადგებით."
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უკან"
+          }
+        }
+      }
+    },
+    "Be Up by %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora límite: %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დრო: %@"
+          }
+        }
+      }
+    },
+    "Be up by": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de estar en pie"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დრო"
+          }
+        }
+      }
+    },
+    "Be up by %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora límite: %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დრო: %@"
+          }
+        }
+      }
+    },
+    "Can't Change %@ Yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se puede cambiar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ჯერ ვერ შეიცვლება"
+          }
+        }
+      }
+    },
+    "Can't Change This Alarm Yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se puede cambiar esta alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მაღვიძარა ჯერ ვერ შეიცვლება"
+          }
+        }
+      }
+    },
+    "Can't Change the Puzzles Yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se pueden cambiar los puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები ჯერ ვერ შეიცვლება"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაუქმება"
+          }
+        }
+      }
+    },
+    "Change to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar a %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეცვლა: %@"
+          }
+        }
+      }
+    },
+    "Changes the next time you open Dysania.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia la próxima vez que abras Dysania."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეიცვლება, როცა Dysania-ს შემდეგ ჯერზე გახსნით."
+          }
+        }
+      }
+    },
+    "Changes the time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia la hora"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ცვლის დროს"
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემოწმება"
+          }
+        }
+      }
+    },
+    "Clock Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora exacta"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზუსტი დრო"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დახურვა"
+          }
+        }
+      }
+    },
+    "Close Dysania and open it again to see it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra Dysania y ábrela de nuevo para verlo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სანახავად დახურეთ Dysania და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "Closes the time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra la hora"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხურავს დროს"
+          }
+        }
+      }
+    },
+    "Configs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონები"
+          }
+        }
+      }
+    },
+    "Connect 1 to %lld in order.\nFill every square.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une del 1 al %lld en orden.\nLlena todas las casillas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეაერთეთ 1-დან %lld-მდე რიგით.\nშეავსეთ ყველა უჯრა."
+          }
+        }
+      }
+    },
+    "Couldn't Add %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo añadir %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ დაემატა"
+          }
+        }
+      }
+    },
+    "Couldn't Ask to Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo pedir permiso para sonar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნებართვის მოთხოვნა ვერ მოხერხდა"
+          }
+        }
+      }
+    },
+    "Couldn't Bring Back %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo recuperar el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ დაბრუნდა"
+          }
+        }
+      }
+    },
+    "Couldn't Change %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cambiar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ შეიცვალა"
+          }
+        }
+      }
+    },
+    "Couldn't Change How Many to Solve": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cambiar cuántos resolver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოსახსნელების რაოდენობა ვერ შეიცვალა"
+          }
+        }
+      }
+    },
+    "Couldn't Check Your Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron revisar tus alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები ვერ შემოწმდა"
+          }
+        }
+      }
+    },
+    "Couldn't Close the Volume Tip": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cerrar el consejo de volumen"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხმის რჩევა ვერ დაიხურა"
+          }
+        }
+      }
+    },
+    "Couldn't Delete %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ წაიშალა"
+          }
+        }
+      }
+    },
+    "Couldn't Load Your Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar tus alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები ვერ ჩაიტვირთა"
+          }
+        }
+      }
+    },
+    "Couldn't Load Your Configs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar tus plantillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონები ვერ ჩაიტვირთა"
+          }
+        }
+      }
+    },
+    "Couldn't Load Your Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar tus ajustes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პარამეტრები ვერ ჩაიტვირთა"
+          }
+        }
+      }
+    },
+    "Couldn't Open This Alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir esta alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მაღვიძარა ვერ გაიხსნა"
+          }
+        }
+      }
+    },
+    "Couldn't Open the Puzzles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron abrir los puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები ვერ გაიხსნა"
+          }
+        }
+      }
+    },
+    "Couldn't Remove %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo quitar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ მოიხსნა"
+          }
+        }
+      }
+    },
+    "Couldn't Save %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ შეინახა"
+          }
+        }
+      }
+    },
+    "Couldn't Save Your Answer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu respuesta"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი პასუხი ვერ შეინახა"
+          }
+        }
+      }
+    },
+    "Couldn't Skip %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo omitir el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ გამოტოვდა"
+          }
+        }
+      }
+    },
+    "Couldn't Stop the Other Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron detener los otros toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დანარჩენი ზარები ვერ გაჩერდა"
+          }
+        }
+      }
+    },
+    "Couldn't Turn Off %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo desactivar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ გამოირთო"
+          }
+        }
+      }
+    },
+    "Couldn't Turn On %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo activar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ვერ ჩაირთო"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საკუთარი"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წაშლა"
+          }
+        }
+      }
+    },
+    "Doesn't work with VoiceOver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No funciona con VoiceOver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VoiceOver-თან არ მუშაობს"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მზადაა"
+          }
+        }
+      }
+    },
+    "Dot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punto"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წერტილი"
+          }
+        }
+      }
+    },
+    "Drag the slider up until it's loud enough": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube el regulador hasta que suene lo bastante fuerte"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ასწიეთ სლაიდერი, სანამ საკმარისად ხმამაღალი არ იქნება"
+          }
+        }
+      }
+    },
+    "Draw through every square": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuja una línea por todas las casillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაავლეთ ხაზი ყველა უჯრაზე"
+          }
+        }
+      }
+    },
+    "Dysania Isn't Allowed to Ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no tiene permiso para sonar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-ს დარეკვის ნება არ აქვს"
+          }
+        }
+      }
+    },
+    "Dysania couldn't read what you saved. Press Cancel, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no pudo leer lo que guardaste. Pulsa Cancelar e inténtalo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-მ შენახული ვერ წაიკითხა. დააჭირეთ „გაუქმებას“ და სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "Dysania couldn't read your configs and puzzles. Your alarms still ring. Close the app and open it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no pudo leer tus plantillas y puzles. Tus alarmas siguen sonando. Cierra la app y ábrela de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-მ შაბლონები და თავსატეხები ვერ წაიკითხა. მაღვიძარები მაინც დარეკავს. დახურეთ აპი და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "Dysania couldn't read your saved alarms. The ones that are on should still ring. Close the app and open it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no pudo leer tus alarmas guardadas. Las que están activadas deberían sonar igualmente. Cierra la app y ábrela de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-მ შენახული მაღვიძარები ვერ წაიკითხა. ჩართულები მაინც უნდა დარეკოს. დახურეთ აპი და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "Dysania isn't allowed to ring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no tiene permiso para sonar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-ს დარეკვის ნება არ აქვს"
+          }
+        }
+      }
+    },
+    "Dysania still asks if your alarm was loud enough. Press Loud Enough again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania sigue preguntando si tu alarma sonó lo bastante fuerte. Pulsa Suficiente otra vez."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania ისევ გკითხავთ, საკმარისად ხმამაღალი იყო თუ არა მაღვიძარა. ხელახლა დააჭირეთ „საკმარისია“."
+          }
+        }
+      }
+    },
+    "Easy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fácil"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მარტივი"
+          }
+        }
+      }
+    },
+    "Edit Alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარას შეცვლა"
+          }
+        }
+      }
+    },
+    "Edit Config": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar plantilla"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონის შეცვლა"
+          }
+        }
+      }
+    },
+    "Edits this alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edita esta alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ცვლის ამ მაღვიძარას"
+          }
+        }
+      }
+    },
+    "Empty circle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo vacío"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ცარიელი წრე"
+          }
+        }
+      }
+    },
+    "Every day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los días"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყოველდღე"
+          }
+        }
+      }
+    },
+    "Filled circle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo relleno"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შევსებული წრე"
+          }
+        }
+      }
+    },
+    "Find the missing number.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra el número que falta."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იპოვეთ გამოტოვებული რიცხვი."
+          }
+        }
+      }
+    },
+    "Follow the three red dots.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue los tres puntos rojos."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თვალი ადევნეთ სამ წითელ წერტილს."
+          }
+        }
+      }
+    },
+    "Follow three moving dots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue tres puntos en movimiento"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თვალი ადევნეთ სამ მოძრავ წერტილს"
+          }
+        }
+      }
+    },
+    "Give these rings a name to use them on other alarms.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponles un nombre a estos toques para usarlos en otras alarmas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაარქვით ამ ზარებს სახელი, რომ სხვა მაღვიძარებშიც გამოიყენოთ."
+          }
+        }
+      }
+    },
+    "Hard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difícil"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რთული"
+          }
+        }
+      }
+    },
+    "Hide Them": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამალვა"
+          }
+        }
+      }
+    },
+    "How hard is it to get up?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuánto te cuesta levantarte?"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რამდენად ძნელია ადგომა?"
+          }
+        }
+      }
+    },
+    "How many %@ to solve": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos resolver de %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რამდენი %@ ამოიხსნას"
+          }
+        }
+      }
+    },
+    "How many to solve": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos resolver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რამდენი ამოიხსნას"
+          }
+        }
+      }
+    },
+    "I'm Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya me levanté"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ავდექი"
+          }
+        }
+      }
+    },
+    "If not, you can turn it up in the Settings app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si no, puedes subirla en la app Ajustes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თუ არა, ხმას Settings აპში აუწევთ."
+          }
+        }
+      }
+    },
+    "If you're up by": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la hora límite es"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თუ ადგომის დროა"
+          }
+        }
+      }
+    },
+    "In one go. One might not be enough to wake you up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De una vez. Puede que uno no baste para despertarte."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთ ჯერზე. გასაღვიძებლად ერთი შეიძლება არ იყოს საკმარისი."
+          }
+        }
+      }
+    },
+    "It can still come up in the morning. Try removing it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún puede salir por la mañana. Intenta quitarlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დილით მაინც შეიძლება შეგხვდეთ. სცადეთ ხელახლა მოხსნა."
+          }
+        }
+      }
+    },
+    "It isn't in your list yet, so it won't ring. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no está en tu lista, así que no sonará. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ სიაში არ არის, ამიტომ არ დარეკავს. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "It isn't in your puzzles yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no está entre tus puzles."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ თქვენს თავსატეხებში არ არის."
+          }
+        }
+      }
+    },
+    "It isn't saved yet. Give it a name you'll recognize, like No Excuses.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no está guardada. Ponle un nombre que reconozcas, como Sin Excusas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ არ შენახულა. დაარქვით სახელი, რომელსაც იცნობთ, მაგალითად „არანაირი საბაბი“."
+          }
+        }
+      }
+    },
+    "It started ringing while you were editing. Press Cancel, then I'm Up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezó a sonar mientras la editabas. Pulsa Cancelar y luego Ya me levanté."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სანამ ცვლიდით, რეკვა დაიწყო. დააჭირეთ „გაუქმებას“, შემდეგ „ავდექი“."
+          }
+        }
+      }
+    },
+    "It still has rings to go. Press I'm Up first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún le quedan toques. Pulsa primero Ya me levanté."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ კიდევ დარჩა ზარები. ჯერ დააჭირეთ „ავდექი“."
+          }
+        }
+      }
+    },
+    "It was %@, not %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era %1$@, no %2$@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იყო %1$@ და არა %2$@."
+          }
+        }
+      }
+    },
+    "It was %lld, not %lld.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era %1$lld, no %2$lld."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იყო %1$lld და არა %2$lld."
+          }
+        }
+      }
+    },
+    "It was the red ones.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era lo que estaba en rojo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წითლები იყო."
+          }
+        }
+      }
+    },
+    "It was this side. Start over.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era este lado. Empieza de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მხარე იყო. დაიწყეთ თავიდან."
+          }
+        }
+      }
+    },
+    "It will still ring. Try turning it off again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonará igualmente. Intenta desactivarla de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაინც დარეკავს. სცადეთ ხელახლა გამორთვა."
+          }
+        }
+      }
+    },
+    "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está eliminada, pero puede que iOS no haya quitado todos sus toques. Cierra Dysania y ábrela de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წაშლილია, მაგრამ iOS-ს შეიძლება ყველა ზარი არ მოეხსნა. დახურეთ Dysania და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "It's no longer skipped, but iOS didn't take all of its rings. Turn it off and on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no se omite, pero iOS no aceptó todos sus toques. Desactívala y actívala de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აღარ არის გამოტოვებული, მაგრამ iOS-მა ყველა ზარი არ მიიღო. გამორთეთ და ხელახლა ჩართეთ."
+          }
+        }
+      }
+    },
+    "It's off, but iOS may not have dropped all of its rings. Turn it on and off again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está desactivada, pero puede que iOS no haya quitado todos sus toques. Actívala y desactívala de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთულია, მაგრამ iOS-ს შეიძლება ყველა ზარი არ მოეხსნა. ჩართეთ და ხელახლა გამორთეთ."
+          }
+        }
+      }
+    },
+    "It's on, but iOS didn't take all of its rings. Turn it off and on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está activada, pero iOS no aceptó todos sus toques. Desactívala y actívala de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩართულია, მაგრამ iOS-მა ყველა ზარი არ მიიღო. გამორთეთ და ხელახლა ჩართეთ."
+          }
+        }
+      }
+    },
+    "It's saved, but iOS didn't take all of its rings. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está guardada, pero iOS no aceptó todos sus toques. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახულია, მაგრამ iOS-მა ყველა ზარი არ მიიღო. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "It's saved, but iOS didn't take all the new rings. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está guardada, pero iOS no aceptó todos los toques nuevos. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახულია, მაგრამ iOS-მა ყველა ახალი ზარი არ მიიღო. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "It's skipped, but iOS may not have dropped all of its rings. Close Dysania and open it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se omitió, pero puede que iOS no haya quitado todos sus toques. Cierra Dysania y ábrela de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოტოვებულია, მაგრამ iOS-ს შეიძლება ყველა ზარი არ მოეხსნა. დახურეთ Dysania და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "It's still %lld to solve. Try changing it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen siendo %lld por resolver. Intenta cambiarlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოსახსნელი ისევ %lld-ია. სცადეთ ხელახლა შეცვლა."
+          }
+        }
+      }
+    },
+    "It's still %lld. Try changing it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue siendo %lld. Intenta cambiarlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ %lld-ია. სცადეთ ხელახლა შეცვლა."
+          }
+        }
+      }
+    },
+    "It's still in your list. Try deleting it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue en tu lista. Intenta eliminarla de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ სიაშია. სცადეთ ხელახლა წაშლა."
+          }
+        }
+      }
+    },
+    "It's still off. Try turning it on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue desactivada. Intenta activarla de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ გამორთულია. სცადეთ ხელახლა ჩართვა."
+          }
+        }
+      }
+    },
+    "It's still under your alarms. Try closing it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue debajo de tus alarmas. Intenta cerrarlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ მაღვიძარების ქვემოთაა. სცადეთ ხელახლა დახურვა."
+          }
+        }
+      }
+    },
+    "Keep at least one. Tap it to try it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja al menos uno. Tócalo para probarlo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთი მაინც დატოვეთ. შეეხეთ, რომ სცადოთ."
+          }
+        }
+      }
+    },
+    "Keeps these rings, so you can use them on other alarms.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda estos toques para usarlos en otras alarmas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ინახავს ამ ზარებს, რომ სხვა მაღვიძარებშიც გამოიყენოთ."
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ენა"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izquierda"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მარცხენა"
+          }
+        }
+      }
+    },
+    "Locked until you're up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueada hasta que te levantes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაბლოკილია, სანამ არ ადგებით"
+          }
+        }
+      }
+    },
+    "Loud Enough": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suficiente"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საკმარისია"
+          }
+        }
+      }
+    },
+    "Make sure alarms are loud enough.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que las alarmas suenan lo bastante fuerte."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარწმუნდით, რომ მაღვიძარები საკმარისად ხმამაღალია."
+          }
+        }
+      }
+    },
+    "Match Ringtone Volume": {
+      "comment": "A switch in Apple's Settings app, as iOS names it.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igualar volumen del tono"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match Ringtone Volume"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medio"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საშუალო"
+          }
+        }
+      }
+    },
+    "Mild": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leve"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მსუბუქი"
+          }
+        }
+      }
+    },
+    "Minutes Before": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos antes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წუთებით ადრე"
+          }
+        }
+      }
+    },
+    "Minutes before": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos antes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წუთებით ადრე"
+          }
+        }
+      }
+    },
+    "Missing Number": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número que falta"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოტოვებული რიცხვი"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderado"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საშუალო"
+          }
+        }
+      }
+    },
+    "More puzzles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სხვა თავსატეხები"
+          }
+        }
+      }
+    },
+    "Moving Dots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntos en movimiento"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოძრავი წერტილები"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სახელი"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგი"
+          }
+        }
+      }
+    },
+    "No Alarms Yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები ჯერ არ არის"
+          }
+        }
+      }
+    },
+    "No Room for All of %@'s Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No caben todos los toques de %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ყველა ზარი ვერ ეტევა"
+          }
+        }
+      }
+    },
+    "No Room for All of These Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No caben todos estos toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველა ეს ზარი ვერ ეტევა"
+          }
+        }
+      }
+    },
+    "No other alarm is on.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna otra alarma activada."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სხვა მაღვიძარა ჩართული არ არის."
+          }
+        }
+      }
+    },
+    "None of your alarms will go off until you allow alarms in the Settings app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna de tus alarmas sonará hasta que permitas las alarmas en la app Ajustes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არცერთი მაღვიძარა არ დარეკავს, სანამ Settings აპში მაღვიძარების ნებას არ დართავთ."
+          }
+        }
+      }
+    },
+    "Not %@. %@ is next.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no. Sigue %2$@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ არა. შემდეგია %2$@."
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახლა არა"
+          }
+        }
+      }
+    },
+    "Numbers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Números"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რიცხვები"
+          }
+        }
+      }
+    },
+    "Numbers and Letters": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Números y letras"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რიცხვები და ასოები"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კარგი"
+          }
+        }
+      }
+    },
+    "Once": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთხელ"
+          }
+        }
+      }
+    },
+    "One Line": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una línea"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთი ხაზი"
+          }
+        }
+      }
+    },
+    "Only an example, to show real times below. The config works for any time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo es un ejemplo, para mostrar horas reales abajo. La plantilla sirve para cualquier hora."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ მაგალითია, რომ ქვემოთ ნამდვილი დროები გამოჩნდეს. შაბლონი ნებისმიერ დროზე მუშაობს."
+          }
+        }
+      }
+    },
+    "Open Anyway": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir igualmente"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაინც გახსნა"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings-ის გახსნა"
+          }
+        }
+      }
+    },
+    "Open the %@ app and go to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la app %1$@ y ve a %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გახსენით აპი %1$@ და გადადით: %2$@"
+          }
+        }
+      }
+    },
+    "Opens it to try": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo abre para probarlo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხსნის საცდელად"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რიგი"
+          }
+        }
+      }
+    },
+    "Puzzles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები"
+          }
+        }
+      }
+    },
+    "Quiet until %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En silencio hasta el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგი ზარი: %@"
+          }
+        }
+      }
+    },
+    "Remember Numbers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar números"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რიცხვების დამახსოვრება"
+          }
+        }
+      }
+    },
+    "Remember Squares": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar casillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უჯრების დამახსოვრება"
+          }
+        }
+      }
+    },
+    "Remember these numbers.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuerda estos números."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაიმახსოვრეთ ეს რიცხვები."
+          }
+        }
+      }
+    },
+    "Remember these squares.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuerda estas casillas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაიმახსოვრეთ ეს უჯრები."
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოხსნა: %@"
+          }
+        }
+      }
+    },
+    "Repeat": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამეორება"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავიდან"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derecha"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მარჯვენა"
+          }
+        }
+      }
+    },
+    "Ring %@": {
+      "comment": "The argument is a weekday. Brings back the rings that were skipped that day.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonar el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დააბრუნეთ %@"
+          }
+        }
+      }
+    },
+    "Ring time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora del toque"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარის დრო"
+          }
+        }
+      }
+    },
+    "Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარები"
+          }
+        }
+      }
+    },
+    "Rings at": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas de los toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარების დრო"
+          }
+        }
+      }
+    },
+    "Rings you can use on any alarm.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toques que puedes usar en cualquier alarma."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარები, რომლებსაც ნებისმიერ მაღვიძარაში გამოიყენებთ."
+          }
+        }
+      }
+    },
+    "Row %lld, column %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fila %1$lld, columna %2$lld"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რიგი %1$lld, სვეტი %2$lld"
+          }
+        }
+      }
+    },
+    "Same as %@": {
+      "comment": "The argument is iPhone or iPad.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igual que el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როგორც %@-ზე"
+          }
+        }
+      }
+    },
+    "Same as the others (%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igual que los demás (%lld)"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როგორც დანარჩენები (%lld)"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახვა"
+          }
+        }
+      }
+    },
+    "Save as Config": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar como plantilla"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონად შენახვა"
+          }
+        }
+      }
+    },
+    "See How": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver cómo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როგორ?"
+          }
+        }
+      }
+    },
+    "Set rings by": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definir toques por"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარების დაყენება"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პარამეტრები"
+          }
+        }
+      }
+    },
+    "Settings app": {
+      "comment": "The name of Apple's Settings app, as iOS shows it in this language.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Severe": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grave"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მძიმე"
+          }
+        }
+      }
+    },
+    "Show Me How": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enséñame cómo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაჩვენეთ როგორ"
+          }
+        }
+      }
+    },
+    "Skip %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოტოვეთ %@"
+          }
+        }
+      }
+    },
+    "Skip %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Omitir el %@?"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოვტოვოთ %@?"
+          }
+        }
+      }
+    },
+    "Solve it to add it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuélvelo para añadirlo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოხსენით, რომ დაამატოთ"
+          }
+        }
+      }
+    },
+    "Solve one to add it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuelve uno para añadirlo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოხსენით, რომ დაამატოთ."
+          }
+        }
+      }
+    },
+    "Some Rings Won't Go Off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos toques no sonarán"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზოგი ზარი არ დარეკავს"
+          }
+        }
+      }
+    },
+    "Some may not ring, or ring when they shouldn't. Close Dysania and open it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que algunas no suenen, o que suenen cuando no deben. Cierra Dysania y ábrela de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზოგმა შეიძლება არ დარეკოს, ან დარეკოს მაშინ, როცა არ უნდა. დახურეთ Dysania და ხელახლა გახსენით."
+          }
+        }
+      }
+    },
+    "Sounds": {
+      "comment": "A page in Apple's Settings app on iPad, as iOS names it.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonidos"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sounds"
+          }
+        }
+      }
+    },
+    "Sounds & Haptics": {
+      "comment": "A page in Apple's Settings app on iPhone, as iOS names it.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonidos y vibraciones"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sounds & Haptics"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაწყება"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაჩერება"
+          }
+        }
+      }
+    },
+    "Stop the Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener los toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარების გაჩერება"
+          }
+        }
+      }
+    },
+    "Tap the circle, or the other side": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el círculo, o el otro lado"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეეხეთ წრეს ან მეორე მხარეს"
+          }
+        }
+      }
+    },
+    "Tap the same five squares": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca las mismas cinco casillas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეეხეთ იმავე ხუთ უჯრას"
+          }
+        }
+      }
+    },
+    "Tap the same five squares.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca las mismas cinco casillas."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეეხეთ იმავე ხუთ უჯრას."
+          }
+        }
+      }
+    },
+    "Tap the three that were red.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca los tres que eran rojos."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეეხეთ სამს, რომლებიც წითელი იყო."
+          }
+        }
+      }
+    },
+    "Tap them in this order.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tócalos en este orden."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეეხეთ ამ რიგით."
+          }
+        }
+      }
+    },
+    "That Day": {
+      "comment": "Stands in for a weekday's name when it isn't known.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "día omitido"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს დღე"
+          }
+        }
+      }
+    },
+    "That Name Is Taken": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese nombre ya está en uso"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს სახელი დაკავებულია"
+          }
+        }
+      }
+    },
+    "The Rings Are Off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los toques están desactivados"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარები გამორთულია"
+          }
+        }
+      }
+    },
+    "The alarm still rings the way it did. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La alarma sigue sonando como antes. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარა ისევ ძველებურად რეკავს. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "The first of them would have gone off already. To hear the rest, turn %@ off and on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El primero ya habría sonado. Para oír el resto, desactiva y activa %@ de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პირველს უკვე უნდა დაერეკა. დანარჩენის მოსასმენად გამორთეთ და ხელახლა ჩართეთ %@."
+          }
+        }
+      }
+    },
+    "The next ring is at %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo toque: %@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგი ზარი: %@."
+          }
+        }
+      }
+    },
+    "The next ring is on %@ at %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo toque: %1$@, %2$@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგი ზარი: %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "The next ring is tomorrow at %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo toque: mañana, %@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგი ზარი: ხვალ, %@."
+          }
+        }
+      }
+    },
+    "The rest of the rings before %@ may still go off. Press I'm Up again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que los demás toques antes de la hora límite (%@) aún suenen. Pulsa Ya me levanté otra vez."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დანარჩენმა ზარებმა ადგომის დრომდე (%@) შეიძლება მაინც დარეკოს. ხელახლა დააჭირეთ „ავდექი“."
+          }
+        }
+      }
+    },
+    "The rest of the rings will still go off. Press Not Now, then I'm Up again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los demás toques sonarán igualmente. Pulsa Ahora no y luego Ya me levanté otra vez."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დანარჩენი ზარები მაინც დარეკავს. დააჭირეთ „ახლა არა“, შემდეგ ისევ „ავდექი“."
+          }
+        }
+      }
+    },
+    "The rings are still on.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los toques siguen activados."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარები ჯერ ჩართულია."
+          }
+        }
+      }
+    },
+    "The volume buttons can turn your alarm down too. You can stop that in the Settings app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los botones de volumen también pueden bajar tu alarma. Puedes evitarlo en la app Ajustes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხმის ღილაკებმა შეიძლება მაღვიძარასაც დაუწიოს. ამის გამორთვა Settings აპში შეიძლება."
+          }
+        }
+      }
+    },
+    "They may still go off. You don't have to solve anything again, just press Stop the Rings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que aún suenen. No tienes que resolver nada otra vez, solo pulsa Detener los toques."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეიძლება მაინც დარეკოს. ხელახლა ამოხსნა საჭირო არ არის, უბრალოდ დააჭირეთ „ზარების გაჩერება“."
+          }
+        }
+      }
+    },
+    "This Puzzle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este puzle"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს თავსატეხი"
+          }
+        }
+      }
+    },
+    "Time to Be Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de estar en pie"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დროა"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დღეს"
+          }
+        }
+      }
+    },
+    "Tomorrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხვალ"
+          }
+        }
+      }
+    },
+    "Too Late to Bring Back These Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya es tarde para recuperar estos toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ზარების დაბრუნება უკვე გვიანია"
+          }
+        }
+      }
+    },
+    "Too Quiet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy baja"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ძალიან ჩუმია"
+          }
+        }
+      }
+    },
+    "Turn off %@ under Alarms and Timers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva %@ en Alarmas y temporizadores"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთეთ %@ განყოფილებაში Alarms and Timers"
+          }
+        }
+      }
+    },
+    "Type four numbers from memory": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe cuatro números de memoria"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აკრიფეთ ოთხი რიცხვი მეხსიერებით"
+          }
+        }
+      }
+    },
+    "Type them backwards.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escríbelos al revés."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აკრიფეთ უკუღმა."
+          }
+        }
+      }
+    },
+    "Type them low to high.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escríbelos de menor a mayor."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აკრიფეთ ზრდადობით."
+          }
+        }
+      }
+    },
+    "Typed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrito"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აკრეფილი"
+          }
+        }
+      }
+    },
+    "Up by %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora límite: %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დრო: %@"
+          }
+        }
+      }
+    },
+    "Use the + button to set the time you have to be up by.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa el botón + para poner la hora a la que tienes que estar en pie."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დააჭირეთ +-ს და დააყენეთ დრო, როცა ამდგარი უნდა იყოთ."
+          }
+        }
+      }
+    },
+    "Was your alarm loud enough?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tu alarma sonó lo bastante fuerte?"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარა საკმარისად ხმამაღალი იყო?"
+          }
+        }
+      }
+    },
+    "Weekdays": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre semana"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სამუშაო დღეები"
+          }
+        }
+      }
+    },
+    "Weekends": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fines de semana"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბათ-კვირა"
+          }
+        }
+      }
+    },
+    "When you have to be up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la hora de estar en pie"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადგომის დროს"
+          }
+        }
+      }
+    },
+    "Which Side": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué lado"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რომელი მხარე"
+          }
+        }
+      }
+    },
+    "With no days picked, it only rings once.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin días elegidos, solo suena una vez."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თუ დღეები არჩეული არ არის, მხოლოდ ერთხელ დარეკავს."
+          }
+        }
+      }
+    },
+    "Work out what goes in the gap": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcula qué va en el hueco"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოთვალეთ, რა აკლია"
+          }
+        }
+      }
+    },
+    "Works with VoiceOver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona con VoiceOver"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მუშაობს VoiceOver-თან"
+          }
+        }
+      }
+    },
+    "You Solved It": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo resolviste"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოხსენით"
+          }
+        }
+      }
+    },
+    "You Solved Them All": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los resolviste todos"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველა ამოხსენით"
+          }
+        }
+      }
+    },
+    "You already have a config called %@. Pick a different name.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya tienes una plantilla llamada %@. Elige otro nombre."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონი სახელით %@ უკვე გაქვთ. აირჩიეთ სხვა სახელი."
+          }
+        }
+      }
+    },
+    "You can't change these until you're up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes cambiarlos hasta que te levantes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სანამ არ ადგებით, ამათ ვერ შეცვლით."
+          }
+        }
+      }
+    },
+    "You don't have to solve it again, just press Add %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tienes que resolverlo otra vez, solo pulsa Añadir %@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხელახლა ამოხსნა საჭირო არ არის, უბრალოდ დააჭირეთ „დამატება: %@“."
+          }
+        }
+      }
+    },
+    "You have to see it to solve it. While VoiceOver is on, it won't come up in the morning.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay que verlo para resolverlo. Mientras VoiceOver esté activado, no saldrá por la mañana."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოსახსნელად უნდა ხედავდეთ. სანამ VoiceOver ჩართულია, დილით არ შეგხვდებათ."
+          }
+        }
+      }
+    },
+    "Your Changes Weren't Saved": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se guardaron tus cambios"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ცვლილებები არ შენახულა"
+          }
+        }
+      }
+    },
+    "Your Config Needs a Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plantilla necesita un nombre"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შაბლონს სახელი სჭირდება"
+          }
+        }
+      }
+    },
+    "Your alarm might be too quiet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que tu alarma suene muy bajo"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარა შეიძლება ძალიან ჩუმი იყოს"
+          }
+        }
+      }
+    },
+    "Your rings are still here. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus toques siguen aquí. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარები ისევ აქაა. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "iOS didn't show the question. You can allow alarms for Dysania in the Settings app instead.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no mostró la pregunta. Puedes permitir las alarmas de Dysania en la app Ajustes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS-მა შეკითხვა არ აჩვენა. Dysania-ს მაღვიძარების ნება შეგიძლიათ Settings აპში დართოთ."
+          }
+        }
+      }
+    },
+    "iOS won't take any more alarms. Pick fewer rings, or turn off another alarm and save again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no admite más alarmas. Elige menos toques, o desactiva otra alarma y guarda de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS მეტ მაღვიძარას აღარ იღებს. აირჩიეთ ნაკლები ზარი, ან გამორთეთ სხვა მაღვიძარა და ხელახლა შეინახეთ."
+          }
+        }
+      }
+    },
+    "iOS won't take any more alarms. Turn off or delete one you don't need.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no admite más alarmas. Desactiva o elimina una que no necesites."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS მეტ მაღვიძარას აღარ იღებს. გამორთეთ ან წაშალეთ ის, რომელიც არ გჭირდებათ."
+          }
+        }
+      }
+    },
+    "iOS won't take any more alarms. Turn off or delete one, then turn this one off and on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no admite más alarmas. Desactiva o elimina una, y luego desactiva y activa esta de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS მეტ მაღვიძარას აღარ იღებს. გამორთეთ ან წაშალეთ ერთი, შემდეგ ეს გამორთეთ და ხელახლა ჩართეთ."
+          }
+        }
+      }
+    },
+    "•": {
+      "shouldTranslate": false
+    }
+  },
+  "version": "1.0"
+}

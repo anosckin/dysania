@@ -180,7 +180,7 @@ private struct AlarmRow: View {
                         Text(alarm.name)
                     }
                     Text("\(planName) · \(alarm.daysText(at: now))")
-                    Text(isActive ? "Locked until you're up" : alarm.ringsText)
+                    Text(isActive ? String(localized: "Locked until you're up") : alarm.ringsText)
                         .foregroundStyle(.secondary)
                 }
                 .font(.subheadline)
@@ -190,7 +190,7 @@ private struct AlarmRow: View {
             .buttonStyle(.plain)
             .accessibilityHint("Edits this alarm")
 
-            Toggle(alarm.name.isEmpty ? "Up by \(alarm.upBy.text)" : "\(alarm.name), up by \(alarm.upBy.text)", isOn: Binding(get: { isOn }, set: { onSwitch($0) }))
+            Toggle(alarm.name.isEmpty ? String(localized: "Up by \(alarm.upBy.text)") : String(localized: "\(alarm.name), up by \(alarm.upBy.text)"), isOn: Binding(get: { isOn }, set: { onSwitch($0) }))
                 .labelsHidden()
                 .tint(.accentColor)
                 .disabled(isActive)

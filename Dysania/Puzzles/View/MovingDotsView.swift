@@ -21,7 +21,7 @@ struct MovingDotsView: View {
         self.round = round
     }
 
-    private let tasks = ["Follow the three red dots.", "Tap the three that were red."]
+    private let tasks = [String(localized: "Follow the three red dots."), String(localized: "Tap the three that were red.")]
 
     var body: some View {
         PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
@@ -40,9 +40,9 @@ struct MovingDotsView: View {
             .frame(width: size.area.width, height: size.area.height)
         } action: {
             switch phase {
-            case .showing: PuzzleButton(title: "Start") { phase = .moving }
+            case .showing: PuzzleButton(title: String(localized: "Start")) { phase = .moving }
             case .moving: EmptyView()
-            case .picking: PuzzleButton(title: "Check", isEnabled: picked.count == MovingDots.redCount, action: check)
+            case .picking: PuzzleButton(title: String(localized: "Check"), isEnabled: picked.count == MovingDots.redCount, action: check)
             }
         }
         .onChange(of: size.room, initial: true) { puzzle.fit(size.room) }
@@ -107,7 +107,7 @@ struct MovingDotsView: View {
             if puzzle.isRight(picked) {
                 await round.solve(number)
             } else {
-                await round.miss(number, "It was the red ones.")
+                await round.miss(number, String(localized: "It was the red ones."))
             }
         }
     }

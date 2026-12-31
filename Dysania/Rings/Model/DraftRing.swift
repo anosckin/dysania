@@ -14,12 +14,12 @@ struct DraftRing: Identifiable, Hashable, Sendable {
     }
 
     var leadText: String {
-        if isTooLate { return "After you have to be up" }
-        if minutesBefore == 0 { return "When you have to be up" }
+        if isTooLate { return String(localized: "After you have to be up") }
+        if minutesBefore == 0 { return String(localized: "When you have to be up") }
         // A full hour is still 60 minutes, like on the wheel it's picked from.
         let units: Set<Duration.UnitsFormatStyle.Unit> = minutesBefore > 60 ? [.hours, .minutes] : [.minutes]
         let lead = Duration.seconds(minutesBefore * 60).formatted(.units(allowed: units, width: .abbreviated))
-        return "\(lead) before"
+        return String(localized: "\(lead) before")
     }
 }
 

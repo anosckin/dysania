@@ -31,15 +31,18 @@ struct RememberNumbersView: View {
             .animation(.default, value: phase)
         } action: {
             if phase == .typing {
-                PuzzleButton(title: "Check", isEnabled: digits.count == RememberNumbers.count, action: check)
+                PuzzleButton(title: String(localized: "Check"), isEnabled: digits.count == RememberNumbers.count, action: check)
             } else {
-                PuzzleButton(title: "Hide Them", isEnabled: phase == .showing, action: hide)
+                PuzzleButton(title: String(localized: "Hide Them"), isEnabled: phase == .showing, action: hide)
             }
         }
     }
 
     private var tasks: [String] {
-        ["Remember these numbers.", puzzle.order == .backwards ? "Type them backwards." : "Type them low to high."]
+        [
+            String(localized: "Remember these numbers."),
+            puzzle.order == .backwards ? String(localized: "Type them backwards.") : String(localized: "Type them low to high.")
+        ]
     }
 
     private var slots: some View {
@@ -51,7 +54,7 @@ struct RememberNumbersView: View {
         .font(.system(size: 50 * size.scale, weight: .light).monospacedDigit())
         .padding(.bottom, 20 * size.scale)
         .accessibilityElement()
-        .accessibilityLabel(phase == .typing ? "Typed" : "Numbers")
+        .accessibilityLabel(phase == .typing ? String(localized: "Typed") : String(localized: "Numbers"))
         .accessibilityValue((0 ..< RememberNumbers.count).map(text).joined(separator: " "))
     }
 
@@ -89,7 +92,7 @@ struct RememberNumbersView: View {
             if puzzle.isRight(digits) {
                 await round.solve(number)
             } else {
-                await round.miss(number, "It was \(text(puzzle.answer)), not \(text(digits)).")
+                await round.miss(number, String(localized: "It was \(text(puzzle.answer)), not \(text(digits))."))
             }
         }
     }

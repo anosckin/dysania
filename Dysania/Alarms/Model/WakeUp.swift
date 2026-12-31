@@ -14,6 +14,8 @@ struct WakeUp: Hashable, Sendable {
 
     var ringsLeftText: String {
         let next = ringsLeft[0].formatted(date: .omitted, time: .shortened)
-        return ringsLeft.count == 1 ? "1 ring left, at \(next)" : "\(ringsLeft.count) rings left, next at \(next)"
+        return ringsLeft.count == 1
+            ? String(localized: "1 ring left, at \(next)")
+            : String(localized: "\(ringsLeft.count) rings left, next at \(next)")
     }
 }

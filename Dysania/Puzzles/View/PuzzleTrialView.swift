@@ -16,9 +16,9 @@ struct PuzzleTrialView: View {
             Group {
                 if viewModel.step == .notAdded {
                     PuzzleEnd(
-                        title: "You Solved It",
-                        text: "It isn't in your puzzles yet.",
-                        button: "Add \(viewModel.kind.name)"
+                        title: String(localized: "You Solved It"),
+                        text: String(localized: "It isn't in your puzzles yet."),
+                        button: String(localized: "Add \(viewModel.kind.name)")
                     ) {
                         Task { await viewModel.add() }
                     }
@@ -33,7 +33,7 @@ struct PuzzleTrialView: View {
                 }
                 .flat()
                 ToolbarItem(placement: .principal) {
-                    PuzzleTitle(title: viewModel.kind.name, subtitle: viewModel.isMine ? nil : "Solve it to add it")
+                    PuzzleTitle(title: viewModel.kind.name, subtitle: viewModel.isMine ? nil : String(localized: "Solve it to add it"))
                 }
             }
         }

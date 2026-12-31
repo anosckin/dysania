@@ -50,7 +50,7 @@ final class AlarmEditorViewModel {
     }
 
     var title: String {
-        isNew ? "Add Alarm" : "Edit Alarm"
+        isNew ? String(localized: "Add Alarm") : String(localized: "Edit Alarm")
     }
 
     var canSave: Bool {
@@ -66,7 +66,7 @@ final class AlarmEditorViewModel {
         switch plan {
         case let .severity(severity): severity.name
         case let .config(id): configs.first { $0.id == id }?.name ?? ""
-        case .custom: "Custom"
+        case .custom: String(localized: "Custom")
         }
     }
 
@@ -86,8 +86,8 @@ final class AlarmEditorViewModel {
             viewState = .loaded
         } catch {
             viewState = .error(UserFacingError(
-                title: isNew ? "Couldn't Load Your Configs" : "Couldn't Open This Alarm",
-                message: "Dysania couldn't read what you saved. Press Cancel, then try again."
+                title: isNew ? String(localized: "Couldn't Load Your Configs") : String(localized: "Couldn't Open This Alarm"),
+                message: String(localized: "Dysania couldn't read what you saved. Press Cancel, then try again.")
             ))
         }
     }
@@ -174,27 +174,27 @@ final class AlarmEditorViewModel {
         case .notSaved:
             isNew
                 ? UserFacingError(
-                    title: "Couldn't Add \(upBy.text)",
-                    message: "It isn't in your list yet, so it won't ring. Try saving again."
+                    title: String(localized: "Couldn't Add \(upBy.text)"),
+                    message: String(localized: "It isn't in your list yet, so it won't ring. Try saving again.")
                 )
                 : UserFacingError(
-                    title: "Your Changes Weren't Saved",
-                    message: "The alarm still rings the way it did. Try saving again."
+                    title: String(localized: "Your Changes Weren't Saved"),
+                    message: String(localized: "The alarm still rings the way it did. Try saving again.")
                 )
         case .active:
             UserFacingError(
-                title: "Can't Change This Alarm Yet",
-                message: "It started ringing while you were editing. Press Cancel, then I'm Up."
+                title: String(localized: "Can't Change This Alarm Yet"),
+                message: String(localized: "It started ringing while you were editing. Press Cancel, then I'm Up.")
             )
         case .tooManyRings:
             UserFacingError(
-                title: "No Room for All of These Rings",
-                message: "iOS won't take any more alarms. Pick fewer rings, or turn off another alarm and save again."
+                title: String(localized: "No Room for All of These Rings"),
+                message: String(localized: "iOS won't take any more alarms. Pick fewer rings, or turn off another alarm and save again.")
             )
         case .notScheduled:
             UserFacingError(
-                title: "\(upBy.text) May Not Ring",
-                message: "It's saved, but iOS didn't take all of its rings. Try saving again."
+                title: String(localized: "\(upBy.text) May Not Ring"),
+                message: String(localized: "It's saved, but iOS didn't take all of its rings. Try saving again.")
             )
         }
     }

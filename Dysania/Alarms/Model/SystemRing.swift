@@ -29,17 +29,21 @@ struct SystemRing: Identifiable, Hashable, Sendable {
     /// The same ring always gets the same id, so there's no list of ids to keep.
     /// The name is part of it: iOS shows it on the ring and can't rename one it has,
     /// so a new id makes `sync()` replace it. Without a name the id is what it was
-    /// before alarms had names.
-    static func id(alarmId: UUID, name: String, ring: Int) -> UUID {
-        id(for: "\(alarmId.uuidString).\(ring)\(suffix(for: name))")
+    /// before alarms had names. The language is part of it for the same reason: the
+    /// title is in it. In English the id is what it was before there were others.
+    static func id(alarmId: UUID, name: String, ring: Int, language: String = language) -> UUID {
+        id(for: "\(alarmId.uuidString).\(ring)\(suffix(for: name, language))")
     }
 
-    static func id(alarmId: UUID, name: String, comebackOf ring: Int) -> UUID {
-        id(for: "\(alarmId.uuidString).\(ring).comeback\(suffix(for: name))")
+    static func id(alarmId: UUID, name: String, comebackOf ring: Int, language: String = language) -> UUID {
+        id(for: "\(alarmId.uuidString).\(ring).comeback\(suffix(for: name, language))")
     }
 
-    private static func suffix(for name: String) -> String {
-        name.isEmpty ? "" : ".named.\(name)"
+    /// The one the app is in, which is the one its titles are written in.
+    static let language = Bundle.main.preferredLocalizations.first ?? "en"
+
+    private static func suffix(for name: String, _ language: String) -> String {
+        (name.isEmpty ? "" : ".named.\(name)") + (language == "en" ? "" : ".in.\(language)")
     }
 
     private static func id(for name: String) -> UUID {

@@ -22,10 +22,14 @@ final class SettingsViewModel {
     /// Has to be seen to be solved, and VoiceOver is on. Asks before it opens.
     var confirming: PuzzleKind?
     var alertError: UserFacingError?
+    /// `nil` while it follows the device.
+    private(set) var language: AppLanguage?
+    /// The app is still in another language than the one picked.
+    private(set) var needsReopen = false
 
     private static let loadError = UserFacingError(
-        title: "Couldn't Load Your Settings",
-        message: "Dysania couldn't read your configs and puzzles. Your alarms still ring. Close the app and open it again."
+        title: String(localized: "Couldn't Load Your Settings"),
+        message: String(localized: "Dysania couldn't read your configs and puzzles. Your alarms still ring. Close the app and open it again.")
     )
 
     private let configRepository: RingConfigRepository
@@ -34,6 +38,7 @@ final class SettingsViewModel {
     private let alarmService: AlarmService
     private let puzzleService: PuzzleService
     private let voiceOver: VoiceOverClient
+    private let languages: LanguageClient
     private let time: TimeClient
     private var watchers: [Task<Void, Never>] = []
 
@@ -44,6 +49,7 @@ final class SettingsViewModel {
         alarmService: AlarmService = DependencyContainer.shared.alarms,
         puzzleService: PuzzleService = DependencyContainer.shared.puzzles,
         voiceOver: VoiceOverClient = .live(),
+        languages: LanguageClient = .live(),
         time: TimeClient = .live()
     ) {
         self.configRepository = configRepository
@@ -52,12 +58,14 @@ final class SettingsViewModel {
         self.alarmService = alarmService
         self.puzzleService = puzzleService
         self.voiceOver = voiceOver
+        self.languages = languages
         self.time = time
     }
 
     func setup() async {
         guard case .idle = viewState else { return }
         viewState = .loading
+        readLanguage()
         do {
             configs = try await configRepository.fetchAll()
             alarms = try await alarmRepository.fetchAll()
@@ -85,8 +93,8 @@ final class SettingsViewModel {
             try await alarmService.deleteConfig(config.id)
         } catch .notSaved {
             alertError = UserFacingError(
-                title: "Couldn't Delete \(config.name)",
-                message: "It's still in your list. Try deleting it again."
+                title: String(localized: "Couldn't Delete \(config.name)"),
+                message: String(localized: "It's still in your list. Try deleting it again.")
             )
         } catch .active {
             alertError = .configIsActive(name: config.name)
@@ -132,8 +140,8 @@ final class SettingsViewModel {
             alertError = switch error {
             case .active: .puzzlesAreLocked
             case .notSaved: UserFacingError(
-                    title: "Couldn't Remove \(kind.name)",
-                    message: "It can still come up in the morning. Try removing it again."
+                    title: String(localized: "Couldn't Remove \(kind.name)"),
+                    message: String(localized: "It can still come up in the morning. Try removing it again.")
                 )
             }
         }
@@ -146,8 +154,8 @@ final class SettingsViewModel {
             alertError = switch error {
             case .active: .puzzlesAreLocked
             case .notSaved: UserFacingError(
-                    title: "Couldn't Change How Many to Solve",
-                    message: "It's still \(puzzles.amount). Try changing it again."
+                    title: String(localized: "Couldn't Change How Many to Solve"),
+                    message: String(localized: "It's still \(puzzles.amount). Try changing it again.")
                 )
             }
         }
@@ -161,11 +169,24 @@ final class SettingsViewModel {
             alertError = switch error {
             case .active: .puzzlesAreLocked
             case .notSaved: UserFacingError(
-                    title: "Couldn't Change \(kind.name)",
-                    message: "It's still \(puzzles.amount(for: kind)) to solve. Try changing it again."
+                    title: String(localized: "Couldn't Change \(kind.name)"),
+                    message: String(localized: "It's still \(puzzles.amount(for: kind)) to solve. Try changing it again.")
                 )
             }
         }
+    }
+
+    // MARK: - Language
+
+    func setLanguage(_ language: AppLanguage?) {
+        languages.choose(language)
+        readLanguage()
+    }
+
+    /// Read back and not kept from what was picked, so the screen shows what iOS has.
+    private func readLanguage() {
+        language = languages.chosen()
+        needsReopen = languages.next() != languages.shown()
     }
 
     // MARK: - Watching

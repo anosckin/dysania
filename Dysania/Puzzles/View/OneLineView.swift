@@ -28,7 +28,7 @@ struct OneLineView: View {
                 .frame(maxHeight: size.spareHeight)
         } action: {
             PuzzleButton(
-                title: "Reset",
+                title: String(localized: "Reset"),
                 // Together with the message, or it flashes while drawing fast.
                 isSolid: puzzle.isStuck && round.message != nil,
                 isEnabled: puzzle.isStarted && round.phase == .solving,
@@ -98,7 +98,7 @@ struct OneLineView: View {
                 case .last:
                     Task { await round.solve(number) }
                 case let .tooSoon(first, then) where !puzzle.isStuck:
-                    round.hint(number, "\(first) comes before \(then).")
+                    round.hint(number, String(localized: "\(first) comes before \(then)."))
                 // Back on the end of the line, away from what was in the way, counts too.
                 case .ignored where square != puzzle.end:
                     break
@@ -110,7 +110,9 @@ struct OneLineView: View {
     }
 
     private var stuckText: String {
-        puzzle.emptyCount == 1 ? "1 square is still empty." : "\(puzzle.emptyCount) squares are still empty."
+        puzzle.emptyCount == 1
+            ? String(localized: "1 square is still empty.")
+            : String(localized: "\(puzzle.emptyCount) squares are still empty.")
     }
 
     private func reset() {

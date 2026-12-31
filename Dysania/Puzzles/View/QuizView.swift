@@ -49,7 +49,7 @@ struct QuizView: View {
     private var title: some View {
         TimelineView(.everyMinute) { context in
             PuzzleTitle(
-                title: viewModel.step == .solving ? "\(viewModel.left) to solve" : "All solved",
+                title: viewModel.step == .solving ? String(localized: "\(viewModel.left) to solve") : String(localized: "All solved"),
                 subtitle: viewModel.ringsLeftText(at: context.date)
             )
         }
@@ -61,11 +61,20 @@ struct QuizView: View {
         case .solving:
             if let round = viewModel.round { PuzzleView(round: round) }
         case .stillRinging:
-            PuzzleEnd(title: "You Solved Them All", text: "The rings are still on.", button: "Stop the Rings") {
+            PuzzleEnd(
+                title: String(localized: "You Solved Them All"),
+                text: String(localized: "The rings are still on."),
+                button: String(localized: "Stop the Rings")
+            ) {
                 Task { await viewModel.stopRings() }
             }
         case let .done(nextRing):
-            PuzzleEnd(title: "The Rings Are Off", text: viewModel.nextRingText(nextRing), button: "Done", action: onClose)
+            PuzzleEnd(
+                title: String(localized: "The Rings Are Off"),
+                text: viewModel.nextRingText(nextRing),
+                button: String(localized: "Done"),
+                action: onClose
+            )
         }
     }
 }

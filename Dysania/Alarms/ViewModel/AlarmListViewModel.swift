@@ -32,8 +32,8 @@ final class AlarmListViewModel {
     }
 
     private static let loadError = UserFacingError(
-        title: "Couldn't Load Your Alarms",
-        message: "Dysania couldn't read your saved alarms. The ones that are on should still ring. Close the app and open it again."
+        title: String(localized: "Couldn't Load Your Alarms"),
+        message: String(localized: "Dysania couldn't read your saved alarms. The ones that are on should still ring. Close the app and open it again.")
     )
 
     private let repository: AlarmRepository
@@ -100,8 +100,8 @@ final class AlarmListViewModel {
             try await hintsRepository.closeTip()
         } catch {
             alertError = UserFacingError(
-                title: "Couldn't Close the Volume Tip",
-                message: "It's still under your alarms. Try closing it again."
+                title: String(localized: "Couldn't Close the Volume Tip"),
+                message: String(localized: "It's still under your alarms. Try closing it again.")
             )
         }
     }
@@ -129,8 +129,8 @@ final class AlarmListViewModel {
     func planName(of alarm: Alarm) -> String {
         switch alarm.plan {
         case let .severity(severity): severity.name
-        case let .config(id): configs.first { $0.id == id }?.name ?? "Custom"
-        case .custom: "Custom"
+        case let .config(id): configs.first { $0.id == id }?.name ?? String(localized: "Custom")
+        case .custom: String(localized: "Custom")
         }
     }
 
@@ -164,20 +164,20 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Turn On \(alarm.label)",
-                    message: "It's still off. Try turning it on again."
+                    title: String(localized: "Couldn't Turn On \(alarm.label)"),
+                    message: String(localized: "It's still off. Try turning it on again.")
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings:
                 UserFacingError(
-                    title: "No Room for All of \(alarm.label)'s Rings",
-                    message: "iOS won't take any more alarms. Turn off or delete one, then turn this one off and on again."
+                    title: String(localized: "No Room for All of \(alarm.label)'s Rings"),
+                    message: String(localized: "iOS won't take any more alarms. Turn off or delete one, then turn this one off and on again.")
                 )
             case .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.label) May Not Ring",
-                    message: "It's on, but iOS didn't take all of its rings. Turn it off and on again."
+                    title: String(localized: "\(alarm.label) May Not Ring"),
+                    message: String(localized: "It's on, but iOS didn't take all of its rings. Turn it off and on again.")
                 )
             }
         }
@@ -190,15 +190,15 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Turn Off \(alarm.label)",
-                    message: "It will still ring. Try turning it off again."
+                    title: String(localized: "Couldn't Turn Off \(alarm.label)"),
+                    message: String(localized: "It will still ring. Try turning it off again.")
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.label) May Still Ring",
-                    message: "It's off, but iOS may not have dropped all of its rings. Turn it on and off again."
+                    title: String(localized: "\(alarm.label) May Still Ring"),
+                    message: String(localized: "It's off, but iOS may not have dropped all of its rings. Turn it on and off again.")
                 )
             }
         }
@@ -227,40 +227,40 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Skip \(question.day)",
-                    message: "\(alarm.label) will still ring on \(question.day). Try skipping it again."
+                    title: String(localized: "Couldn't Skip \(question.day)"),
+                    message: String(localized: "\(alarm.label) will still ring on \(question.day). Try skipping it again.")
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.label) May Still Ring on \(question.day)",
-                    message: "It's skipped, but iOS may not have dropped all of its rings. Close Dysania and open it again."
+                    title: String(localized: "\(alarm.label) May Still Ring on \(question.day)"),
+                    message: String(localized: "It's skipped, but iOS may not have dropped all of its rings. Close Dysania and open it again.")
                 )
             }
         }
     }
 
     func unskip(_ alarm: Alarm) async {
-        let day = alarm.skippedDay(at: time.now(), calendar: time.calendar()) ?? "That Day"
+        let day = alarm.skippedDay(at: time.now(), calendar: time.calendar()) ?? String(localized: "That Day")
         do throws(AlarmServiceError) {
             try await service.unskip(alarm.id)
         } catch {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Bring Back \(day)",
-                    message: "\(alarm.label) is still skipping it. Try again."
+                    title: String(localized: "Couldn't Bring Back \(day)"),
+                    message: String(localized: "\(alarm.label) is still skipping it. Try again.")
                 )
             case .active:
                 UserFacingError(
-                    title: "Too Late to Bring Back These Rings",
-                    message: "The first of them would have gone off already. To hear the rest, turn \(alarm.label) off and on again."
+                    title: String(localized: "Too Late to Bring Back These Rings"),
+                    message: String(localized: "The first of them would have gone off already. To hear the rest, turn \(alarm.label) off and on again.")
                 )
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.label) May Not Ring on \(day)",
-                    message: "It's no longer skipped, but iOS didn't take all of its rings. Turn it off and on again."
+                    title: String(localized: "\(alarm.label) May Not Ring on \(day)"),
+                    message: String(localized: "It's no longer skipped, but iOS didn't take all of its rings. Turn it off and on again.")
                 )
             }
         }
@@ -273,15 +273,15 @@ final class AlarmListViewModel {
             alertError = switch error {
             case .notSaved:
                 UserFacingError(
-                    title: "Couldn't Delete \(alarm.label)",
-                    message: "It's still in your list. Try deleting it again."
+                    title: String(localized: "Couldn't Delete \(alarm.label)"),
+                    message: String(localized: "It's still in your list. Try deleting it again.")
                 )
             case .active:
                 .alarmIsActive(alarm)
             case .tooManyRings, .notScheduled:
                 UserFacingError(
-                    title: "\(alarm.label) May Still Ring",
-                    message: "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again."
+                    title: String(localized: "\(alarm.label) May Still Ring"),
+                    message: String(localized: "It's deleted, but iOS may not have dropped all of its rings. Close Dysania and open it again.")
                 )
             }
         }

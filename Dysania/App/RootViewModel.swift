@@ -118,8 +118,8 @@ final class RootViewModel {
             try await service.markUp(wakeUp.alarmId)
         } catch {
             alertError = UserFacingError(
-                title: "Couldn't Stop the Other Rings",
-                message: "The rest of the rings before \(wakeUp.upBy.text) may still go off. Press I'm Up again."
+                title: String(localized: "Couldn't Stop the Other Rings"),
+                message: String(localized: "The rest of the rings before \(wakeUp.upBy.text) may still go off. Press I'm Up again.")
             )
         }
     }
@@ -154,8 +154,8 @@ final class RootViewModel {
             try await hintsRepository.closeQuestion()
         } catch {
             alertError = UserFacingError(
-                title: "Couldn't Save Your Answer",
-                message: "Dysania still asks if your alarm was loud enough. Press Loud Enough again."
+                title: String(localized: "Couldn't Save Your Answer"),
+                message: String(localized: "Dysania still asks if your alarm was loud enough. Press Loud Enough again.")
             )
         }
     }
@@ -185,13 +185,13 @@ final class RootViewModel {
             alertError = switch error {
             case .tooManyRings:
                 UserFacingError(
-                    title: "Some Rings Won't Go Off",
-                    message: "iOS won't take any more alarms. Turn off or delete one you don't need."
+                    title: String(localized: "Some Rings Won't Go Off"),
+                    message: String(localized: "iOS won't take any more alarms. Turn off or delete one you don't need.")
                 )
             case .notSaved, .active, .notScheduled:
                 UserFacingError(
-                    title: "Couldn't Check Your Alarms",
-                    message: "Some may not ring, or ring when they shouldn't. Close Dysania and open it again."
+                    title: String(localized: "Couldn't Check Your Alarms"),
+                    message: String(localized: "Some may not ring, or ring when they shouldn't. Close Dysania and open it again.")
                 )
             }
         }

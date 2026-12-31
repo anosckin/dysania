@@ -16,7 +16,7 @@ struct ConfigSection: View {
             }
             .buttonStyle(.plain)
         } header: {
-            SettingsHeader(title: "Configs", text: "Rings you can use on any alarm.")
+            SettingsHeader(title: String(localized: "Configs"), text: String(localized: "Rings you can use on any alarm."))
         }
     }
 
@@ -57,6 +57,6 @@ struct ConfigSection: View {
 private extension RingConfig {
     var ringsText: String {
         let first = DraftRing(minutesBefore: rings.first ?? 0).leadText
-        return rings.count == 1 ? "1 ring · \(first)" : "\(rings.count) rings · First \(first)"
+        return rings.count == 1 ? String(localized: "1 ring · \(first)") : String(localized: "\(rings.count) rings · First \(first)")
     }
 }

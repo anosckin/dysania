@@ -184,6 +184,15 @@ struct SystemRingsTests {
         #expect(SystemRing.id(alarmId: id, name: "", comebackOf: 10) == UUID(uuidString: "FBC80F4D-04DF-C0CD-41E6-608E36E54D2F"))
     }
 
+    @Test func aRingInAnotherLanguageHasAnotherId() {
+        // Its title is in the language it was added in, and iOS can't change it.
+        let id = UUID()
+        #expect(SystemRing.id(alarmId: id, name: "", ring: 10, language: "en") == SystemRing.id(alarmId: id, name: "", ring: 10))
+        #expect(SystemRing.id(alarmId: id, name: "", ring: 10, language: "ka") != SystemRing.id(alarmId: id, name: "", ring: 10))
+        #expect(SystemRing.id(alarmId: id, name: "", comebackOf: 10, language: "ka") != SystemRing.id(alarmId: id, name: "", comebackOf: 10))
+        #expect(SystemRing.id(alarmId: id, name: "", ring: 10, language: "ka") != SystemRing.id(alarmId: id, name: "", ring: 10, language: "es"))
+    }
+
     @Test func aNamedAlarmSaysItsNameOnEachRing() {
         let alarm = Alarm.sample(name: "Gym", turnedOnAt: calendar.at(3, 9, 22))
         let titles = alarm.systemRings(at: calendar.at(3, 9, 22), calendar: calendar).map(\.title)

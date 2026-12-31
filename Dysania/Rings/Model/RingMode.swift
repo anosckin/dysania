@@ -7,8 +7,8 @@ enum RingMode: CaseIterable, Sendable {
 
     var name: String {
         switch self {
-        case .minutes: "Minutes Before"
-        case .times: "Clock Time"
+        case .minutes: String(localized: "Minutes Before")
+        case .times: String(localized: "Clock Time")
         }
     }
 

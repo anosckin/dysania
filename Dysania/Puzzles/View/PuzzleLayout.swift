@@ -93,10 +93,10 @@ struct PuzzleLayout<Detail: View, Board: View, Action: View>: View {
     private var button: some View {
         ZStack {
             // As tall as a button, also when there is none.
-            PuzzleButton(title: " ") {}
+            PuzzleButton(title: String(localized: " ")) {}
                 .hidden()
             if case let .wrong(canGoOn) = round.phase {
-                PuzzleButton(title: "Next", isEnabled: canGoOn, action: round.next)
+                PuzzleButton(title: String(localized: "Next"), isEnabled: canGoOn, action: round.next)
             } else {
                 action
             }

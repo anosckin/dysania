@@ -72,8 +72,8 @@ final class QuizViewModel {
             viewState = .loaded
         } catch {
             viewState = .error(UserFacingError(
-                title: "Couldn't Open the Puzzles",
-                message: "The rest of the rings will still go off. Press Not Now, then I'm Up again."
+                title: String(localized: "Couldn't Open the Puzzles"),
+                message: String(localized: "The rest of the rings will still go off. Press Not Now, then I'm Up again.")
             ))
         }
     }
@@ -93,7 +93,7 @@ final class QuizViewModel {
     /// `nil` once the last one has rung.
     func ringsLeftText(at now: Date) -> String? {
         let count = alarms.ringsLeft(at: now, calendar: time.calendar())
-        return count == 0 ? nil : count == 1 ? "1 ring left" : "\(count) rings left"
+        return count == 0 ? nil : count == 1 ? String(localized: "1 ring left") : String(localized: "\(count) rings left")
     }
 
     private func solved() async {
@@ -121,22 +121,22 @@ final class QuizViewModel {
         } catch {
             step = .stillRinging
             alertError = UserFacingError(
-                title: "Couldn't Stop the Other Rings",
-                message: "They may still go off. You don't have to solve anything again, just press Stop the Rings."
+                title: String(localized: "Couldn't Stop the Other Rings"),
+                message: String(localized: "They may still go off. You don't have to solve anything again, just press Stop the Rings.")
             )
         }
     }
 
     func nextRingText(_ date: Date?) -> String {
-        guard let date else { return "No other alarm is on." }
+        guard let date else { return String(localized: "No other alarm is on.") }
         let calendar = time.calendar()
         let clock = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, calendar: calendar, timeZone: calendar.timeZone))
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: time.now()), to: calendar.startOfDay(for: date)).day ?? 0
+        let day = date.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))
         return switch days {
-        case 0: "The next ring is at \(clock)."
-        case 1: "The next ring is tomorrow at \(clock)."
-        default:
-            "The next ring is on \(date.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))) at \(clock)."
+        case 0: String(localized: "The next ring is at \(clock).")
+        case 1: String(localized: "The next ring is tomorrow at \(clock).")
+        default: String(localized: "The next ring is on \(day) at \(clock).")
         }
     }
 

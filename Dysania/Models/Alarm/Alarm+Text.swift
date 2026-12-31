@@ -8,20 +8,20 @@ extension Alarm {
 
     var ringsText: String {
         let first = upBy.earlier(by: rings.first ?? 0).text
-        return rings.count == 1 ? "1 ring at \(first)" : "\(rings.count) rings from \(first)"
+        return rings.count == 1 ? String(localized: "1 ring at \(first)") : String(localized: "\(rings.count) rings from \(first)")
     }
 
     func daysText(at now: Date, calendar: Calendar = .current) -> String {
         if isQuiet(at: now), let quietUntil, let next = nextUpBy(after: quietUntil, calendar: calendar) {
-            return "Quiet until \(Self.day(of: next, calendar: calendar))"
+            return String(localized: "Quiet until \(Self.day(of: next, calendar: calendar))")
         }
         guard !weekdays.isEmpty else {
-            guard let next = nextUpBy(after: now, calendar: calendar) else { return "Once" }
-            return calendar.isDate(next, inSameDayAs: now) ? "Today" : "Tomorrow"
+            guard let next = nextUpBy(after: now, calendar: calendar) else { return String(localized: "Once") }
+            return calendar.isDate(next, inSameDayAs: now) ? String(localized: "Today") : String(localized: "Tomorrow")
         }
-        if weekdays.count == Weekday.allCases.count { return "Every day" }
-        if weekdays == [.saturday, .sunday] { return "Weekends" }
-        if weekdays == [.monday, .tuesday, .wednesday, .thursday, .friday] { return "Weekdays" }
+        if weekdays.count == Weekday.allCases.count { return String(localized: "Every day") }
+        if weekdays == [.saturday, .sunday] { return String(localized: "Weekends") }
+        if weekdays == [.monday, .tuesday, .wednesday, .thursday, .friday] { return String(localized: "Weekdays") }
         return Weekday.inCalendarOrder(of: calendar).filter(weekdays.contains).map(\.shortName).joined(separator: ", ")
     }
 
@@ -41,8 +41,10 @@ extension Alarm {
               let next = nextUpBy(after: skipped, calendar: calendar) else { return nil }
         let day = Self.day(of: skipped, calendar: calendar)
         let nextDay = Self.day(of: next, calendar: calendar)
-        let again = nextDay == day ? "the \(day) after" : "on \(nextDay)"
-        return "\(label) won't ring on \(day). It rings again \(again)."
+        // Whole sentences, so each language can order them its own way.
+        return nextDay == day
+            ? String(localized: "\(label) won't ring on \(day). It rings again the \(day) after.")
+            : String(localized: "\(label) won't ring on \(day). It rings again on \(nextDay).")
     }
 
     private static func day(of date: Date, calendar: Calendar) -> String {

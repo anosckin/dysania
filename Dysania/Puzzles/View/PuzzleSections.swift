@@ -17,7 +17,7 @@ struct PuzzleSections: View {
             }
         } header: {
             SettingsHeader(
-                title: "Puzzles",
+                title: String(localized: "Puzzles"),
                 text: text,
                 legend: Text("\(Image(systemName: "voiceover")) works with VoiceOver, which reads the screen aloud.")
             )
@@ -33,16 +33,16 @@ struct PuzzleSections: View {
                     }
                 }
             } header: {
-                SettingsHeader(title: "More puzzles", text: "Solve one to add it.")
+                SettingsHeader(title: String(localized: "More puzzles"), text: String(localized: "Solve one to add it."))
             }
         }
     }
 
     private var text: String {
-        if isLocked { return "You can't change these until you're up." }
+        if isLocked { return String(localized: "You can't change these until you're up.") }
         return viewModel.canRemovePuzzle
-            ? "A different one each morning. Tap one to try it."
-            : "Keep at least one. Tap it to try it."
+            ? String(localized: "A different one each morning. Tap one to try it.")
+            : String(localized: "Keep at least one. Tap it to try it.")
     }
 
     private func ownAmount(_ kind: PuzzleKind) -> AmountMenu {
@@ -93,7 +93,7 @@ private struct AmountMenu: View {
         } label: {
             HStack(spacing: 4) {
                 // On a line of its own, a number alone doesn't say what it is.
-                Text(textSize.isAccessibilitySize ? "\(settings.amount(for: kind)) to solve" : "\(settings.amount(for: kind))")
+                Text(textSize.isAccessibilitySize ? String(localized: "\(settings.amount(for: kind)) to solve") : "\(settings.amount(for: kind))")
                     .font(.headline.monospacedDigit())
                     .contentTransition(.numericText())
                 Image(systemName: "chevron.up.chevron.down")
@@ -135,7 +135,7 @@ private struct PuzzleRow: View {
             }
             .disabled(isLocked)
             .opacity(isLocked ? 0.3 : 1)
-            .accessibilityLabel(isMine ? "Remove \(kind.name)" : "Add \(kind.name)")
+            .accessibilityLabel(isMine ? String(localized: "Remove \(kind.name)") : String(localized: "Add \(kind.name)"))
 
             HStack(spacing: 0) {
                 // Not part of the button next to it. It would be centered on the text alone,
@@ -169,7 +169,7 @@ private struct PuzzleRow: View {
                         .contentShape(.rect)
                     }
                     .disabled(isLocked && !isMine)
-                    .accessibilityValue(kind.worksWithVoiceOver ? "Works with VoiceOver" : "Doesn't work with VoiceOver")
+                    .accessibilityValue(kind.worksWithVoiceOver ? String(localized: "Works with VoiceOver") : String(localized: "Doesn't work with VoiceOver"))
                     .accessibilityHint("Opens it to try")
 
                     amount

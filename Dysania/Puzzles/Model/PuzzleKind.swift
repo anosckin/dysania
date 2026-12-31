@@ -10,9 +10,9 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
 
         var name: String {
             switch self {
-            case .easy: "Easy"
-            case .medium: "Medium"
-            case .hard: "Hard"
+            case .easy: String(localized: "Easy")
+            case .medium: String(localized: "Medium")
+            case .hard: String(localized: "Hard")
             }
         }
     }
@@ -31,13 +31,13 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
 
     var name: String {
         switch self {
-        case .missingNumber: "Missing Number"
-        case .movingDots: "Moving Dots"
-        case .rememberNumbers: "Remember Numbers"
-        case .numbersAndLetters: "Numbers and Letters"
-        case .oneLine: "One Line"
-        case .whichSide: "Which Side"
-        case .rememberSquares: "Remember Squares"
+        case .missingNumber: String(localized: "Missing Number")
+        case .movingDots: String(localized: "Moving Dots")
+        case .rememberNumbers: String(localized: "Remember Numbers")
+        case .numbersAndLetters: String(localized: "Numbers and Letters")
+        case .oneLine: String(localized: "One Line")
+        case .whichSide: String(localized: "Which Side")
+        case .rememberSquares: String(localized: "Remember Squares")
         }
     }
 
@@ -60,13 +60,13 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
 
     var about: String {
         switch self {
-        case .missingNumber: "Work out what goes in the gap"
-        case .movingDots: "Follow three moving dots"
-        case .rememberNumbers: "Type four numbers from memory"
-        case .numbersAndLetters: "5, K, 6, L, 7 and so on"
-        case .oneLine: "Draw through every square"
-        case .whichSide: "Tap the circle, or the other side"
-        case .rememberSquares: "Tap the same five squares"
+        case .missingNumber: String(localized: "Work out what goes in the gap")
+        case .movingDots: String(localized: "Follow three moving dots")
+        case .rememberNumbers: String(localized: "Type four numbers from memory")
+        case .numbersAndLetters: String(localized: "5, K, 6, L, 7 and so on")
+        case .oneLine: String(localized: "Draw through every square")
+        case .whichSide: String(localized: "Tap the circle, or the other side")
+        case .rememberSquares: String(localized: "Tap the same five squares")
         }
     }
 }

@@ -52,8 +52,8 @@ final class PuzzleTrialViewModel {
             alertError = switch error {
             case .active: .puzzlesAreLocked
             case .notSaved: UserFacingError(
-                    title: "Couldn't Add \(kind.name)",
-                    message: "You don't have to solve it again, just press Add \(kind.name)."
+                    title: String(localized: "Couldn't Add \(kind.name)"),
+                    message: String(localized: "You don't have to solve it again, just press Add \(kind.name).")
                 )
             }
         }

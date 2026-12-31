@@ -15,7 +15,7 @@ struct RememberSquaresView: View {
     let number: Int
     let round: PuzzleRound
 
-    private let tasks = ["Remember these squares.", "Tap the same five squares."]
+    private let tasks = [String(localized: "Remember these squares."), String(localized: "Tap the same five squares.")]
 
     var body: some View {
         PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
@@ -34,9 +34,9 @@ struct RememberSquaresView: View {
             .frame(maxHeight: size.spareHeight)
         } action: {
             if phase == .picking {
-                PuzzleButton(title: "Check", isEnabled: picked.count == RememberSquares.count, action: check)
+                PuzzleButton(title: String(localized: "Check"), isEnabled: picked.count == RememberSquares.count, action: check)
             } else {
-                PuzzleButton(title: "Hide Them", isEnabled: phase == .showing, action: hide)
+                PuzzleButton(title: String(localized: "Hide Them"), isEnabled: phase == .showing, action: hide)
             }
         }
     }
@@ -101,7 +101,7 @@ struct RememberSquaresView: View {
             if puzzle.isRight(picked) {
                 await round.solve(number)
             } else {
-                await round.miss(number, "It was the red ones.")
+                await round.miss(number, String(localized: "It was the red ones."))
             }
         }
     }

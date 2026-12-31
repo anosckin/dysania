@@ -32,7 +32,7 @@ struct WhichSideView: View {
                 height: size.spareHeight == nil ? size.area.height * (size.isSideways ? 1 : 0.9) : nil
             )
         } action: {
-            Text(puzzle.done == 0 ? "\(WhichSide.count) in a row" : "\(puzzle.done) of \(WhichSide.count) in a row")
+            Text(puzzle.done == 0 ? String(localized: "\(WhichSide.count) in a row") : String(localized: "\(puzzle.done) of \(WhichSide.count) in a row"))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
@@ -47,8 +47,12 @@ struct WhichSideView: View {
 
     private func rule(isFilled: Bool) -> Text {
         let circle = Text(Image(systemName: isFilled ? "circle.fill" : "circle"))
-            .accessibilityLabel(isFilled ? "Filled circle" : "Empty circle")
+            .accessibilityLabel(circleName(isFilled: isFilled))
         return isFilled == puzzle.tapsFilled ? Text("\(circle)  Tap it.") : Text("\(circle)  Tap the other side.")
+    }
+
+    private func circleName(isFilled: Bool) -> String {
+        isFilled ? String(localized: "Filled circle") : String(localized: "Empty circle")
     }
 
     private func side(_ side: WhichSide.Side) -> some View {
@@ -76,8 +80,8 @@ struct WhichSideView: View {
         .buttonStyle(.plain)
         .animation(.easeOut(duration: 0.12), value: isShowing)
         .animation(.default, value: round.isWrong)
-        .accessibilityLabel(side == .left ? "Left" : "Right")
-        .accessibilityValue(isHere ? (puzzle.step.isFilled ? "Filled circle" : "Empty circle") : "")
+        .accessibilityLabel(side == .left ? String(localized: "Left") : String(localized: "Right"))
+        .accessibilityValue(isHere ? circleName(isFilled: puzzle.step.isFilled) : "")
     }
 
     @ViewBuilder
@@ -97,7 +101,7 @@ struct WhichSideView: View {
         case .last:
             Task { await round.solve(number) }
         case .wrong:
-            Task { await round.miss(number, "It was this side. Start over.") }
+            Task { await round.miss(number, String(localized: "It was this side. Start over.")) }
         }
     }
 }

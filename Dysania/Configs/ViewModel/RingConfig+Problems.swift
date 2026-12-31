@@ -5,14 +5,14 @@ extension [RingConfig] {
     func problem(withName name: String, for id: UUID?) -> UserFacingError? {
         if name.isEmpty {
             return UserFacingError(
-                title: "Your Config Needs a Name",
-                message: "It isn't saved yet. Give it a name you'll recognize, like No Excuses."
+                title: String(localized: "Your Config Needs a Name"),
+                message: String(localized: "It isn't saved yet. Give it a name you'll recognize, like No Excuses.")
             )
         }
         if contains(where: { $0.id != id && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) {
             return UserFacingError(
-                title: "That Name Is Taken",
-                message: "You already have a config called \(name). Pick a different name."
+                title: String(localized: "That Name Is Taken"),
+                message: String(localized: "You already have a config called \(name). Pick a different name.")
             )
         }
         return nil
@@ -21,6 +21,9 @@ extension [RingConfig] {
 
 extension UserFacingError {
     static func configNotSaved(name: String) -> UserFacingError {
-        UserFacingError(title: "Couldn't Save \(name)", message: "Your rings are still here. Try saving again.")
+        UserFacingError(
+            title: String(localized: "Couldn't Save \(name)"),
+            message: String(localized: "Your rings are still here. Try saving again.")
+        )
     }
 }

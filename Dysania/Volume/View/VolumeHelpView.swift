@@ -10,7 +10,7 @@ struct VolumeHelpView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Alarm volume is an \(isPad ? "iPad" : "iPhone") setting. You can't change it in Dysania.")
-                    step(Text("Open the \(Text("Settings").bold()) app and go to \(Text(soundsName).bold())"))
+                    step(Text("Open the \(Text(settingsName).bold()) app and go to \(Text(soundsName).bold())"))
                     if !isPad { settingsList }
                     step(Text("Turn off \(Text("Match Ringtone Volume").bold()) under Alarms and Timers"))
                     step(Text("Drag the slider up until it's loud enough"))
@@ -45,7 +45,7 @@ struct VolumeHelpView: View {
 
     private var settingsList: some View {
         SettingsPicture {
-            SettingsPicturePage(title: "Settings") {
+            SettingsPicturePage(title: settingsName) {
                 SettingsPictureGroup {
                     SettingsPictureFiller(width: 90)
                     Divider()
@@ -132,9 +132,15 @@ struct VolumeHelpView: View {
         }
     }
 
+    /// Apple's app, under a key of its own. iOS isn't in every language Dysania is, and
+    /// there it keeps its English name while Dysania's own Settings doesn't.
+    private var settingsName: String {
+        String(localized: "Settings app", defaultValue: "Settings")
+    }
+
     /// iPads have no haptics, so Settings leaves them out of the name there.
     private var soundsName: String {
-        isPad ? "Sounds" : "Sounds & Haptics"
+        isPad ? String(localized: "Sounds") : String(localized: "Sounds & Haptics")
     }
 
     private var isPad: Bool {

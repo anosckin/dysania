@@ -34,7 +34,7 @@ final class ConfigEditorViewModel {
     }
 
     var title: String {
-        configId == nil ? "Add Config" : "Edit Config"
+        configId == nil ? String(localized: "Add Config") : String(localized: "Edit Config")
     }
 
     var canSave: Bool {
@@ -58,8 +58,8 @@ final class ConfigEditorViewModel {
             viewState = .loaded
         } catch {
             viewState = .error(UserFacingError(
-                title: "Couldn't Load Your Configs",
-                message: "Dysania couldn't read what you saved. Press Cancel, then try again."
+                title: String(localized: "Couldn't Load Your Configs"),
+                message: String(localized: "Dysania couldn't read what you saved. Press Cancel, then try again.")
             ))
         }
     }
@@ -87,13 +87,13 @@ final class ConfigEditorViewModel {
                 .configIsActive(name: config.name)
             case .tooManyRings:
                 UserFacingError(
-                    title: "No Room for All of These Rings",
-                    message: "\(config.name) is saved, but iOS won't take more alarms for the ones that use it. Pick fewer rings and save again."
+                    title: String(localized: "No Room for All of These Rings"),
+                    message: String(localized: "\(config.name) is saved, but iOS won't take more alarms for the ones that use it. Pick fewer rings and save again.")
                 )
             case .notScheduled:
                 UserFacingError(
-                    title: "Alarms Using \(config.name) May Not Ring",
-                    message: "It's saved, but iOS didn't take all the new rings. Try saving again."
+                    title: String(localized: "Alarms Using \(config.name) May Not Ring"),
+                    message: String(localized: "It's saved, but iOS didn't take all the new rings. Try saving again.")
                 )
             }
             return false

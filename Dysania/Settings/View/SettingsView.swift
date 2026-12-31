@@ -29,7 +29,7 @@ struct SettingsView: View {
             PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))
         }
         .alert(
-            "\(viewModel.confirming?.name ?? "This Puzzle") Doesn't Work with VoiceOver",
+            "\(viewModel.confirming?.name ?? String(localized: "This Puzzle")) Doesn't Work with VoiceOver",
             isPresented: Binding(get: { viewModel.confirming != nil }, set: { if !$0 { viewModel.confirming = nil } }),
             presenting: viewModel.confirming
         ) { kind in
@@ -46,12 +46,14 @@ struct SettingsView: View {
         List {
             ConfigSection(viewModel: viewModel)
             PuzzleSections(viewModel: viewModel, isLocked: arePuzzlesLocked)
+            LanguageSection(viewModel: viewModel)
         }
         .listStyle(.plain)
         .frame(maxWidth: 700)
         .animation(.default, value: viewModel.configs)
         .animation(.default, value: viewModel.puzzles)
         .animation(.default, value: arePuzzlesLocked)
+        .animation(.default, value: viewModel.needsReopen)
     }
 }
 

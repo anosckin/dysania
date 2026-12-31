@@ -1,0 +1,28 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAlarmKitUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania rings at the times you set, even in Silent mode or a Focus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania suena a las horas que pongas, incluso en modo Silencio o con un modo de concentración."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania რეკავს თქვენ მიერ დაყენებულ დროს, ჩუმ რეჟიმში და ფოკუსის დროსაც."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

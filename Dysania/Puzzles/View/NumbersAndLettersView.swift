@@ -99,7 +99,7 @@ struct NumbersAndLettersView: View {
         case .last:
             Task { await round.solve(number) }
         case .wrong:
-            round.slip(number, "Not \(puzzle.circles[index].text). \(puzzle.circles[puzzle.done].text) is next.")
+            round.slip(number, String(localized: "Not \(puzzle.circles[index].text). \(puzzle.circles[puzzle.done].text) is next."))
             wrong = index
             shakes = 0
             withAnimation(.linear(duration: 0.35)) { shakes = 1 }

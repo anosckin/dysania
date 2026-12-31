@@ -16,7 +16,8 @@ struct SettingsViewModelTests {
         alarms: AlarmRepository? = nil,
         alarmService: AlarmService? = nil,
         puzzleService: PuzzleService? = nil,
-        voiceOver: FakeVoiceOver = FakeVoiceOver()
+        voiceOver: FakeVoiceOver = FakeVoiceOver(),
+        languages: FakeLanguages = FakeLanguages()
     ) -> SettingsViewModel {
         SettingsViewModel(
             configRepository: configs ?? app.configs,
@@ -25,6 +26,7 @@ struct SettingsViewModelTests {
             alarmService: alarmService ?? app.service,
             puzzleService: puzzleService ?? app.puzzles,
             voiceOver: voiceOver.client,
+            languages: languages.client,
             time: app.clock.client
         )
     }
@@ -237,5 +239,35 @@ struct SettingsViewModelTests {
         await settings.setOwnAmount(.movingDots, 9)
         #expect(settings.alertError?.title == "Couldn't Change Moving Dots")
         #expect(settings.alertError?.message.contains("2") == true)
+    }
+
+    // MARK: - Language
+
+    @Test func itShowsTheLanguageThatWasPicked() async throws {
+        let settings = settings(languages: FakeLanguages(chosen: .spanish, shown: .spanish))
+        try await loaded(settings)
+        #expect(settings.language == .spanish)
+        #expect(!settings.needsReopen)
+    }
+
+    @Test func aNewLanguageNeedsTheAppReopened() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.language == nil)
+        settings.setLanguage(.georgian)
+        #expect(settings.language == .georgian)
+        #expect(settings.needsReopen)
+        // Back to the one it's in.
+        settings.setLanguage(.english)
+        #expect(settings.language == .english)
+        #expect(!settings.needsReopen)
+    }
+
+    @Test func followingTheDeviceNeedsTheAppReopenedWhenItsInAnotherLanguage() async throws {
+        let settings = settings(languages: FakeLanguages(chosen: .georgian, shown: .georgian, device: .spanish))
+        try await loaded(settings)
+        settings.setLanguage(nil)
+        #expect(settings.language == nil)
+        #expect(settings.needsReopen)
     }
 }

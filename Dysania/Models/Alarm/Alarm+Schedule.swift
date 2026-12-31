@@ -159,7 +159,7 @@ extension Alarm {
 
     /// The name comes last, so a long one is cut off and not the time.
     private func title(for ring: Int) -> String {
-        let title = ring == 0 ? "Time to Be Up" : "Be Up by \(upBy.text)"
+        let title = ring == 0 ? String(localized: "Time to Be Up") : String(localized: "Be Up by \(upBy.text)")
         return name.isEmpty ? title : "\(title) · \(name)"
     }
 }
