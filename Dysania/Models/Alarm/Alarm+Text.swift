@@ -13,8 +13,7 @@ extension Alarm {
 
     func daysText(at now: Date, calendar: Calendar = .current) -> String {
         if isQuiet(at: now), let quietUntil, let next = nextUpBy(after: quietUntil, calendar: calendar) {
-            let day = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide)
-            return "Quiet until \(next.formatted(day))"
+            return "Quiet until \(Self.day(of: next, calendar: calendar))"
         }
         guard !weekdays.isEmpty else {
             guard let next = nextUpBy(after: now, calendar: calendar) else { return "Once" }
@@ -24,5 +23,29 @@ extension Alarm {
         if weekdays == [.saturday, .sunday] { return "Weekends" }
         if weekdays == [.monday, .tuesday, .wednesday, .thursday, .friday] { return "Weekdays" }
         return Weekday.inCalendarOrder(of: calendar).filter(weekdays.contains).map(\.shortName).joined(separator: ", ")
+    }
+
+    /// The day whose rings can be skipped, like "Friday".
+    func skipDay(at now: Date, calendar: Calendar = .current) -> String? {
+        skippableUpBy(at: now, calendar: calendar).map { Self.day(of: $0, calendar: calendar) }
+    }
+
+    /// The day whose rings were skipped and can still be brought back.
+    func skippedDay(at now: Date, calendar: Calendar = .current) -> String? {
+        skippedUpBy(at: now, calendar: calendar).map { Self.day(of: $0, calendar: calendar) }
+    }
+
+    /// What skipping does, for the question before it.
+    func skipExplanation(at now: Date, calendar: Calendar = .current) -> String? {
+        guard let skipped = skippableUpBy(at: now, calendar: calendar),
+              let next = nextUpBy(after: skipped, calendar: calendar) else { return nil }
+        let day = Self.day(of: skipped, calendar: calendar)
+        let nextDay = Self.day(of: next, calendar: calendar)
+        let again = nextDay == day ? "the \(day) after" : "on \(nextDay)"
+        return "\(label) won't ring on \(day). It rings again \(again)."
+    }
+
+    private static func day(of date: Date, calendar: Calendar) -> String {
+        date.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))
     }
 }

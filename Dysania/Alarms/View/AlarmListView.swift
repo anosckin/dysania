@@ -47,6 +47,18 @@ struct AlarmListView: View {
         .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
             VolumeHelpView()
         }
+        .alert(
+            "Skip \(viewModel.skipQuestion?.day ?? "")?",
+            isPresented: Binding(get: { viewModel.skipQuestion != nil }, set: { if !$0 { viewModel.skipQuestion = nil } }),
+            presenting: viewModel.skipQuestion
+        ) { question in
+            Button("Skip \(question.day)") {
+                Task { await viewModel.skip(question) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { question in
+            Text(question.explanation)
+        }
         .errorAlert($viewModel.alertError)
         .errorAlert($viewModel.permissionError) {
             OpenSettingsButton()
@@ -80,8 +92,11 @@ struct AlarmListView: View {
                         // deleting can be refused.
                         deleteButton(alarm)
                             .tint(.red)
+                        skipButton(alarm, now: context.date)
+                            .tint(.orange)
                     }
                     .contextMenu {
+                        skipButton(alarm, now: context.date)
                         deleteButton(alarm, role: .destructive)
                     }
                 }
@@ -114,6 +129,25 @@ struct AlarmListView: View {
     /// iOS allows alarms.
     private func refresh() {
         Task.immediate { await viewModel.refresh() }
+    }
+
+    /// Skips the next rings or brings them back, whichever can be done. Neither for an
+    /// alarm that rings once or has started ringing.
+    @ViewBuilder
+    private func skipButton(_ alarm: Alarm, now: Date) -> some View {
+        if let day = alarm.skipDay(at: now) {
+            Button {
+                viewModel.askToSkip(alarm)
+            } label: {
+                Label("Skip \(day)", systemImage: "forward.end")
+            }
+        } else if let day = alarm.skippedDay(at: now) {
+            Button {
+                Task { await viewModel.unskip(alarm) }
+            } label: {
+                Label("Ring \(day)", systemImage: "bell")
+            }
+        }
     }
 
     private func deleteButton(_ alarm: Alarm, role: ButtonRole? = nil) -> some View {

@@ -71,6 +71,29 @@ extension Alarm {
         .sorted { $0.date < $1.date }
     }
 
+    // MARK: - Skipping
+
+    /// The time to be up by of the rings that can be skipped: the next ones, as long as
+    /// none of them has gone off. `nil` for an alarm that rings once, is off or is
+    /// quiet already, and for one that's part of the way through its rings.
+    func skippableUpBy(at now: Date, calendar: Calendar = .current) -> Date? {
+        guard !weekdays.isEmpty, !isQuiet(at: now), let end = nextUpBy(after: now, calendar: calendar) else { return nil }
+        let dates = ringDates(before: end, calendar: calendar).map(\.date)
+        if let first = dates.first, first > now { return end }
+        // The last ring has gone off, but the time to be up by hasn't come. What's
+        // next is another day's.
+        guard dates.allSatisfy({ $0 <= now }) else { return nil }
+        return nextUpBy(after: end, calendar: calendar)
+    }
+
+    /// The time to be up by of quiet rings that can be brought back. `nil` once the
+    /// first of them would have gone off: back then, the alarm would start in the middle.
+    func skippedUpBy(at now: Date, calendar: Calendar = .current) -> Date? {
+        guard !weekdays.isEmpty, isQuiet(at: now), let quietUntil else { return nil }
+        guard let first = ringDates(before: quietUntil, calendar: calendar).first, first.date > now else { return nil }
+        return quietUntil
+    }
+
     // MARK: - What iOS should have
 
     /// Every id iOS can know this alarm's rings by.

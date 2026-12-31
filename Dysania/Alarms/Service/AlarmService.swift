@@ -26,6 +26,11 @@ struct AlarmService: Sendable {
     var turnOff: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Up before it rang. Keeps this alarm's rings from going off, and no others.
     var markUp: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// Keeps a repeating alarm's next rings from going off, and no others. Only
+    /// before the first of them: after that it throws `active`.
+    var skipNext: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// Takes that back. Throws `active` once the first skipped ring would have gone off.
+    var unskip: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// The puzzles are solved. Ends every alarm that has started, also what's ringing
     /// now, and no others. Returns when the next ring is.
     var endWakeUps: @Sendable () async throws(AlarmServiceError) -> Date?
@@ -69,6 +74,8 @@ extension AlarmService {
             turnOn: { id async throws(AlarmServiceError) in try await service.turnOn(id: id) },
             turnOff: { id async throws(AlarmServiceError) in try await service.turnOff(id: id) },
             markUp: { id async throws(AlarmServiceError) in try await service.markUp(id: id) },
+            skipNext: { id async throws(AlarmServiceError) in try await service.skipNext(id: id) },
+            unskip: { id async throws(AlarmServiceError) in try await service.unskip(id: id) },
             endWakeUps: { () async throws(AlarmServiceError) in try await service.endWakeUps() },
             delete: { id async throws(AlarmServiceError) in try await service.delete(id: id) },
             stopRinging: { () async throws(AlarmServiceError) in try await service.stopRinging() },
@@ -146,6 +153,29 @@ private actor LiveAlarmService {
             } else {
                 try await self.alarmRepository.setQuietUntil(upBy, id)
             }
+        }
+    }
+
+    func skipNext(id: UUID) async throws(AlarmServiceError) {
+        try await store {
+            let now = self.time.now()
+            let calendar = self.time.calendar()
+            guard let alarm = try await self.alarmRepository.fetch(id) else { return }
+            guard let upBy = alarm.skippableUpBy(at: now, calendar: calendar) else {
+                // Anything else has nothing to skip: it's off, quiet already or rings once.
+                if alarm.isActive(at: now, calendar: calendar) { throw AlarmServiceError.active }
+                return
+            }
+            try await self.alarmRepository.setQuietUntil(upBy, id)
+        }
+    }
+
+    func unskip(id: UUID) async throws(AlarmServiceError) {
+        try await store {
+            let now = self.time.now()
+            guard let alarm = try await self.alarmRepository.fetch(id), alarm.isQuiet(at: now) else { return }
+            guard alarm.skippedUpBy(at: now, calendar: self.time.calendar()) != nil else { throw AlarmServiceError.active }
+            try await self.alarmRepository.setQuietUntil(nil, id)
         }
     }
 

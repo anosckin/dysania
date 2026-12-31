@@ -10,7 +10,8 @@ struct AlarmRepository: Sendable {
     /// Also ends the quiet, so turning an alarm off and on takes back "I'm Up".
     var turnOn: @Sendable (_ id: UUID, _ date: Date) async throws -> Void
     var turnOff: @Sendable (_ id: UUID) async throws -> Void
-    var setQuietUntil: @Sendable (_ date: Date, _ id: UUID) async throws -> Void
+    /// `nil` ends the quiet.
+    var setQuietUntil: @Sendable (_ date: Date?, _ id: UUID) async throws -> Void
     var delete: @Sendable (_ id: UUID) async throws -> Void
     var alarmsStream: @Sendable () async -> AsyncThrowingStream<[Alarm], Error>
 }

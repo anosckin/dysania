@@ -287,6 +287,65 @@ struct AlarmListViewModelTests {
         #expect(!error.message.isEmpty)
     }
 
+    // MARK: - Skipping once
+
+    @Test func skippingAsksFirstAndThenKeepsThatDayQuiet() async throws {
+        let alarm = try await saved(.sample(name: "Work", weekdays: .everyDay, turnedOnAt: app.clock.now))
+        let list = list()
+        list.askToSkip(alarm)
+        let question = try #require(list.skipQuestion)
+        #expect(question.day == "Wednesday")
+        #expect(question.explanation == "Work won't ring on Wednesday. It rings again on Thursday.")
+        #expect(try await app.alarms.fetch(alarm.id)?.quietUntil == nil)
+
+        await list.skip(question)
+        #expect(try await app.alarms.fetch(alarm.id)?.quietUntil == calendar.at(3, 10, 7))
+        #expect(list.alertError == nil)
+
+        let skipped = try #require(try await app.alarms.fetch(alarm.id))
+        await list.unskip(skipped)
+        #expect(try await app.alarms.fetch(alarm.id)?.quietUntil == nil)
+        #expect(list.alertError == nil)
+    }
+
+    @Test func anAlarmThatStartedRingingIsntAskedAbout() {
+        let alarm = Alarm.sample(weekdays: .everyDay, turnedOnAt: app.clock.now)
+        let list = list()
+        app.clock.move(to: calendar.at(3, 10, 6, 50))
+        list.askToSkip(alarm)
+        #expect(list.skipQuestion == nil)
+        #expect(list.alertError == .alarmIsActive(alarm))
+    }
+
+    @Test(arguments: [
+        (.notSaved, "Couldn't Skip Wednesday"), (.active, "Can't Change Work Yet"),
+        (.tooManyRings, "Work May Still Ring on Wednesday"), (.notScheduled, "Work May Still Ring on Wednesday")
+    ] as [(AlarmServiceError, String)])
+    func skippingSaysWhatWentWrong(error: AlarmServiceError, title: String) async throws {
+        var service = AlarmService.unexpected
+        service.skipNext = { _ async throws(AlarmServiceError) in throw error }
+        let alarm = Alarm.sample(name: "Work", weekdays: .everyDay, turnedOnAt: app.clock.now)
+        let list = list(service: service)
+        list.askToSkip(alarm)
+        await list.skip(try #require(list.skipQuestion))
+        #expect(list.alertError?.title == title)
+        #expect(list.alertError?.message.isEmpty == false)
+    }
+
+    @Test(arguments: [
+        (.notSaved, "Couldn't Bring Back Wednesday"), (.active, "Too Late to Bring Back These Rings"),
+        (.tooManyRings, "Work May Not Ring on Wednesday"), (.notScheduled, "Work May Not Ring on Wednesday")
+    ] as [(AlarmServiceError, String)])
+    func bringingBackSaysWhatWentWrong(error: AlarmServiceError, title: String) async {
+        var service = AlarmService.unexpected
+        service.unskip = { _ async throws(AlarmServiceError) in throw error }
+        let alarm = Alarm.sample(name: "Work", weekdays: .everyDay, turnedOnAt: app.clock.now, quietUntil: calendar.at(3, 10, 7))
+        let list = list(service: service)
+        await list.unskip(alarm)
+        #expect(list.alertError?.title == title)
+        #expect(list.alertError?.message.isEmpty == false)
+    }
+
     // MARK: - The volume tip
 
     @Test func theTipComesWithTheFirstAlarm() async throws {

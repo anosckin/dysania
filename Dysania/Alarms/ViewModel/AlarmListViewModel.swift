@@ -20,8 +20,16 @@ final class AlarmListViewModel {
     var isPresentingEditor = false
     var isPresentingVolumeHelp = false
     private(set) var editingAlarmId: UUID?
+    /// Set while asking whether to skip.
+    var skipQuestion: SkipQuestion?
     var alertError: UserFacingError?
     var permissionError: UserFacingError?
+
+    struct SkipQuestion: Equatable {
+        let alarm: Alarm
+        let day: String
+        let explanation: String
+    }
 
     private static let loadError = UserFacingError(
         title: "Couldn't Load Your Alarms",
@@ -191,6 +199,68 @@ final class AlarmListViewModel {
                 UserFacingError(
                     title: "\(alarm.label) May Still Ring",
                     message: "It's off, but iOS may not have dropped all of its rings. Turn it on and off again."
+                )
+            }
+        }
+    }
+
+    // MARK: - Skipping once
+
+    /// Asks first, because one press would quietly take a morning's rings away.
+    func askToSkip(_ alarm: Alarm) {
+        let now = time.now()
+        let calendar = time.calendar()
+        guard let day = alarm.skipDay(at: now, calendar: calendar),
+              let explanation = alarm.skipExplanation(at: now, calendar: calendar) else {
+            // It started ringing while the button was showing.
+            alertError = .alarmIsActive(alarm)
+            return
+        }
+        skipQuestion = SkipQuestion(alarm: alarm, day: day, explanation: explanation)
+    }
+
+    func skip(_ question: SkipQuestion) async {
+        let alarm = question.alarm
+        do throws(AlarmServiceError) {
+            try await service.skipNext(alarm.id)
+        } catch {
+            alertError = switch error {
+            case .notSaved:
+                UserFacingError(
+                    title: "Couldn't Skip \(question.day)",
+                    message: "\(alarm.label) will still ring on \(question.day). Try skipping it again."
+                )
+            case .active:
+                .alarmIsActive(alarm)
+            case .tooManyRings, .notScheduled:
+                UserFacingError(
+                    title: "\(alarm.label) May Still Ring on \(question.day)",
+                    message: "It's skipped, but iOS may not have dropped all of its rings. Close Dysania and open it again."
+                )
+            }
+        }
+    }
+
+    func unskip(_ alarm: Alarm) async {
+        let day = alarm.skippedDay(at: time.now(), calendar: time.calendar()) ?? "That Day"
+        do throws(AlarmServiceError) {
+            try await service.unskip(alarm.id)
+        } catch {
+            alertError = switch error {
+            case .notSaved:
+                UserFacingError(
+                    title: "Couldn't Bring Back \(day)",
+                    message: "\(alarm.label) is still skipping it. Try again."
+                )
+            case .active:
+                UserFacingError(
+                    title: "Too Late to Bring Back These Rings",
+                    message: "The first of them would have gone off already. To hear the rest, turn \(alarm.label) off and on again."
+                )
+            case .tooManyRings, .notScheduled:
+                UserFacingError(
+                    title: "\(alarm.label) May Not Ring on \(day)",
+                    message: "It's no longer skipped, but iOS didn't take all of its rings. Turn it off and on again."
                 )
             }
         }

@@ -54,6 +54,8 @@ extension AlarmService {
         turnOn: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOn") },
         turnOff: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOff") },
         markUp: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.markUp") },
+        skipNext: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.skipNext") },
+        unskip: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.unskip") },
         endWakeUps: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.endWakeUps") },
         delete: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.delete") },
         stopRinging: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.stopRinging") },

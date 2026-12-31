@@ -92,6 +92,41 @@ struct AlarmTextTests {
         #expect(alarm.daysText(at: calendar.at(3, 10, 6, 30), calendar: calendar) == "Every day")
     }
 
+    // MARK: - Skipping
+
+    @Test func skippingNamesTheDayAndWhenItRingsAgain() {
+        let now = calendar.at(3, 9, 20)
+        let alarm = Alarm.sample(name: "Work", weekdays: .workdays, turnedOnAt: calendar.at(3, 1, 12))
+        #expect(alarm.skipDay(at: now, calendar: calendar) == "Wednesday")
+        #expect(alarm.skippedDay(at: now, calendar: calendar) == nil)
+        #expect(alarm.skipExplanation(at: now, calendar: calendar) == "Work won't ring on Wednesday. It rings again on Thursday.")
+        let friday = calendar.at(3, 12, 5)
+        #expect(alarm.skipExplanation(at: friday, calendar: calendar) == "Work won't ring on Friday. It rings again on Monday.")
+    }
+
+    @Test func anAlarmForOneDayAWeekRingsAgainAWeekLater() {
+        let alarm = Alarm.sample(weekdays: [.wednesday], turnedOnAt: calendar.at(3, 1, 12))
+        #expect(alarm.skipExplanation(at: calendar.at(3, 9, 20), calendar: calendar)
+            == "\(ClockTime.at(7).text) won't ring on Wednesday. It rings again the Wednesday after.")
+    }
+
+    @Test func aSkippedDayCanBeBroughtBackUntilItsFirstRing() {
+        let alarm = Alarm.sample(weekdays: .everyDay, turnedOnAt: calendar.at(3, 1, 12), quietUntil: calendar.at(3, 10, 7))
+        #expect(alarm.skipDay(at: calendar.at(3, 9, 20), calendar: calendar) == nil)
+        #expect(alarm.skippedDay(at: calendar.at(3, 9, 20), calendar: calendar) == "Wednesday")
+        #expect(alarm.skippedDay(at: calendar.at(3, 10, 6, 49), calendar: calendar) == "Wednesday")
+        #expect(alarm.skippedDay(at: calendar.at(3, 10, 6, 50), calendar: calendar) == nil)
+        // Over, so the next day is the one to skip.
+        #expect(alarm.skipDay(at: calendar.at(3, 10, 7), calendar: calendar) == "Thursday")
+    }
+
+    @Test func thereIsNothingToSkipOnceOrOffOrWhileItRings() {
+        let now = calendar.at(3, 10, 6, 52)
+        #expect(Alarm.sample(turnedOnAt: calendar.at(3, 9, 12)).skipDay(at: calendar.at(3, 9, 20), calendar: calendar) == nil)
+        #expect(Alarm.sample(weekdays: .everyDay, turnedOnAt: nil).skipDay(at: now, calendar: calendar) == nil)
+        #expect(Alarm.sample(weekdays: .everyDay, turnedOnAt: calendar.at(3, 9, 12)).skipDay(at: now, calendar: calendar) == nil)
+    }
+
     // MARK: - The rings left on "I'm Up"
 
     @Test func theRingsLeftSayWhenTheNextOneIs() {
