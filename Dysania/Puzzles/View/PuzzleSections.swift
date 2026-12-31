@@ -54,11 +54,14 @@ struct PuzzleSections: View {
             }),
             in: PuzzleSettings.amounts
         ) {
-            LabeledContent("How many to solve") {
+            LabeledContent {
                 Text("\(viewModel.puzzles.amount)")
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.primary)
                     .contentTransition(.numericText())
+            } label: {
+                Text("How many to solve")
+                Text("In one go. One might not be enough to wake you up.")
             }
         }
         .disabled(isLocked)

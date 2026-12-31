@@ -160,10 +160,15 @@ final class RootViewModel {
         }
     }
 
-    /// Ignoring them is an answer too. They don't come back.
     func appWentToBackground() async {
-        // Nobody can ignore what the quiz covers.
-        guard !isPresentingQuiz else { return }
+        guard !isPresentingQuiz else {
+            // Like "Not Now", also when the screen locks by itself. Otherwise it would go on
+            // where it was after some more sleep.
+            if !isQuizOver { isPresentingQuiz = false }
+            // Nobody can ignore the hints while the quiz covers them.
+            return
+        }
+        // Ignoring them is an answer too. They don't come back.
         // Quiet on purpose: the worst that happens is seeing one of them again.
         try? await hintsRepository.closeAll()
     }

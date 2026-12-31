@@ -69,7 +69,8 @@ struct PuzzleSettingsRepositoryTests {
             let morning = try await puzzles.openMorning(calendar.at(3, day, 7))
             #expect(morning.left == (morning.kind == .numbersAndLetters ? 1 : 5))
             try await puzzles.solveOne()
-            #expect(try await puzzles.openMorning(calendar.at(3, day, 7, 5)).left == morning.left - 1)
+            // One was all of them, or one of five.
+            #expect(try await puzzles.openMorning(calendar.at(3, day, 7, 5)).left == (morning.left == 1 ? 0 : 5))
             try await puzzles.closeMorning()
         }
     }
@@ -94,15 +95,25 @@ struct PuzzleSettingsRepositoryTests {
 
     // MARK: - A morning
 
-    @Test func openedAgainItGoesOn() async throws {
+    /// The same kind, or "Not Now" would be a way to get an easier one.
+    @Test func openedAgainItIsTheSameKindFromTheStart() async throws {
         try await start(PuzzleKind.allCases)
         let first = try await puzzles.openMorning(calendar.at(3, 10, 6))
         #expect(first.left == 3)
         try await puzzles.solveOne()
-        let second = try await puzzles.openMorning(calendar.at(3, 10, 6, 40))
-        #expect(second == PuzzleMorning(kind: first.kind, left: 2))
         try await puzzles.solveOne()
-        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 50)) == PuzzleMorning(kind: first.kind, left: 1))
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 40)) == first)
+        // Two before and one now don't add up to three.
+        try await puzzles.solveOne()
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 6, 50)) == first)
+    }
+
+    /// The first alarm rang to its end with one solved.
+    @Test func anotherAlarmThatDayTakesAllOfThem() async throws {
+        try await start([.missingNumber, .oneLine])
+        _ = try await puzzles.openMorning(calendar.at(3, 10, 6))
+        try await puzzles.solveOne()
+        #expect(try await puzzles.openMorning(calendar.at(3, 10, 8)).left == 3)
     }
 
     @Test func theNextMorningIsAnotherKind() async throws {

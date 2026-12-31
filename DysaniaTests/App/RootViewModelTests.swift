@@ -176,6 +176,27 @@ struct RootViewModelTests {
         #expect(try await hints()?.question == .showing)
     }
 
+    /// Also when the screen locks. Someone may have gone back to sleep.
+    @Test func leavingTheAppClosesTheQuiz() async throws {
+        let root = try await rootWithOpenQuiz()
+        let number = root.quizNumber
+        await root.appWentToBackground()
+        #expect(!root.isPresentingQuiz)
+        #expect(try await hints()?.question == .waiting)
+        app.clock.move(to: calendar.at(3, 10, 6, 55))
+        await root.appBecameActive()
+        await root.followRingAnswers()
+        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+    }
+
+    /// There's nothing left to solve, and it says when the next ring is.
+    @Test func leavingTheAppKeepsAQuizThatIsOver() async throws {
+        let root = try await rootWithOpenQuiz()
+        root.quizEnded()
+        await root.appWentToBackground()
+        #expect(root.isPresentingQuiz)
+    }
+
     @Test func openingTheAppClosesYesterdaysQuiz() async throws {
         let root = try await rootWithOpenQuiz()
         app.clock.move(to: calendar.at(3, 10, 6, 58))

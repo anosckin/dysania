@@ -72,7 +72,8 @@ final class QuizViewModel {
     }
 
     private func solved() async {
-        // Quiet on purpose: at worst this one has to be solved again after closing the app.
+        // Quiet on purpose: it only counts if the rings can't be stopped. At worst they have
+        // to be solved again then.
         try? await repository.solveOne()
         await pause(.milliseconds(600))
         left -= 1

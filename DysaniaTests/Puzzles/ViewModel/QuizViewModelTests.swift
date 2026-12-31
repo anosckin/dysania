@@ -65,11 +65,12 @@ struct QuizViewModelTests {
         #expect(quiz.round?.isWrong == true && quiz.left == 1)
     }
 
-    @Test func comingBackKeepsWhatIsLeft() async throws {
+    /// One, then more sleep, then another one isn't being awake.
+    @Test func comingBackStartsOver() async throws {
         let first = try await quiz(amount: 3)
         try await solve(first)
         let second = await opened()
-        #expect(second.left == 2)
+        #expect(second.left == 3)
         guard case .loaded = second.viewState else { Issue.record("It didn't open"); return }
     }
 

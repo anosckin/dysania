@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which puzzles end an alarm and how many of them, for all alarms at once. It also
-/// knows how far this morning is, so closing the app doesn't start it over.
+/// knows which kind this morning's is, so opening it again doesn't bring an easier one.
 struct PuzzleSettings: Hashable, Sendable {
     static let amounts = 1 ... 10
 
@@ -15,7 +15,7 @@ struct PuzzleSettings: Hashable, Sendable {
     var lastKind: PuzzleKind?
     /// When this morning's were first opened. `nil` once the rings are off.
     var startedAt: Date?
-    /// How many of this morning's are done.
+    /// How many are done since the puzzles were last opened.
     var solved: Int
 }
 
@@ -38,10 +38,16 @@ extension PuzzleSettings {
         ownAmounts[kind] ?? amount
     }
 
-    /// Carries on with this morning's, or starts a new one with another kind than last time.
+    /// Stays with this morning's kind, or starts a new one with another kind than last time.
+    /// How many to solve always starts over. One now and one after some more sleep doesn't
+    /// mean that anyone is awake.
     mutating func open(at now: Date) -> PuzzleMorning {
         if let lastKind, let startedAt, kinds.contains(lastKind), Self.isSameMorning(startedAt, now) {
-            return PuzzleMorning(kind: lastKind, left: max(0, amount(for: lastKind) - solved))
+            let amount = amount(for: lastKind)
+            // All solved in one go, but the rings couldn't be stopped.
+            guard solved < amount else { return PuzzleMorning(kind: lastKind, left: 0) }
+            solved = 0
+            return PuzzleMorning(kind: lastKind, left: amount)
         }
         let kind = kinds.filter { $0 != lastKind }.randomElement() ?? kinds[0]
         lastKind = kind

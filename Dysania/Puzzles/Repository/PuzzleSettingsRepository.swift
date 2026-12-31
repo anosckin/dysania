@@ -1,7 +1,8 @@
 import Foundation
 
 struct PuzzleSettingsRepository: Sendable {
-    /// What's left to solve this morning. The same when it's opened again, until it's closed.
+    /// What there is to solve. The same kind when it's opened again, until it's closed, but
+    /// from the start.
     var openMorning: @Sendable (_ now: Date) async throws -> PuzzleMorning
     var solveOne: @Sendable () async throws -> Void
     var closeMorning: @Sendable () async throws -> Void
