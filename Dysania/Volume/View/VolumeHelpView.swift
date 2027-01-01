@@ -4,17 +4,13 @@ import UIKit
 /// How to give alarms a volume of their own. Only Settings can do it.
 struct VolumeHelpView: View {
     @Environment(\.dismiss) private var dismiss
-    private let names: SettingsNames
-
-    init(languages: LanguageClient = .live()) {
-        names = SettingsNames(language: languages.device(), isPad: UIDevice.current.userInterfaceIdiom == .pad)
-    }
+    @State private var viewModel = VolumeHelpViewModel(isPad: UIDevice.current.userInterfaceIdiom == .pad)
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("Alarm volume is an \(isPad ? "iPad" : "iPhone") setting. You can't change it in Dysania.")
+                    Text("Alarm volume is an \(viewModel.deviceName) setting. You can't change it in Dysania.")
                     step(Text("Open the \(Text(names.app).bold()) app and go to \(Text(names.sounds).bold())"))
                     if !isPad { settingsList }
                     step(Text("Turn off \(Text(names.matchRingtoneVolume).bold()) under \(Text(names.alarmsAndTimers))"))
@@ -137,7 +133,11 @@ struct VolumeHelpView: View {
         }
     }
 
+    private var names: SettingsNames {
+        viewModel.names
+    }
+
     private var isPad: Bool {
-        UIDevice.current.userInterfaceIdiom == .pad
+        viewModel.isPad
     }
 }
