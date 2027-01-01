@@ -96,6 +96,11 @@ struct AlarmListView: View {
                             .tint(.orange)
                     }
                     .contextMenu {
+                        Button {
+                            viewModel.presentEdit(alarm)
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
+                        }
                         skipButton(alarm, now: context.date)
                         deleteButton(alarm, role: .destructive)
                     }
