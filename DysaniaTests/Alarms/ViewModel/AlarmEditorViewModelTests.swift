@@ -14,6 +14,7 @@ struct AlarmEditorViewModelTests {
         alarms: AlarmRepository? = nil,
         configs: RingConfigRepository? = nil,
         service: AlarmService? = nil,
+        configService: ConfigService? = nil,
         siriTip: SiriTipRepository? = nil,
         languages: FakeLanguages = FakeLanguages()
     ) -> AlarmEditorViewModel {
@@ -23,6 +24,7 @@ struct AlarmEditorViewModelTests {
             configRepository: configs ?? app.configs,
             standardRepository: app.standards,
             service: service ?? app.service,
+            configService: configService ?? app.configService,
             siriTipRepository: siriTip ?? app.siriTip,
             languages: languages.client,
             time: app.clock.client
@@ -39,8 +41,9 @@ struct AlarmEditorViewModelTests {
         var service = AlarmService.unexpected
         service.requestPermission = { true }
         service.saveAlarm = { _ async throws(AlarmServiceError) in throw error }
-        service.saveConfig = { _ async throws(AlarmServiceError) in throw error }
-        let editor = editor(alarmId, service: service)
+        var configService = ConfigService.unexpected
+        configService.save = { _ async throws(AlarmServiceError) in throw error }
+        let editor = editor(alarmId, service: service, configService: configService)
         await editor.setup()
         return editor
     }
@@ -64,14 +67,14 @@ struct AlarmEditorViewModelTests {
     }
 
     @Test func aNewAlarmStartsWithTheConfigPickedForNewAlarms() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
         let editor = editor()
         await editor.setup()
         #expect(editor.plan == .config(id: config.id))
         #expect(editor.ringSetup.rings.minutesBefore == [90, 30, 0])
         // Not after it's deleted.
-        try await app.service.deleteConfig(config.id)
+        try await app.configService.delete(config.id)
         let later = self.editor()
         await later.setup()
         #expect(later.plan == .severity(.standard))
@@ -96,7 +99,7 @@ struct AlarmEditorViewModelTests {
         let custom = Alarm.sample(plan: .custom, rings: [40, 20], turnedOnAt: nil)
         let config = RingConfig(id: UUID(), name: "Early Only", rings: [30, 10])
         let using = Alarm.sample(upBy: .at(9), plan: .config(id: config.id), rings: config.rings, turnedOnAt: nil)
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.alarms.save(custom)
         try await app.alarms.save(using)
         let first = editor(custom.id)
@@ -139,22 +142,22 @@ struct AlarmEditorViewModelTests {
 
     @Test func severitiesComeFirstThenConfigsThenCustom() async throws {
         let soft = RingConfig(id: UUID(), name: "Soft Start", rings: [0])
-        try await app.service.saveConfig(soft)
-        try await app.service.saveConfig(config)
+        try await app.configService.save(soft)
+        try await app.configService.save(config)
         let editor = editor()
         await editor.setup()
         #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Severe", "No Excuses", "Soft Start", "Custom"])
     }
 
     @Test func aBuiltInOneThatWasRemovedIsntOffered() async throws {
-        try await app.service.removeStandardConfig(.severe)
+        try await app.configService.removeStandard(.severe)
         let editor = editor()
         await editor.setup()
         #expect(editor.plans.map(editor.name) == ["Standard", "Mild", "Custom"])
     }
 
     @Test func pickingAPlanTakesItsRings() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor()
         await editor.setup()
         editor.pick(.severity(.severe))
@@ -326,7 +329,7 @@ struct AlarmEditorViewModelTests {
     // MARK: - Saving the rings as a config
 
     @Test func customRingsBecomeAConfigThatIsPicked() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor()
         await editor.setup()
         editor.pick(.custom)
@@ -342,7 +345,7 @@ struct AlarmEditorViewModelTests {
 
     @Test(arguments: [("  ", "Your Config Needs a Name"), (" no excuses", "That Name Is Taken")])
     func aConfigNeedsANameOfItsOwn(name: String, title: String) async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor()
         await editor.setup()
         editor.pick(.custom)

@@ -67,14 +67,20 @@ extension AlarmService {
             Issue.record("AlarmService.ringAnswers wasn't expected")
             return AsyncStream { $0.finish() }
         },
-        ringUpdates: { try notExpected("AlarmService.ringUpdates") },
-        takeRingUpdate: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.takeRingUpdate") },
-        keepFormerRings: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.keepFormerRings") },
-        saveConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveConfig") },
-        deleteConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.deleteConfig") },
-        removeStandardConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.removeStandardConfig") },
-        replaceStandardConfig: { _, _ async throws(AlarmServiceError) in throw notExpected("AlarmService.replaceStandardConfig") },
+        isWakingSomeoneUp: { try notExpected("AlarmService.isWakingSomeoneUp") },
         sync: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.sync") }
+    )
+}
+
+extension ConfigService {
+    static let unexpected = ConfigService(
+        save: { _ async throws(AlarmServiceError) in throw notExpected("ConfigService.save") },
+        delete: { _ async throws(AlarmServiceError) in throw notExpected("ConfigService.delete") },
+        removeStandard: { _ async throws(AlarmServiceError) in throw notExpected("ConfigService.removeStandard") },
+        replaceStandard: { _, _ async throws(AlarmServiceError) in throw notExpected("ConfigService.replaceStandard") },
+        ringUpdates: { try notExpected("ConfigService.ringUpdates") },
+        takeRingUpdate: { _ async throws(AlarmServiceError) in throw notExpected("ConfigService.takeRingUpdate") },
+        keepFormerRings: { _ async throws(AlarmServiceError) in throw notExpected("ConfigService.keepFormerRings") }
     )
 }
 

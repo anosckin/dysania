@@ -31,3 +31,14 @@ extension RingConfigRepository {
         )
     }
 }
+
+extension RingConfigRepository {
+    /// `nil` when there's nothing to follow: it's custom, or the config is gone.
+    func rings(of plan: RingPlan) async throws -> [Int]? {
+        switch plan {
+        case let .severity(severity): severity.rings
+        case let .config(id): try await fetch(id)?.rings
+        case .custom: nil
+        }
+    }
+}

@@ -32,7 +32,7 @@ final class ConfigEditorViewModel {
     private let repository: RingConfigRepository
     private let alarmRepository: AlarmRepository
     private let standardRepository: StandardConfigsRepository
-    private let service: AlarmService
+    private let service: ConfigService
 
     init(
         configId: UUID?,
@@ -40,7 +40,7 @@ final class ConfigEditorViewModel {
         repository: RingConfigRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
         standardRepository: StandardConfigsRepository = .live(),
-        service: AlarmService = DependencyContainer.shared.alarms
+        service: ConfigService = DependencyContainer.shared.configs
     ) {
         self.configId = configId
         self.builtIn = builtIn
@@ -111,9 +111,9 @@ configId == nil && builtIn == nil ? String(localized: "Add Config") : String(loc
         let config = RingConfig(id: configId ?? newId, name: trimmedName, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
             if let builtIn {
-                try await service.replaceStandardConfig(builtIn, config)
+                try await service.replaceStandard(builtIn, config)
             } else {
-                try await service.saveConfig(config)
+                try await service.save(config)
             }
             return await saveNewAlarms(config)
         } catch {

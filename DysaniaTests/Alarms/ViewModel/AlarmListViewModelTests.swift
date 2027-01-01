@@ -86,13 +86,13 @@ struct AlarmListViewModelTests {
 
     @Test func itFollowsTheNamesOfConfigs() async throws {
         var config = RingConfig(id: UUID(), name: "No Excuses", rings: [10, 5, 0])
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let alarm = Alarm.sample(plan: .config(id: config.id), turnedOnAt: nil)
         let list = list()
         await list.setup()
         #expect(list.planName(of: alarm) == "No Excuses")
         config.name = "Soft Start"
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await eventually("the new name") { list.planName(of: alarm) == "Soft Start" }
     }
 

@@ -15,7 +15,7 @@ struct ConfigEditorViewModelTests {
         configs: RingConfigRepository? = nil,
         alarms: AlarmRepository? = nil,
         standards: StandardConfigsRepository? = nil,
-        service: AlarmService? = nil
+        service: ConfigService? = nil
     ) -> ConfigEditorViewModel {
         ConfigEditorViewModel(
             configId: configId,
@@ -23,7 +23,7 @@ struct ConfigEditorViewModelTests {
             repository: configs ?? app.configs,
             alarmRepository: alarms ?? app.alarms,
             standardRepository: standards ?? app.standards,
-            service: service ?? app.service
+            service: service ?? app.configService
         )
     }
 
@@ -31,9 +31,9 @@ struct ConfigEditorViewModelTests {
         try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll())
     }
 
-    private func failing(with error: AlarmServiceError) -> AlarmService {
-        var service = AlarmService.unexpected
-        service.saveConfig = { _ async throws(AlarmServiceError) in throw error }
+    private func failing(with error: AlarmServiceError) -> ConfigService {
+        var service = ConfigService.unexpected
+        service.save = { _ async throws(AlarmServiceError) in throw error }
         return service
     }
 
@@ -54,7 +54,7 @@ struct ConfigEditorViewModelTests {
     }
 
     @Test func anExistingConfigOpensAsItIs() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor(config.id)
         await editor.setup()
         #expect(editor.title == "Edit Config")
@@ -63,7 +63,7 @@ struct ConfigEditorViewModelTests {
         #expect(editor.ringSetup.mode == .times)
         // One saved without a ring at the time to be up by gets it.
         let late = RingConfig(id: UUID(), name: "Early Only", rings: [30, 10])
-        try await app.service.saveConfig(late)
+        try await app.configService.save(late)
         let other = self.editor(late.id)
         await other.setup()
         #expect(other.ringSetup.rings.minutesBefore == [30, 10, 0])
@@ -74,7 +74,7 @@ struct ConfigEditorViewModelTests {
     }
 
     @Test func itSaysHowManyAlarmsUseIt() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let unused = editor(config.id)
         await unused.setup()
         #expect(unused.usedByText == nil)
@@ -90,7 +90,7 @@ struct ConfigEditorViewModelTests {
     }
 
     @Test func withoutKnowingWhichAlarmsUseItItDoesntOpen() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         var alarms = AlarmRepository.unexpected
         alarms.fetchAllUsingConfig = { _ in throw Broken() }
         let editor = editor(config.id, alarms: alarms)
@@ -163,7 +163,7 @@ struct ConfigEditorViewModelTests {
     }
 
     @Test func anEditedConfigStaysTheSameOne() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let alarm = Alarm.sample(plan: .config(id: config.id), rings: config.rings, turnedOnAt: app.clock.now)
         try await app.service.saveAlarm(alarm)
         let editor = editor(config.id)
@@ -177,7 +177,7 @@ struct ConfigEditorViewModelTests {
 
     @Test(arguments: ["No Excuses", "no excuses", " NO EXCUSES "])
     func twoConfigsCantHaveTheSameName(name: String) async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor(service: .unexpected)
         await editor.setup()
         editor.name = name
@@ -189,8 +189,8 @@ struct ConfigEditorViewModelTests {
     @Test func itCantBeSavedTwiceAtOnce() async {
         let (gate, open) = AsyncStream.makeStream(of: Void.self)
         let (started, start) = AsyncStream.makeStream(of: Void.self)
-        var service = AlarmService.unexpected
-        service.saveConfig = { _ in
+        var service = ConfigService.unexpected
+        service.save = { _ in
             start.yield()
             for await _ in gate { break }
         }
@@ -211,7 +211,7 @@ struct ConfigEditorViewModelTests {
         (.tooManyRings, "No Room for All of These Rings"), (.notScheduled, "Alarms Using No Excuses May Not Ring")
     ] as [(AlarmServiceError, String)])
     func aFailedSaveSaysWhatWentWrong(error: AlarmServiceError, title: String) async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor(config.id, service: failing(with: error))
         await editor.setup()
         #expect(await !editor.save())
@@ -255,7 +255,7 @@ struct ConfigEditorViewModelTests {
     }
 
     @Test func itOpensOnAndGoesBackToStandardWhenTurnedOff() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
         let editor = editor(config.id)
         await editor.setup()
@@ -267,7 +267,7 @@ struct ConfigEditorViewModelTests {
 
     /// Only Save stores it.
     @Test func nothingChangesWithoutSaving() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let editor = editor(config.id)
         await editor.setup()
         editor.isForNewAlarms = true

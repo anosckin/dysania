@@ -21,7 +21,7 @@ struct AddAlarmTests {
     }
 
     @Test func itGetsTheConfigPickedForNewAlarms() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
         let alarm = try await app.service.addAlarm(.at(7), "", [])
         #expect(alarm.plan == .config(id: config.id))
@@ -30,9 +30,9 @@ struct AddAlarmTests {
     }
 
     @Test func itGoesBackToStandardWhenThatConfigIsDeleted() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
-        try await app.service.deleteConfig(config.id)
+        try await app.configService.delete(config.id)
         let alarm = try await app.service.addAlarm(.at(7), "", [])
         #expect(alarm.plan == .severity(.standard))
         #expect(alarm.rings == Severity.standard.rings)

@@ -17,7 +17,7 @@ struct StandardConfigTests {
         try await app.service.saveAlarm(using)
         try await app.service.saveAlarm(other)
         _ = app.ios.takeCalls()
-        try await app.service.removeStandardConfig(.mild)
+        try await app.configService.removeStandard(.mild)
         #expect(try await app.standards.fetch().kept == [.standard, .severe])
         var custom = using
         custom.plan = .custom
@@ -34,7 +34,7 @@ struct StandardConfigTests {
         try await app.service.saveAlarm(using)
         try await app.service.saveAlarm(other)
         let config = RingConfig(id: UUID(), name: "Mild", rings: [20, 0])
-        try await app.service.replaceStandardConfig(.mild, config)
+        try await app.configService.replaceStandard(.mild, config)
         #expect(try await app.standards.fetch().kept == [.standard, .severe])
         #expect(try await app.configs.fetchAll() == [config])
         var changed = using
@@ -43,12 +43,12 @@ struct StandardConfigTests {
         #expect(try await app.alarms.fetchAll() == [changed, other])
         #expect(app.ios.schedules == [.once(.at(6, 40)), .once(.at(7))])
         // The alarms follow it, so there's nothing to ask.
-        #expect(try await app.service.ringUpdates().isEmpty)
+        #expect(try await app.configService.ringUpdates().isEmpty)
     }
 
     @Test func standardCantBeChanged() async throws {
         let config = RingConfig(id: UUID(), name: "Standard", rings: [20, 0])
-        await #expect(throws: AlarmServiceError.notSaved) { try await app.service.replaceStandardConfig(.standard, config) }
+        await #expect(throws: AlarmServiceError.notSaved) { try await app.configService.replaceStandard(.standard, config) }
         #expect(try await app.configs.fetchAll().isEmpty)
     }
 
@@ -56,7 +56,7 @@ struct StandardConfigTests {
         let ringing = Alarm.sample(upBy: .at(5, 30), plan: .severity(.mild), rings: [40, 0], turnedOnAt: calendar.at(3, 9, 22))
         try await app.alarms.save(ringing)
         let config = RingConfig(id: UUID(), name: "Mild", rings: [20, 0])
-        await #expect(throws: AlarmServiceError.active) { try await app.service.replaceStandardConfig(.mild, config) }
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.replaceStandard(.mild, config) }
         #expect(try await app.standards.fetch().kept == [.standard, .mild, .severe])
         #expect(try await app.configs.fetchAll().isEmpty)
     }
@@ -64,7 +64,7 @@ struct StandardConfigTests {
     @Test func standardAlwaysStays() async throws {
         let using = Alarm.sample(plan: .severity(.standard), rings: Severity.standard.rings, turnedOnAt: nil)
         try await app.service.saveAlarm(using)
-        try await app.service.removeStandardConfig(.standard)
+        try await app.configService.removeStandard(.standard)
         #expect(try await app.standards.fetch().kept == [.standard, .mild, .severe])
         #expect(try await app.alarms.fetchAll() == [using])
     }
@@ -74,7 +74,7 @@ struct StandardConfigTests {
         let ringing = Alarm.sample(upBy: .at(5, 30), plan: .severity(.mild), rings: [40, 0], turnedOnAt: calendar.at(3, 9, 22))
         try await app.alarms.save(ringing)
         await #expect(throws: AlarmServiceError.active) {
-            try await app.service.removeStandardConfig(.mild)
+            try await app.configService.removeStandard(.mild)
         }
         #expect(try await app.standards.fetch().kept == [.standard, .mild, .severe])
         #expect(try await app.alarms.fetchAll() == [ringing])
@@ -92,25 +92,25 @@ struct StandardConfigTests {
 
     @Test func newAlarmsGoBackToStandardWhenTheirsIsRemoved() async throws {
         try await app.standards.setNewAlarmPlan(.severity(.severe))
-        try await app.service.removeStandardConfig(.mild)
+        try await app.configService.removeStandard(.mild)
         #expect(try await app.standards.fetch().newAlarmPlan(among: []) == .severity(.severe))
-        try await app.service.removeStandardConfig(.severe)
+        try await app.configService.removeStandard(.severe)
         #expect(try await app.standards.fetch().pickedForNewAlarms == .severity(.standard))
     }
 
     @Test func newAlarmsFollowABuiltInOneThatIsChanged() async throws {
         try await app.standards.setNewAlarmPlan(.severity(.mild))
         let config = RingConfig(id: UUID(), name: "Mild", rings: [20, 0])
-        try await app.service.replaceStandardConfig(.mild, config)
+        try await app.configService.replaceStandard(.mild, config)
         #expect(try await app.standards.fetch().newAlarmPlan(among: [config]) == .config(id: config.id))
     }
 
     @Test func newAlarmsGoBackToStandardWhenTheirConfigIsDeleted() async throws {
         let config = RingConfig(id: UUID(), name: "No Excuses", rings: [20, 0])
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
         #expect(try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll()) == .config(id: config.id))
-        try await app.service.deleteConfig(config.id)
+        try await app.configService.delete(config.id)
         #expect(try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll()) == .severity(.standard))
     }
 

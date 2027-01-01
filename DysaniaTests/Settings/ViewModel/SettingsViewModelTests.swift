@@ -15,7 +15,7 @@ struct SettingsViewModelTests {
         standards: StandardConfigsRepository? = nil,
         puzzles: PuzzleSettingsRepository? = nil,
         alarms: AlarmRepository? = nil,
-        alarmService: AlarmService? = nil,
+        configService: ConfigService? = nil,
         puzzleService: PuzzleService? = nil,
         voiceOver: FakeVoiceOver = FakeVoiceOver(),
         languages: FakeLanguages = FakeLanguages(),
@@ -26,7 +26,7 @@ struct SettingsViewModelTests {
             standardRepository: standards ?? app.standards,
             puzzleRepository: puzzles ?? app.puzzleSettings,
             alarmRepository: alarms ?? app.alarms,
-            alarmService: alarmService ?? app.service,
+            configService: configService ?? app.configService,
             puzzleService: puzzleService ?? app.puzzles,
             voiceOver: voiceOver.client,
             languages: languages.client,
@@ -54,13 +54,13 @@ struct SettingsViewModelTests {
 
     @Test func itLoadsAndFollowsTheConfigs() async throws {
         let soft = RingConfig(id: UUID(), name: "Soft Start", rings: [0])
-        try await app.service.saveConfig(soft)
+        try await app.configService.save(soft)
         let settings = settings()
         try await loaded(settings)
         #expect(settings.configs == [soft])
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await eventually("the new config") { settings.configs == [config, soft] }
-        try await app.service.deleteConfig(soft.id)
+        try await app.configService.delete(soft.id)
         try await eventually("the config to go") { settings.configs == [config] }
     }
 
@@ -141,7 +141,7 @@ struct SettingsViewModelTests {
 
     @Test func deletingAConfigKeepsTheRingsOfItsAlarms() async throws {
         let alarm = Alarm.sample(plan: .config(id: config.id), turnedOnAt: app.clock.now)
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.service.saveAlarm(alarm)
         let settings = settings()
         await settings.delete(config)
@@ -152,7 +152,7 @@ struct SettingsViewModelTests {
 
     @Test(arguments: [(.notSaved, "Couldn't Delete No Excuses"), (.active, "Can't Change No Excuses Yet")] as [(AlarmServiceError, String)])
     func aConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
-        let settings = settings(alarmService: failing(with: error))
+        let settings = settings(configService: failing(with: error))
         await settings.delete(config)
         #expect(settings.alertError?.title == title)
     }
@@ -160,7 +160,7 @@ struct SettingsViewModelTests {
     /// It's gone, and its alarms keep the rings that iOS already has.
     @Test(arguments: [.tooManyRings, .notScheduled] as [AlarmServiceError])
     func aDeletedConfigHasNothingToReport(error: AlarmServiceError) async {
-        let settings = settings(alarmService: failing(with: error))
+        let settings = settings(configService: failing(with: error))
         await settings.delete(config)
         #expect(settings.alertError == nil)
     }
@@ -175,7 +175,7 @@ struct SettingsViewModelTests {
     }
 
     @Test func theOnesThatWereRemovedStayRemoved() async throws {
-        try await app.service.removeStandardConfig(.severe)
+        try await app.configService.removeStandard(.severe)
         let settings = settings()
         try await loaded(settings)
         #expect(settings.standards == [.standard, .mild])
@@ -184,7 +184,7 @@ struct SettingsViewModelTests {
     // MARK: - What new alarms start with
 
     @Test func newAlarmsStartWithWhatIsPicked() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         let settings = settings()
         try await loaded(settings)
         #expect(settings.newAlarmPlan == .severity(.standard))
@@ -194,7 +194,7 @@ struct SettingsViewModelTests {
     }
 
     @Test func newAlarmsGoBackToStandardWhenTheirConfigIsDeleted() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
         let settings = settings()
         try await loaded(settings)
@@ -216,15 +216,15 @@ struct SettingsViewModelTests {
 
     @Test(arguments: [(.notSaved, "Couldn't Delete Mild"), (.active, "Can't Change Mild Yet")] as [(AlarmServiceError, String)])
     func aBuiltInConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
-        let settings = settings(alarmService: failing(with: error))
+        let settings = settings(configService: failing(with: error))
         await settings.remove(.mild)
         #expect(settings.alertError?.title == title)
     }
 
-    private func failing(with error: AlarmServiceError) -> AlarmService {
-        var service = AlarmService.unexpected
-        service.removeStandardConfig = { _ async throws(AlarmServiceError) in throw error }
-        service.deleteConfig = { _ async throws(AlarmServiceError) in throw error }
+    private func failing(with error: AlarmServiceError) -> ConfigService {
+        var service = ConfigService.unexpected
+        service.removeStandard = { _ async throws(AlarmServiceError) in throw error }
+        service.delete = { _ async throws(AlarmServiceError) in throw error }
         return service
     }
 

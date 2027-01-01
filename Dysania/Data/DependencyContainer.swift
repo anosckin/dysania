@@ -10,10 +10,13 @@ final class DependencyContainer: Sendable {
     static let shared = DependencyContainer()
 
     let alarms: AlarmService
+    let configs: ConfigService
     let puzzles: PuzzleService
 
-    init(alarms: AlarmService = .live(), puzzles: PuzzleService = .live()) {
+    init(alarms: AlarmService = .live(), configs: ConfigService? = nil, puzzles: PuzzleService = .live()) {
         self.alarms = alarms
+        // The same alarm service, so there's only one that changes what iOS has.
+        self.configs = configs ?? .live(alarms: alarms)
         self.puzzles = puzzles
     }
 }

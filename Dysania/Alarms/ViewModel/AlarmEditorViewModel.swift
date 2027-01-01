@@ -35,6 +35,7 @@ final class AlarmEditorViewModel {
     private let configRepository: RingConfigRepository
     private let standardRepository: StandardConfigsRepository
     private let service: AlarmService
+    private let configService: ConfigService
     private let siriTipRepository: SiriTipRepository
     private let languages: LanguageClient
     private let time: TimeClient
@@ -46,6 +47,7 @@ final class AlarmEditorViewModel {
         configRepository: RingConfigRepository = .live(),
         standardRepository: StandardConfigsRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
+        configService: ConfigService = DependencyContainer.shared.configs,
         siriTipRepository: SiriTipRepository = .live(),
         languages: LanguageClient = .live(),
         time: TimeClient = .live()
@@ -56,6 +58,7 @@ final class AlarmEditorViewModel {
         self.configRepository = configRepository
         self.standardRepository = standardRepository
         self.service = service
+        self.configService = configService
         self.siriTipRepository = siriTipRepository
         self.languages = languages
         self.time = time
@@ -184,7 +187,7 @@ final class AlarmEditorViewModel {
         }
         let config = RingConfig(id: UUID(), name: name, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
-            try await service.saveConfig(config)
+            try await configService.save(config)
         } catch .notSaved {
             alertError = .configNotSaved(name: name)
             return

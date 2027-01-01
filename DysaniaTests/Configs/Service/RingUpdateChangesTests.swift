@@ -29,14 +29,14 @@ struct RingUpdateChangesTests {
 
     @Test func itsAskedAboutOnce() async throws {
         _ = try await save()
-        #expect(try await app.service.ringUpdates() == [
+        #expect(try await app.configService.ringUpdates() == [
             RingUpdate(plan: standard, name: "Standard", rings: [15, 10, 5, 0], formerRings: [30, 20, 10, 0], alarmCount: 2)
         ])
     }
 
     @Test func takingItGivesTheAlarmsTodaysRings() async throws {
         let (behind, others) = try await save()
-        try await app.service.takeRingUpdate(standard)
+        try await app.configService.takeRingUpdate(standard)
         let updated = behind.map { alarm in
             var alarm = alarm
             alarm.rings = Severity.standard.rings
@@ -44,12 +44,12 @@ struct RingUpdateChangesTests {
         }
         #expect(try await app.alarms.fetchAll() == updated + others)
         #expect(app.ios.schedules == [.once(.at(7, 45)), .once(.at(7, 50)), .once(.at(7, 55)), .once(.at(8))])
-        #expect(try await app.service.ringUpdates().isEmpty)
+        #expect(try await app.configService.ringUpdates().isEmpty)
     }
 
     @Test func keepingMakesThemCustom() async throws {
         let (behind, others) = try await save()
-        try await app.service.keepFormerRings(standard)
+        try await app.configService.keepFormerRings(standard)
         let kept = behind.map { alarm in
             var alarm = alarm
             alarm.plan = .custom
@@ -58,17 +58,17 @@ struct RingUpdateChangesTests {
         #expect(try await app.alarms.fetchAll() == kept + others)
         // The same rings, so iOS has nothing to change.
         #expect(app.ios.takeCalls().isEmpty)
-        #expect(try await app.service.ringUpdates().isEmpty)
+        #expect(try await app.configService.ringUpdates().isEmpty)
     }
 
     @Test func aConfigOfYourOwnWorksTheSameWay() async throws {
         let config = RingConfig(id: UUID(), name: "No Excuses", rings: [20, 0])
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         // As if the config came from another device with other rings.
         let alarm = Alarm.sample(plan: .config(id: config.id), rings: [40, 0], turnedOnAt: nil)
         try await app.alarms.save(alarm)
-        #expect(try await app.service.ringUpdates().map(\.name) == ["No Excuses"])
-        try await app.service.takeRingUpdate(.config(id: config.id))
+        #expect(try await app.configService.ringUpdates().map(\.name) == ["No Excuses"])
+        try await app.configService.takeRingUpdate(.config(id: config.id))
         #expect(try await app.alarms.fetch(alarm.id)?.rings == [20, 0])
     }
 
@@ -76,25 +76,25 @@ struct RingUpdateChangesTests {
         _ = try await save()
         // 8:00's first ring was at 7:30.
         app.clock.move(to: calendar.at(3, 10, 7, 40))
-        #expect(try await app.service.ringUpdates().isEmpty)
-        await #expect(throws: AlarmServiceError.active) { try await app.service.takeRingUpdate(standard) }
-        await #expect(throws: AlarmServiceError.active) { try await app.service.keepFormerRings(standard) }
+        #expect(try await app.configService.ringUpdates().isEmpty)
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.takeRingUpdate(standard) }
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.keepFormerRings(standard) }
         app.clock.move(to: calendar.at(3, 10, 8, 30))
-        #expect(try await app.service.ringUpdates().count == 1)
+        #expect(try await app.configService.ringUpdates().count == 1)
     }
 
     @Test func nothingIsAskedWhileTheLastRingIsStillGoing() async throws {
         _ = try await save()
         app.clock.move(to: calendar.at(3, 10, 8))
         #expect(app.ios.ring() > 0)
-        #expect(try await app.service.ringUpdates().isEmpty)
+        #expect(try await app.configService.ringUpdates().isEmpty)
     }
 
     @Test func aFailedAnswerChangesNothing() async throws {
         let (behind, others) = try await save()
         var broken = app.alarms
         broken.saveTogether = { _ in throw Broken() }
-        let service = app.service(alarms: broken, alarmKit: .unexpected)
+        let service = app.configService(alarms: broken, alarmKit: .unexpected)
         await #expect(throws: AlarmServiceError.notSaved) { try await service.takeRingUpdate(standard) }
         await #expect(throws: AlarmServiceError.notSaved) { try await service.keepFormerRings(standard) }
         #expect(try await app.alarms.fetchAll() == behind + others)

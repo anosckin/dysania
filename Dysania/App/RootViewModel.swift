@@ -24,17 +24,20 @@ final class RootViewModel {
     private let repository: AlarmRepository
     private let hintsRepository: VolumeHintsRepository
     private let service: AlarmService
+    private let configService: ConfigService
     private let time: TimeClient
 
     init(
         repository: AlarmRepository = .live(),
         hintsRepository: VolumeHintsRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
+        configService: ConfigService = DependencyContainer.shared.configs,
         time: TimeClient = .live()
     ) {
         self.repository = repository
         self.hintsRepository = hintsRepository
         self.service = service
+        self.configService = configService
         self.time = time
     }
 
@@ -228,7 +231,7 @@ final class RootViewModel {
     private func askAboutRingUpdates() async {
         guard !isPresentingQuiz else { return }
         do {
-            ringUpdate = try await service.ringUpdates().first
+            ringUpdate = try await configService.ringUpdates().first
         } catch {
             // Quiet on purpose: the alarms ring the way they did, and the alarm list says
             // when they can't be read.
@@ -237,11 +240,11 @@ final class RootViewModel {
     }
 
     func takeRingUpdate(_ update: RingUpdate) async {
-        await answer(update) { () async throws(AlarmServiceError) in try await self.service.takeRingUpdate(update.plan) }
+        await answer(update) { () async throws(AlarmServiceError) in try await self.configService.takeRingUpdate(update.plan) }
     }
 
     func keepFormerRings(_ update: RingUpdate) async {
-        await answer(update) { () async throws(AlarmServiceError) in try await self.service.keepFormerRings(update.plan) }
+        await answer(update) { () async throws(AlarmServiceError) in try await self.configService.keepFormerRings(update.plan) }
     }
 
     private func answer(_ update: RingUpdate, _ change: () async throws(AlarmServiceError) -> Void) async {

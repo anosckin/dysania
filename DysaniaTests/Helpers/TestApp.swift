@@ -13,6 +13,7 @@ struct TestApp {
     let puzzleSettings: PuzzleSettingsRepository
     let siriTip: SiriTipRepository
     let service: AlarmService
+    let configService: ConfigService
     let puzzles: PuzzleService
 
     init(at now: Date, calendar: Calendar = .dublin) {
@@ -28,6 +29,9 @@ struct TestApp {
         service = .live(
             alarmRepository: alarms, configRepository: configs, standardRepository: standards, puzzleRepository: puzzleSettings,
             alarmKit: ios.client, time: clock.client
+        )
+        configService = .live(
+            alarms: service, alarmRepository: alarms, configRepository: configs, standardRepository: standards, time: clock.client
         )
         puzzles = .live(settingsRepository: puzzleSettings, alarmRepository: alarms, time: clock.client)
     }
@@ -45,6 +49,21 @@ struct TestApp {
             standardRepository: standards,
             puzzleRepository: puzzles ?? puzzleSettings,
             alarmKit: alarmKit ?? ios.client,
+            time: clock.client
+        )
+    }
+
+    /// The same, for the configs.
+    func configService(
+        alarms: AlarmRepository? = nil,
+        configs: RingConfigRepository? = nil,
+        alarmKit: AlarmKitClient? = nil
+    ) -> ConfigService {
+        .live(
+            alarms: service(alarms: alarms, configs: configs, alarmKit: alarmKit),
+            alarmRepository: alarms ?? self.alarms,
+            configRepository: configs ?? self.configs,
+            standardRepository: standards,
             time: clock.client
         )
     }

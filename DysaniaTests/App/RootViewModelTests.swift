@@ -13,12 +13,14 @@ struct RootViewModelTests {
     private func root(
         alarms: AlarmRepository? = nil,
         hints: VolumeHintsRepository? = nil,
-        service: AlarmService? = nil
+        service: AlarmService? = nil,
+        configService: ConfigService? = nil
     ) -> RootViewModel {
         RootViewModel(
             repository: alarms ?? app.alarms,
             hintsRepository: hints ?? app.hints,
             service: service ?? app.service,
+            configService: configService ?? app.configService,
             time: app.clock.client
         )
     }
@@ -431,10 +433,10 @@ struct RootViewModelTests {
     ] as [(AlarmServiceError, String)])
     func anAnswerThatFailsSaysWhatWentWrong(error: AlarmServiceError, title: String) async throws {
         try await saveAlarmsBehind()
-        var service = app.service
+        var service = app.configService
         service.takeRingUpdate = { _ async throws(AlarmServiceError) in throw error }
         service.keepFormerRings = { _ async throws(AlarmServiceError) in throw error }
-        let root = root(service: service)
+        let root = root(configService: service)
         await root.appBecameActive()
         let update = try #require(root.ringUpdate)
         await root.takeRingUpdate(update)
@@ -445,9 +447,9 @@ struct RootViewModelTests {
     }
 
     @Test func ringsThatCantBeLookedUpArentAskedAbout() async {
-        var service = app.service
+        var service = app.configService
         service.ringUpdates = { throw Broken() }
-        let root = root(service: service)
+        let root = root(configService: service)
         await root.appBecameActive()
         #expect(root.ringUpdate == nil && root.alertError == nil)
     }

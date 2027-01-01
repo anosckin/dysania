@@ -12,7 +12,7 @@ struct ConfigChangesTests {
     private func save(turnedOnAt: Date? = Calendar.dublin.at(3, 10, 5)) async throws -> (using: Alarm, other: Alarm) {
         let using = Alarm.sample(plan: .config(id: config.id), turnedOnAt: turnedOnAt)
         let other = Alarm.sample(upBy: .at(9), rings: [0], turnedOnAt: app.clock.now)
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         try await app.service.saveAlarm(using)
         try await app.service.saveAlarm(other)
         _ = app.ios.takeCalls()
@@ -26,13 +26,13 @@ struct ConfigChangesTests {
     // MARK: - Saving
 
     @Test func aNewConfigIsStored() async throws {
-        try await app.service.saveConfig(config)
+        try await app.configService.save(config)
         #expect(try await app.configs.fetchAll() == [config])
     }
 
     @Test func alarmsThatUseItGetItsNewRings() async throws {
         let (using, other) = try await save()
-        try await app.service.saveConfig(harder)
+        try await app.configService.save(harder)
         #expect(try await app.configs.fetchAll() == [harder])
         var changed = using
         changed.rings = [30, 0]
@@ -42,7 +42,7 @@ struct ConfigChangesTests {
 
     @Test func anAlarmThatIsOffStaysOff() async throws {
         let (using, _) = try await save(turnedOnAt: nil)
-        try await app.service.saveConfig(harder)
+        try await app.configService.save(harder)
         let stored = try await app.alarms.fetch(using.id)
         #expect(stored?.rings == [30, 0])
         #expect(stored?.turnedOnAt == nil)
@@ -53,7 +53,7 @@ struct ConfigChangesTests {
 
     @Test func alarmsKeepTheirRingsWhenItsDeleted() async throws {
         let (using, other) = try await save()
-        try await app.service.deleteConfig(config.id)
+        try await app.configService.delete(config.id)
         #expect(try await app.configs.fetchAll().isEmpty)
         var custom = using
         custom.plan = .custom
@@ -68,22 +68,22 @@ struct ConfigChangesTests {
     @Test func itsLockedWhileAnAlarmThatUsesItRings() async throws {
         let (using, other) = try await save()
         app.clock.move(to: calendar.at(3, 10, 6, 50))
-        await #expect(throws: AlarmServiceError.active) { try await app.service.saveConfig(harder) }
-        await #expect(throws: AlarmServiceError.active) { try await app.service.deleteConfig(config.id) }
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.save(harder) }
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.delete(config.id) }
         #expect(try await app.configs.fetchAll() == [config])
         #expect(try await app.alarms.fetchAll() == [using, other])
         #expect(app.ios.takeCalls().isEmpty)
         // Another config can still be changed.
-        try await app.service.saveConfig(RingConfig(id: UUID(), name: "Soft Start", rings: [0]))
+        try await app.configService.save(RingConfig(id: UUID(), name: "Soft Start", rings: [0]))
     }
 
     @Test func oneRingingAlarmIsEnoughToLockIt() async throws {
         _ = try await save()
         try await app.service.saveAlarm(.sample(upBy: .at(11), plan: .config(id: config.id), turnedOnAt: app.clock.now))
         app.clock.move(to: calendar.at(3, 10, 6, 52))
-        await #expect(throws: AlarmServiceError.active) { try await app.service.saveConfig(harder) }
+        await #expect(throws: AlarmServiceError.active) { try await app.configService.save(harder) }
         app.clock.move(to: calendar.at(3, 10, 7))
-        try await app.service.saveConfig(harder)
+        try await app.configService.save(harder)
     }
 
     // MARK: - Failures
@@ -93,18 +93,18 @@ struct ConfigChangesTests {
         var broken = app.configs
         broken.saveUpdatingAlarms = { _, _ in throw Broken() }
         broken.deleteUpdatingAlarms = { _, _ in throw Broken() }
-        let service = app.service(configs: broken, alarmKit: .unexpected)
-        await #expect(throws: AlarmServiceError.notSaved) { try await service.saveConfig(harder) }
-        await #expect(throws: AlarmServiceError.notSaved) { try await service.deleteConfig(config.id) }
+        let service = app.configService(configs: broken, alarmKit: .unexpected)
+        await #expect(throws: AlarmServiceError.notSaved) { try await service.save(harder) }
+        await #expect(throws: AlarmServiceError.notSaved) { try await service.delete(config.id) }
         #expect(try await app.alarms.fetchAll() == [using, other])
     }
 
     @Test func withoutKnowingWhichAlarmsUseItNothingChanges() async throws {
         var broken = AlarmRepository.unexpected
         broken.fetchAllUsingConfig = { _ in throw Broken() }
-        let service = app.service(alarms: broken, alarmKit: .unexpected)
-        await #expect(throws: AlarmServiceError.notSaved) { try await service.saveConfig(config) }
-        await #expect(throws: AlarmServiceError.notSaved) { try await service.deleteConfig(config.id) }
+        let service = app.configService(alarms: broken, alarmKit: .unexpected)
+        await #expect(throws: AlarmServiceError.notSaved) { try await service.save(config) }
+        await #expect(throws: AlarmServiceError.notSaved) { try await service.delete(config.id) }
         #expect(try await app.configs.fetchAll().isEmpty)
     }
 
@@ -112,7 +112,7 @@ struct ConfigChangesTests {
         _ = try await save()
         app.ios.setRoom(for: 4)
         let more = RingConfig(id: config.id, name: "No Excuses", rings: [30, 20, 10, 5, 0])
-        await #expect(throws: AlarmServiceError.tooManyRings) { try await app.service.saveConfig(more) }
+        await #expect(throws: AlarmServiceError.tooManyRings) { try await app.configService.save(more) }
         #expect(try await app.configs.fetchAll() == [more])
     }
 }

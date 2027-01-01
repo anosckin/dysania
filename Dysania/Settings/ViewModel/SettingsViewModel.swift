@@ -65,7 +65,7 @@ final class SettingsViewModel {
     private let standardRepository: StandardConfigsRepository
     private let puzzleRepository: PuzzleSettingsRepository
     private let alarmRepository: AlarmRepository
-    private let alarmService: AlarmService
+    private let configService: ConfigService
     private let puzzleService: PuzzleService
     private let voiceOver: VoiceOverClient
     private let languages: LanguageClient
@@ -77,7 +77,7 @@ final class SettingsViewModel {
         standardRepository: StandardConfigsRepository = .live(),
         puzzleRepository: PuzzleSettingsRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
-        alarmService: AlarmService = DependencyContainer.shared.alarms,
+        configService: ConfigService = DependencyContainer.shared.configs,
         puzzleService: PuzzleService = DependencyContainer.shared.puzzles,
         voiceOver: VoiceOverClient = .live(),
         languages: LanguageClient = .live(),
@@ -88,7 +88,7 @@ final class SettingsViewModel {
         self.standardRepository = standardRepository
         self.puzzleRepository = puzzleRepository
         self.alarmRepository = alarmRepository
-        self.alarmService = alarmService
+        self.configService = configService
         self.puzzleService = puzzleService
         self.voiceOver = voiceOver
         self.languages = languages
@@ -164,7 +164,7 @@ final class SettingsViewModel {
 
     func delete(_ config: RingConfig) async {
         do throws(AlarmServiceError) {
-            try await alarmService.deleteConfig(config.id)
+            try await configService.delete(config.id)
         } catch .notSaved {
             alertError = UserFacingError(
                 title: String(localized: "Couldn't Delete \(config.name)"),
@@ -180,7 +180,7 @@ final class SettingsViewModel {
 
     func remove(_ severity: Severity) async {
         do throws(AlarmServiceError) {
-            try await alarmService.removeStandardConfig(severity)
+            try await configService.removeStandard(severity)
         } catch .notSaved {
             alertError = UserFacingError(
                 title: String(localized: "Couldn't Delete \(severity.name)"),
