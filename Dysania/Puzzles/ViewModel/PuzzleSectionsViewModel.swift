@@ -4,16 +4,8 @@ import Observation
 /// The puzzles in Settings, which are the same for every alarm.
 @MainActor @Observable
 final class PuzzleSectionsViewModel {
-    enum ViewState {
-        case idle
-        case loading
-        case loaded
-        case error(UserFacingError)
-    }
-
-    private(set) var viewState: ViewState = .idle
-    private(set) var settings = PuzzleSettings.defaultValue
-    private var alarms: [Alarm] = []
+    private(set) var settings: PuzzleSettings
+    private var alarms: [Alarm]
     /// The puzzle being tried out.
     var trying: PuzzleKind?
     /// Has to be seen to be solved, and VoiceOver is on. Asks before it opens.
@@ -28,32 +20,24 @@ final class PuzzleSectionsViewModel {
     private var settingsWatcher: Task<Void, Never>?
     private var alarmsWatcher: Task<Void, Never>?
 
+    /// Settings reads what it starts with and hands it over, so this is never
+    /// there without its puzzles.
     init(
+        settings: PuzzleSettings,
+        alarms: [Alarm],
         repository: PuzzleSettingsRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
         service: PuzzleService = DependencyContainer.shared.puzzles,
         voiceOver: VoiceOverClient = .live(),
         time: TimeClient = .live()
     ) {
+        self.settings = settings
+        self.alarms = alarms
         self.repository = repository
         self.alarmRepository = alarmRepository
         self.service = service
         self.voiceOver = voiceOver
         self.time = time
-    }
-
-    func setup() async {
-        guard case .idle = viewState else { return }
-        viewState = .loading
-        do {
-            settings = try await repository.fetch()
-            alarms = try await alarmRepository.fetchAll()
-        } catch {
-            viewState = .error(.settingsNotLoaded)
-            return
-        }
-        viewState = .loaded
-        startWatching()
     }
 
     /// The ones that can still be added.
@@ -147,7 +131,9 @@ final class PuzzleSectionsViewModel {
 
     // MARK: - Watching
 
-    private func startWatching() {
+    /// Follows what changes from here on. A stream that breaks is for the screen to
+    /// report, because the whole of Settings is missing something then.
+    func startWatching(onFailure: @escaping @MainActor () -> Void) {
         settingsWatcher?.cancel()
         settingsWatcher = Task { [weak self, repository] in
             do {
@@ -155,7 +141,7 @@ final class PuzzleSectionsViewModel {
                     self?.settings = settings
                 }
             } catch {
-                self?.viewState = .error(.settingsNotLoaded)
+                onFailure()
             }
         }
         alarmsWatcher?.cancel()
@@ -165,7 +151,7 @@ final class PuzzleSectionsViewModel {
                     self?.alarms = alarms
                 }
             } catch {
-                self?.viewState = .error(.settingsNotLoaded)
+                onFailure()
             }
         }
     }

@@ -2,29 +2,41 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
-    @State private var isPresentingDebug = false
 
     var body: some View {
-        @Bindable var configs = viewModel.configs
-        @Bindable var puzzles = viewModel.puzzles
-        @Bindable var language = viewModel.language
-
         Group {
             switch viewModel.viewState {
             case .idle, .loading:
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .loaded:
-                // The puzzles unlock by themselves once the rings are over.
-                TimelineView(.everyMinute) { context in
-                    list(arePuzzlesLocked: puzzles.isLocked(at: context.date))
-                }
+            case let .loaded(sections):
+                SettingsList(sections: sections, isShowingDebug: viewModel.isShowingDebug)
             case let .error(error):
                 ErrorStateView(error: error)
             }
         }
         .navigationTitle("Settings")
         .toolbarTitleDisplayMode(.inline)
+        .task { await viewModel.setup() }
+    }
+}
+
+/// Settings once it's all there. Each section gets its own view model.
+private struct SettingsList: View {
+    @State private var isPresentingDebug = false
+
+    let sections: SettingsViewModel.Sections
+    let isShowingDebug: Bool
+
+    var body: some View {
+        @Bindable var configs = sections.configs
+        @Bindable var puzzles = sections.puzzles
+        @Bindable var language = sections.language
+
+        // The puzzles unlock by themselves once the rings are over.
+        TimelineView(.everyMinute) { context in
+            list(arePuzzlesLocked: puzzles.isLocked(at: context.date))
+        }
         .sheet(item: $configs.sheet) { sheet in
             switch sheet {
             case .newConfig: ConfigEditorView(configId: nil)
@@ -59,16 +71,15 @@ struct SettingsView: View {
         }
         .errorAlert($configs.alertError)
         .errorAlert($puzzles.alertError)
-        .task { await viewModel.setup() }
     }
 
     private func list(arePuzzlesLocked: Bool) -> some View {
         List {
-            ConfigSection(viewModel: viewModel.configs)
-            PuzzleSections(viewModel: viewModel.puzzles, isLocked: arePuzzlesLocked)
-            LanguageSection(viewModel: viewModel.language)
+            ConfigSection(viewModel: sections.configs)
+            PuzzleSections(viewModel: sections.puzzles, isLocked: arePuzzlesLocked)
+            LanguageSection(viewModel: sections.language)
             PrivacySection()
-            if viewModel.isShowingDebug {
+            if isShowingDebug {
                 Button {
                     isPresentingDebug = true
                 } label: {
@@ -80,10 +91,10 @@ struct SettingsView: View {
         .listStyle(.plain)
         .scrollIndicators(.hidden)
         .frame(maxWidth: 700)
-        .animation(.default, value: viewModel.configs.configs)
-        .animation(.default, value: viewModel.configs.standards)
-        .animation(.default, value: viewModel.configs.newAlarmPlan)
-        .animation(.default, value: viewModel.puzzles.settings)
+        .animation(.default, value: sections.configs.configs)
+        .animation(.default, value: sections.configs.standards)
+        .animation(.default, value: sections.configs.newAlarmPlan)
+        .animation(.default, value: sections.puzzles.settings)
         .animation(.default, value: arePuzzlesLocked)
     }
 }

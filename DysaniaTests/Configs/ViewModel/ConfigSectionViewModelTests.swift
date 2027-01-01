@@ -9,12 +9,15 @@ struct ConfigSectionViewModelTests {
     private let app = TestApp(at: Calendar.dublin.at(3, 9, 22))
     private let config = RingConfig(id: UUID(), name: "No Excuses", rings: [10, 5, 0])
 
+    /// The way Settings makes it: with what's stored already in it.
     private func section(
         configs: RingConfigRepository? = nil,
         standards: StandardConfigsRepository? = nil,
         service: ConfigService? = nil
-    ) -> ConfigSectionViewModel {
-        ConfigSectionViewModel(
+    ) async throws -> ConfigSectionViewModel {
+        try await ConfigSectionViewModel(
+            standardConfigs: app.standards.fetch(),
+            configs: app.configs.fetchAll(),
             configRepository: configs ?? app.configs,
             standardRepository: standards ?? app.standards,
             service: service ?? app.configService
@@ -22,57 +25,33 @@ struct ConfigSectionViewModelTests {
     }
 
     private func loaded(_ section: ConfigSectionViewModel) async throws {
-        await section.setup()
-        try #require(title(section) == nil)
+        section.startWatching {}
     }
 
-    private func title(_ section: ConfigSectionViewModel) -> String? {
-        if case let .error(error) = section.viewState { error.title } else { nil }
-    }
+    // MARK: - Following
 
-    // MARK: - Loading
-
-    @Test func itLoadsAndFollowsTheConfigs() async throws {
+    @Test func itStartsWithWhatItsGivenAndFollowsTheConfigs() async throws {
         let soft = RingConfig(id: UUID(), name: "Soft Start", rings: [0])
         try await app.configService.save(soft)
-        let section = section()
-        try await loaded(section)
+        let section = try await section()
         #expect(section.configs == [soft])
+        try await loaded(section)
         try await app.configService.save(config)
         try await eventually("the new config") { section.configs == [config, soft] }
         try await app.configService.delete(soft.id)
         try await eventually("the config to go") { section.configs == [config] }
     }
 
-    @Test func itLoadsOnlyOnce() async {
-        let reads = Mutex(0)
-        var configs = app.configs
-        configs.fetchAll = { reads.withLock { $0 += 1 }; return [] }
-        let section = section(configs: configs)
-        await section.setup()
-        await section.setup()
-        #expect(reads.withLock { $0 } == 1)
-    }
-
-    @Test func whatCantBeReadIsReported() async {
-        var configs = RingConfigRepository.unexpected
-        configs.fetchAll = { throw Broken() }
-        var standards = StandardConfigsRepository.unexpected
-        standards.fetch = { throw Broken() }
-        for blind in [section(configs: configs), section(configs: .unexpected, standards: standards)] {
-            await blind.setup()
-            #expect(title(blind) == "Couldn't Load Your Settings")
-        }
-    }
-
-    @Test func whatBreaksLaterIsReportedToo() async throws {
+    /// It can't show that by itself. Settings does, for the whole screen.
+    @Test func whatBreaksLaterIsHandedToTheScreen() async throws {
         var configs = app.configs
         configs.configsStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
         var standards = app.standards
         standards.standardsStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
-        for broken in [section(configs: configs), section(standards: standards)] {
-            await broken.setup()
-            try await eventually("the error") { title(broken) == "Couldn't Load Your Settings" }
+        for broken in try await [section(configs: configs), section(standards: standards)] {
+            var failures = 0
+            broken.startWatching { failures += 1 }
+            try await eventually("the failure") { failures == 1 }
         }
     }
 
@@ -82,8 +61,8 @@ struct ConfigSectionViewModelTests {
         configs.configsStream = { AsyncThrowingStream { $0.onTermination = { _ in ended.withLock { $0 += 1 } } } }
         var standards = app.standards
         standards.standardsStream = { AsyncThrowingStream { $0.onTermination = { _ in ended.withLock { $0 += 1 } } } }
-        var section: ConfigSectionViewModel? = section(configs: configs, standards: standards)
-        await section?.setup()
+        var section: ConfigSectionViewModel? = try await section(configs: configs, standards: standards)
+        section?.startWatching {}
         weak let gone = section
         section = nil
         try await eventually("the section to go") { gone == nil }
@@ -92,8 +71,8 @@ struct ConfigSectionViewModelTests {
 
     // MARK: - Configs
 
-    @Test func theEditorOpensForANewConfigOrThatOne() {
-        let section = section()
+    @Test func theEditorOpensForANewConfigOrThatOne() async throws {
+        let section = try await section()
         section.presentEdit(id: config.id)
         #expect(section.sheet == .config(id: config.id))
         section.sheet = nil
@@ -101,8 +80,8 @@ struct ConfigSectionViewModelTests {
         #expect(section.sheet == .newConfig)
     }
 
-    @Test func aBuiltInConfigOpensTooButNotStandard() {
-        let section = section()
+    @Test func aBuiltInConfigOpensTooButNotStandard() async throws {
+        let section = try await section()
         section.presentEdit(.standard)
         #expect(section.sheet == nil)
         section.presentEdit(.mild)
@@ -115,7 +94,7 @@ struct ConfigSectionViewModelTests {
         let alarm = Alarm.sample(plan: .config(id: config.id), turnedOnAt: app.clock.now)
         try await app.configService.save(config)
         try await app.service.saveAlarm(alarm)
-        let section = section()
+        let section = try await section()
         await section.delete(config)
         #expect(try await app.configs.fetchAll().isEmpty)
         #expect(try await app.alarms.fetch(alarm.id)?.rings == [10, 5, 0])
@@ -123,22 +102,22 @@ struct ConfigSectionViewModelTests {
     }
 
     @Test(arguments: [(.notSaved, "Couldn't Delete No Excuses"), (.active, "Can't Change No Excuses Yet")] as [(AlarmServiceError, String)])
-    func aConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
-        let section = section(service: failing(with: error))
+    func aConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async throws {
+        let section = try await section(service: failing(with: error))
         await section.delete(config)
         #expect(section.alertError?.title == title)
     }
 
     /// It's gone, and its alarms keep the rings that iOS already has.
     @Test(arguments: [.tooManyRings, .notScheduled] as [AlarmServiceError])
-    func aDeletedConfigHasNothingToReport(error: AlarmServiceError) async {
-        let section = section(service: failing(with: error))
+    func aDeletedConfigHasNothingToReport(error: AlarmServiceError) async throws {
+        let section = try await section(service: failing(with: error))
         await section.delete(config)
         #expect(section.alertError == nil)
     }
 
     @Test func theBuiltInConfigsComeFirstAndCanBeRemoved() async throws {
-        let section = section()
+        let section = try await section()
         try await loaded(section)
         #expect(section.standards == [.standard, .mild, .severe])
         await section.remove(.mild)
@@ -148,7 +127,7 @@ struct ConfigSectionViewModelTests {
 
     @Test func theOnesThatWereRemovedStayRemoved() async throws {
         try await app.configService.removeStandard(.severe)
-        let section = section()
+        let section = try await section()
         try await loaded(section)
         #expect(section.standards == [.standard, .mild])
     }
@@ -157,7 +136,7 @@ struct ConfigSectionViewModelTests {
 
     @Test func newAlarmsStartWithWhatIsPicked() async throws {
         try await app.configService.save(config)
-        let section = section()
+        let section = try await section()
         try await loaded(section)
         #expect(section.newAlarmPlan == .severity(.standard))
         await section.setNewAlarmPlan(.config(id: config.id))
@@ -168,7 +147,7 @@ struct ConfigSectionViewModelTests {
     @Test func newAlarmsGoBackToStandardWhenTheirConfigIsDeleted() async throws {
         try await app.configService.save(config)
         try await app.standards.setNewAlarmPlan(.config(id: config.id))
-        let section = section()
+        let section = try await section()
         try await loaded(section)
         #expect(section.newAlarmPlan == .config(id: config.id))
         await section.delete(config)
@@ -178,7 +157,7 @@ struct ConfigSectionViewModelTests {
     @Test func aPickThatIsNotSavedSaysWhatNewAlarmsStillStartWith() async throws {
         var standards = app.standards
         standards.setNewAlarmPlan = { _ in throw Broken() }
-        let section = section(standards: standards)
+        let section = try await section(standards: standards)
         try await loaded(section)
         await section.setNewAlarmPlan(.severity(.severe))
         #expect(section.alertError?.title == "Couldn't Change the Default")
@@ -187,8 +166,8 @@ struct ConfigSectionViewModelTests {
     }
 
     @Test(arguments: [(.notSaved, "Couldn't Delete Mild"), (.active, "Can't Change Mild Yet")] as [(AlarmServiceError, String)])
-    func aBuiltInConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
-        let section = section(service: failing(with: error))
+    func aBuiltInConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async throws {
+        let section = try await section(service: failing(with: error))
         await section.remove(.mild)
         #expect(section.alertError?.title == title)
     }

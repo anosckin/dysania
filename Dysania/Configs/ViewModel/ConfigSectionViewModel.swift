@@ -4,16 +4,6 @@ import Observation
 /// The configs in Settings, and which of them new alarms start with.
 @MainActor @Observable
 final class ConfigSectionViewModel {
-    enum ViewState {
-        case idle
-        case loading
-        case loaded
-        case error(UserFacingError)
-    }
-
-    private(set) var viewState: ViewState = .idle
-    private var standardConfigs = StandardConfigs.defaultValue
-    private(set) var configs: [RingConfig] = []
     /// What the editor is open for. One value, so it can't be two things at once.
     enum Sheet: Hashable, Identifiable {
         case newConfig
@@ -26,6 +16,8 @@ final class ConfigSectionViewModel {
         }
     }
 
+    private var standardConfigs: StandardConfigs
+    private(set) var configs: [RingConfig]
     var sheet: Sheet?
     var alertError: UserFacingError?
 
@@ -35,28 +27,20 @@ final class ConfigSectionViewModel {
     private var configsWatcher: Task<Void, Never>?
     private var standardsWatcher: Task<Void, Never>?
 
+    /// Settings reads what it starts with and hands it over, so this is never
+    /// there without its configs.
     init(
+        standardConfigs: StandardConfigs,
+        configs: [RingConfig],
         configRepository: RingConfigRepository = .live(),
         standardRepository: StandardConfigsRepository = .live(),
         service: ConfigService = DependencyContainer.shared.configs
     ) {
+        self.standardConfigs = standardConfigs
+        self.configs = configs
         self.configRepository = configRepository
         self.standardRepository = standardRepository
         self.service = service
-    }
-
-    func setup() async {
-        guard case .idle = viewState else { return }
-        viewState = .loading
-        do {
-            standardConfigs = try await standardRepository.fetch()
-            configs = try await configRepository.fetchAll()
-        } catch {
-            viewState = .error(.settingsNotLoaded)
-            return
-        }
-        viewState = .loaded
-        startWatching()
     }
 
     /// The built-in ones that are still offered.
@@ -136,7 +120,9 @@ final class ConfigSectionViewModel {
 
     // MARK: - Watching
 
-    private func startWatching() {
+    /// Follows what changes from here on. A stream that breaks is for the screen to
+    /// report, because the whole of Settings is missing something then.
+    func startWatching(onFailure: @escaping @MainActor () -> Void) {
         configsWatcher?.cancel()
         configsWatcher = Task { [weak self, configRepository] in
             do {
@@ -144,7 +130,7 @@ final class ConfigSectionViewModel {
                     self?.configs = configs
                 }
             } catch {
-                self?.viewState = .error(.settingsNotLoaded)
+                onFailure()
             }
         }
         standardsWatcher?.cancel()
@@ -154,7 +140,7 @@ final class ConfigSectionViewModel {
                     self?.standardConfigs = standards
                 }
             } catch {
-                self?.viewState = .error(.settingsNotLoaded)
+                onFailure()
             }
         }
     }
