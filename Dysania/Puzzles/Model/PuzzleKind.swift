@@ -57,16 +57,4 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .movingDots, .oneLine: false
         }
     }
-
-    var about: String {
-        switch self {
-        case .missingNumber: String(localized: "Work out what goes in the gap")
-        case .movingDots: String(localized: "Follow three moving dots")
-        case .rememberNumbers: String(localized: "Type four numbers from memory")
-        case .numbersAndLetters: String(localized: "5, K, 6, L, 7 and so on")
-        case .oneLine: String(localized: "Draw through every square")
-        case .whichSide: String(localized: "Tap the circle, or the other side")
-        case .rememberSquares: String(localized: "Tap the same five squares")
-        }
-    }
 }

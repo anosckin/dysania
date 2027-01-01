@@ -38,11 +38,9 @@ struct PuzzleSections: View {
         }
     }
 
-    private var text: String {
+    private var text: String? {
         if isLocked { return String(localized: "You can't change these until you're up.") }
-        return viewModel.canRemovePuzzle
-            ? String(localized: "A different one each morning. Tap one to try it.")
-            : String(localized: "Keep at least one. Tap it to try it.")
+        return viewModel.canRemovePuzzle ? nil : String(localized: "Keep at least one. Tap it to try it.")
     }
 
     private func ownAmount(_ kind: PuzzleKind) -> AmountMenu {
@@ -58,14 +56,11 @@ struct PuzzleSections: View {
             }),
             in: PuzzleSettings.amounts
         ) {
-            LabeledContent {
+            LabeledContent("How many to solve") {
                 Text("\(viewModel.puzzles.amount)")
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.primary)
                     .contentTransition(.numericText())
-            } label: {
-                Text("How many to solve")
-                Text("In one go. One might not be enough to wake you up.")
             }
         }
         .disabled(isLocked)
@@ -158,9 +153,6 @@ private struct PuzzleRow: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.name)
-                                Text(kind.about)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
                                 // Next to text that large there's no room for it.
                                 if textSize.isAccessibilitySize { difficulty }
                             }

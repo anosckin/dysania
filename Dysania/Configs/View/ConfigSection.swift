@@ -19,7 +19,7 @@ struct ConfigSection: View {
         } header: {
             SettingsHeader(
                 title: String(localized: "Configs"),
-                text: String(localized: "Rings you can use on any alarm. \(Severity.standard.name) always stays.")
+                text: String(localized: "Rings you can use on any alarm.")
             )
         }
     }

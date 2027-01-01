@@ -544,38 +544,6 @@
         }
       }
     },
-    "5, K, 6, L, 7 and so on": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5, K, 6, L, 7 y así"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5, K, 6, L, 7 და ასე შემდეგ"
-          }
-        }
-      }
-    },
-    "A different one each morning. Tap one to try it.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uno distinto cada mañana. Toca uno para probarlo."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ყოველ დილით სხვა. შეეხეთ, რომ სცადოთ."
-          }
-        }
-      }
-    },
     "Add %@": {
       "localizations": {
         "es": {
@@ -1489,22 +1457,6 @@
         }
       }
     },
-    "Draw through every square": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dibuja una línea por todas las casillas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "გაავლეთ ხაზი ყველა უჯრაზე"
-          }
-        }
-      }
-    },
     "Dysania Isn't Allowed to Ring": {
       "localizations": {
         "es": {
@@ -1745,22 +1697,6 @@
         }
       }
     },
-    "Follow three moving dots": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigue tres puntos en movimiento"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "თვალი ადევნეთ სამ მოძრავ წერტილს"
-          }
-        }
-      }
-    },
     "Give these rings a name to use them on other alarms.": {
       "localizations": {
         "es": {
@@ -1901,22 +1837,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "თუ ადგომის დროა"
-          }
-        }
-      }
-    },
-    "In one go. One might not be enough to wake you up.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De una vez. Puede que uno no baste para despertarte."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ერთ ჯერზე. გასაღვიძებლად ერთი შეიძლება არ იყოს საკმარისი."
           }
         }
       }
@@ -3123,18 +3043,18 @@
         }
       }
     },
-    "Rings you can use on any alarm. %@ always stays.": {
+    "Rings you can use on any alarm.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toques que puedes usar en cualquier alarma. %@ siempre se queda."
+            "value": "Toques que puedes usar en cualquier alarma."
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ზარები, რომლებსაც ნებისმიერ მაღვიძარაში გამოიყენებთ. %@ ყოველთვის რჩება."
+            "value": "ზარები, რომლებსაც ნებისმიერ მაღვიძარაში გამოიყენებთ."
           }
         }
       }
@@ -3533,38 +3453,6 @@
         }
       }
     },
-    "Tap the circle, or the other side": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca el círculo, o el otro lado"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "შეეხეთ წრეს ან მეორე მხარეს"
-          }
-        }
-      }
-    },
-    "Tap the same five squares": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca las mismas cinco casillas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "შეეხეთ იმავე ხუთ უჯრას"
-          }
-        }
-      }
-    },
     "Tap the same five squares.": {
       "localizations": {
         "es": {
@@ -3934,22 +3822,6 @@
         }
       }
     },
-    "Type four numbers from memory": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribe cuatro números de memoria"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "აკრიფეთ ოთხი რიცხვი მეხსიერებით"
-          }
-        }
-      }
-    },
     "Type them backwards.": {
       "localizations": {
         "es": {
@@ -4122,22 +3994,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "თუ დღეები არჩეული არ არის, მხოლოდ ერთხელ დარეკავს."
-          }
-        }
-      }
-    },
-    "Work out what goes in the gap": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calcula qué va en el hueco"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "გამოთვალეთ, რა აკლია"
           }
         }
       }
