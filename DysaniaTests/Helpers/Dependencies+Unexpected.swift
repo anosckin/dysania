@@ -149,6 +149,7 @@ extension SiriTipRepository {
         fetch: { try notExpected("SiriTipRepository.fetch") },
         close: { _ in try notExpected("SiriTipRepository.close") },
         markUsed: { try notExpected("SiriTipRepository.markUsed") },
+        set: { _ in try notExpected("SiriTipRepository.set") },
         tipStream: { .unexpected("SiriTipRepository.tipStream") }
     )
 }

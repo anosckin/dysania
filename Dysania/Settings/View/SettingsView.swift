@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
+    @State private var isPresentingDebug = false
 
     var body: some View {
         @Bindable var viewModel = viewModel
@@ -24,6 +25,9 @@ struct SettingsView: View {
         .toolbarTitleDisplayMode(.inline)
         .sheet(isPresented: $viewModel.isPresentingConfigEditor) {
             ConfigEditorView(configId: viewModel.editingConfigId, builtIn: viewModel.editingStandard)
+        }
+        .sheet(isPresented: $isPresentingDebug) {
+            DebugView()
         }
         .fullScreenCover(item: $viewModel.trying) { kind in
             PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))
@@ -56,6 +60,14 @@ struct SettingsView: View {
             ConfigSection(viewModel: viewModel)
             PuzzleSections(viewModel: viewModel, isLocked: arePuzzlesLocked)
             LanguageSection(viewModel: viewModel)
+            if viewModel.isShowingDebug {
+                Button {
+                    isPresentingDebug = true
+                } label: {
+                    Text(verbatim: "Debug")
+                }
+                .tint(.secondary)
+            }
         }
         .listStyle(.plain)
         .scrollIndicators(.hidden)

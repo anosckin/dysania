@@ -18,7 +18,8 @@ struct SettingsViewModelTests {
         alarmService: AlarmService? = nil,
         puzzleService: PuzzleService? = nil,
         voiceOver: FakeVoiceOver = FakeVoiceOver(),
-        languages: FakeLanguages = FakeLanguages()
+        languages: FakeLanguages = FakeLanguages(),
+        isFromXcode: Bool = false
     ) -> SettingsViewModel {
         SettingsViewModel(
             configRepository: configs ?? app.configs,
@@ -29,8 +30,15 @@ struct SettingsViewModelTests {
             puzzleService: puzzleService ?? app.puzzles,
             voiceOver: voiceOver.client,
             languages: languages.client,
+            install: InstallClient(isFromXcode: { isFromXcode }),
             time: app.clock.client
         )
+    }
+
+    /// Nobody who downloads the app sees it.
+    @Test(arguments: [true, false])
+    func debugOnlyShowsInACopyFromXcode(isFromXcode: Bool) {
+        #expect(settings(isFromXcode: isFromXcode).isShowingDebug == isFromXcode)
     }
 
     private func loaded(_ settings: SettingsViewModel) async throws {

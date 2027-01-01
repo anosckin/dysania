@@ -35,6 +35,8 @@ final class SettingsViewModel {
     }
 
     private(set) var viewState: ViewState = .idle
+    /// Only in a copy put on the device from Xcode, so nobody who downloads the app sees it.
+    let isShowingDebug: Bool
     private var standardConfigs = StandardConfigs.defaultValue
     private(set) var configs: [RingConfig] = []
     private(set) var puzzles = PuzzleSettings.defaultValue
@@ -79,6 +81,7 @@ final class SettingsViewModel {
         puzzleService: PuzzleService = DependencyContainer.shared.puzzles,
         voiceOver: VoiceOverClient = .live(),
         languages: LanguageClient = .live(),
+        install: InstallClient = .live(),
         time: TimeClient = .live()
     ) {
         self.configRepository = configRepository
@@ -89,6 +92,7 @@ final class SettingsViewModel {
         self.puzzleService = puzzleService
         self.voiceOver = voiceOver
         self.languages = languages
+        isShowingDebug = install.isFromXcode()
         self.time = time
     }
 

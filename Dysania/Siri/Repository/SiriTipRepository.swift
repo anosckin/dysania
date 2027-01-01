@@ -4,6 +4,8 @@ struct SiriTipRepository: Sendable {
     var fetch: @Sendable () async throws -> SiriTip
     var close: @Sendable (_ date: Date) async throws -> Void
     var markUsed: @Sendable () async throws -> Void
+    /// For the debug screen.
+    var set: @Sendable (_ tip: SiriTip) async throws -> Void
     var tipStream: @Sendable () async -> AsyncThrowingStream<SiriTip, Error>
 }
 
@@ -18,6 +20,9 @@ extension SiriTipRepository {
             },
             markUsed: {
                 try await local.updateSingleton(SiriTip.self) { $0.wasUsed = true }
+            },
+            set: { tip in
+                try await local.updateSingleton(SiriTip.self) { $0 = tip }
             },
             tipStream: {
                 local.observeSingleton(SiriTip.self)
