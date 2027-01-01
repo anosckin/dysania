@@ -25,8 +25,7 @@ struct PuzzleSections: View {
             })) {
                 SettingsHeader(
                     title: String(localized: "Puzzles"),
-                    text: isLocked ? String(localized: "You can't change these until you're up.") : nil,
-                    legend: Text("\(Image(systemName: "voiceover")) Supports VoiceOver")
+                    text: isLocked ? String(localized: "You can't change these until you're up.") : nil
                 )
             }
             .tint(.accentColor)
@@ -165,25 +164,19 @@ private struct PuzzleRow: View {
                 .disabled(isLocked && !isMine)
                 .accessibilityHidden(true)
 
+                // The difficulty and the amount go below text that large. Next to it there's
+                // no room for them.
                 layout {
                     Button(action: onTry) {
-                        // In the middle of the row like the amount next to it, and not up on
-                        // the name's line, where the two look out of step.
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.name)
-                                // Next to text that large there's no room for it.
-                                if textSize.isAccessibilitySize { difficulty }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            if !textSize.isAccessibilitySize { difficulty }
-                        }
-                        .contentShape(.rect)
+                        Text(kind.name)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(.rect)
                     }
                     .disabled(isLocked && !isMine)
                     .accessibilityValue(kind.worksWithVoiceOver ? String(localized: "Supports VoiceOver") : String(localized: "Doesn't support VoiceOver"))
                     .accessibilityHint("Opens it to try")
 
+                    difficulty
                     amount
                 }
             }
@@ -191,22 +184,63 @@ private struct PuzzleRow: View {
         .buttonStyle(.plain)
     }
 
-    /// The amount goes below text that large, for the same reason as the difficulty.
     private var layout: AnyLayout {
         textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
     }
 
     private var difficulty: some View {
-        HStack(spacing: 4) {
-            if kind.worksWithVoiceOver {
-                Image(systemName: "voiceover")
-                    .accessibilityHidden(true)
+        HStack(spacing: 0) {
+            VoiceOverMark(isSupported: kind.worksWithVoiceOver)
+            // Tries it like the name does, so the row has no dead spot.
+            Button(action: onTry) {
+                Text(kind.difficulty.name)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
             }
-            Text(kind.difficulty.name)
+            .disabled(isLocked && !isMine)
+            .accessibilityHidden(true)
         }
         .font(.subheadline)
         .foregroundStyle(.secondary)
         .fixedSize()
+        .padding(.leading, textSize.isAccessibilitySize ? 0 : 8)
+    }
+}
+
+/// Crossed out when the puzzle has to be seen. Tapping it says what it means. With
+/// VoiceOver on, the row says it itself.
+private struct VoiceOverMark: View {
+    let isSupported: Bool
+
+    @State private var isExplaining = false
+
+    var body: some View {
+        Button {
+            isExplaining = true
+        } label: {
+            Image(systemName: "voiceover")
+                .overlay {
+                    // The symbol has no crossed-out version of its own.
+                    if !isSupported {
+                        GeometryReader { geometry in
+                            Path { path in
+                                path.move(to: .zero)
+                                path.addLine(to: CGPoint(x: geometry.size.width, y: geometry.size.height))
+                            }
+                            .stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                        }
+                    }
+                }
+                .frame(minWidth: 28, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .accessibilityHidden(true)
+        .popover(isPresented: $isExplaining) {
+            Text(isSupported ? "Supports VoiceOver" : "Doesn't support VoiceOver")
+                .font(.subheadline)
+                .padding()
+                .presentationCompactAdaptation(.popover)
+        }
     }
 }
 

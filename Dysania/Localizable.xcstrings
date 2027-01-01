@@ -170,22 +170,6 @@
         }
       }
     },
-    "%@ Supports VoiceOver": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ Compatible con VoiceOver"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ VoiceOver-ის მხარდაჭერა"
-          }
-        }
-      }
-    },
     "%@ will still ring on %@. Try skipping it again.": {
       "localizations": {
         "es": {

@@ -70,8 +70,6 @@ struct SettingsView: View {
 struct SettingsHeader: View {
     let title: String
     var text: String?
-    /// What a symbol in the rows means. The rows say it themselves with VoiceOver on.
-    var legend: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -84,12 +82,6 @@ struct SettingsHeader: View {
                     .font(.subheadline)
                     .fontWeight(.regular)
                     .contentTransition(.opacity)
-            }
-            if let legend {
-                legend
-                    .font(.subheadline)
-                    .fontWeight(.regular)
-                    .accessibilityHidden(true)
             }
         }
         // Or large text is cut off.
