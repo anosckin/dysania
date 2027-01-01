@@ -16,8 +16,8 @@ struct QuizView: View {
                 case .idle, .loading:
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .loaded:
-                    content
+                case let .loaded(round):
+                    content(round)
                 case let .error(error):
                     ErrorStateView(error: error)
                 }
@@ -56,10 +56,10 @@ struct QuizView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(_ round: PuzzleRound) -> some View {
         switch viewModel.step {
         case .solving:
-            if let round = viewModel.round { PuzzleView(round: round) }
+            PuzzleView(round: round)
         case .stillRinging:
             PuzzleEnd(
                 title: String(localized: "You Solved Them All"),

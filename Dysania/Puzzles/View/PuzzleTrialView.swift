@@ -22,8 +22,8 @@ struct PuzzleTrialView: View {
                     ) {
                         Task { await viewModel.add() }
                     }
-                } else if let round = viewModel.round {
-                    PuzzleView(round: round)
+                } else {
+                    PuzzleView(round: viewModel.round)
                 }
             }
             .toolbarTitleDisplayMode(.inline)

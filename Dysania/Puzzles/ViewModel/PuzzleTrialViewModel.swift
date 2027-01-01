@@ -15,7 +15,7 @@ final class PuzzleTrialViewModel {
     let kind: PuzzleKind
     let isMine: Bool
     private(set) var step = Step.solving
-    private(set) var round: PuzzleRound?
+    let round: PuzzleRound
     var alertError: UserFacingError?
 
     private let service: PuzzleService
@@ -31,7 +31,10 @@ final class PuzzleTrialViewModel {
         self.isMine = isMine
         self.service = service
         self.pause = pause
-        round = PuzzleRound(kind: kind, pause: pause) { [weak self] in await self?.solved() }
+        // The round is made before there's a `self` to call back, so what it calls is filled in after.
+        var onSolved: (() async -> Void)?
+        round = PuzzleRound(kind: kind, pause: pause) { await onSolved?() }
+        onSolved = { [weak self] in await self?.solved() }
     }
 
     private func solved() async {

@@ -12,7 +12,7 @@ struct PuzzleTrialViewModelTests {
 
     @Test func solvingOneAddsIt() async throws {
         let trial = trial(.oneLine, isMine: false)
-        await trial.round?.solve(1)
+        await trial.round.solve(1)
         #expect(trial.step == .done)
         var settings = await app.puzzleSettings.settingsStream().makeAsyncIterator()
         #expect(try await settings.next()?.kinds.last == .oneLine)
@@ -20,7 +20,7 @@ struct PuzzleTrialViewModelTests {
 
     @Test func oneThatIsThereAlreadyIsOnlyTried() async {
         let trial = trial(.movingDots, isMine: true, service: .unexpected)
-        await trial.round?.solve(1)
+        await trial.round.solve(1)
         #expect(trial.step == .done && trial.alertError == nil)
     }
 
@@ -29,7 +29,7 @@ struct PuzzleTrialViewModelTests {
         var service = PuzzleService.unexpected
         service.add = { _ async throws(PuzzleServiceError) in throw error }
         let trial = trial(.oneLine, isMine: false, service: service)
-        await trial.round?.solve(1)
+        await trial.round.solve(1)
         #expect(trial.step == .notAdded && trial.alertError?.title == title)
         await trial.add()
         #expect(trial.step == .notAdded)

@@ -7,7 +7,8 @@ final class QuizViewModel {
     enum ViewState {
         case idle
         case loading
-        case loaded
+        /// With the puzzle on the screen, so it's never open without one.
+        case loaded(PuzzleRound)
         case error(UserFacingError)
     }
 
@@ -21,7 +22,6 @@ final class QuizViewModel {
 
     private(set) var viewState: ViewState = .idle
     private(set) var step = Step.solving
-    private(set) var round: PuzzleRound?
     private(set) var left = 1
     var alertError: UserFacingError?
 
@@ -66,16 +66,19 @@ final class QuizViewModel {
             alarms = try await alarmRepository.fetchAll()
             kind = morning.kind
             left = morning.left
-            round = PuzzleRound(kind: morning.kind, pause: pause) { [weak self] in await self?.solved() }
             // All solved earlier, but the rings couldn't be stopped.
             if left == 0 { step = .stillRinging }
-            viewState = .loaded
+            viewState = .loaded(PuzzleRound(kind: morning.kind, pause: pause) { [weak self] in await self?.solved() })
         } catch {
             viewState = .error(UserFacingError(
                 title: String(localized: "Couldn't Open the Puzzles"),
                 message: String(localized: "The rest of the rings will still go off. Press Not Now, then I'm Up again.")
             ))
         }
+    }
+
+    var round: PuzzleRound? {
+        if case let .loaded(round) = viewState { round } else { nil }
     }
 
     /// Turned on while the puzzle is there. One that can't be solved without seeing it makes
