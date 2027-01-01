@@ -144,6 +144,15 @@ extension VolumeHintsRepository {
     )
 }
 
+extension SiriTipRepository {
+    static let unexpected = SiriTipRepository(
+        fetch: { try notExpected("SiriTipRepository.fetch") },
+        close: { _ in try notExpected("SiriTipRepository.close") },
+        markUsed: { try notExpected("SiriTipRepository.markUsed") },
+        tipStream: { .unexpected("SiriTipRepository.tipStream") }
+    )
+}
+
 private extension AsyncThrowingStream where Failure == Error {
     static func unexpected(_ call: String) -> Self {
         Issue.record("\(call) wasn't expected")

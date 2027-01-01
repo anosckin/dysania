@@ -5,7 +5,8 @@ extension View {
     func floatingBar() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.background, in: .rect(cornerRadius: 16))
+            // A plain colour: the background style is see-through while a sheet comes up in dark mode.
+            .background(Color(.systemBackground), in: .rect(cornerRadius: 16))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
                     .strokeBorder(.separator)

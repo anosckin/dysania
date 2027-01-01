@@ -13,7 +13,9 @@ struct AlarmEditorViewModelTests {
         _ alarmId: UUID? = nil,
         alarms: AlarmRepository? = nil,
         configs: RingConfigRepository? = nil,
-        service: AlarmService? = nil
+        service: AlarmService? = nil,
+        siriTip: SiriTipRepository? = nil,
+        languages: FakeLanguages = FakeLanguages()
     ) -> AlarmEditorViewModel {
         AlarmEditorViewModel(
             alarmId: alarmId,
@@ -21,8 +23,15 @@ struct AlarmEditorViewModelTests {
             configRepository: configs ?? app.configs,
             standardRepository: app.standards,
             service: service ?? app.service,
+            siriTipRepository: siriTip ?? app.siriTip,
+            languages: languages.client,
             time: app.clock.client
         )
+    }
+
+    private func opened(_ editor: AlarmEditorViewModel, showingTip: Bool) async throws {
+        await editor.setup()
+        try await eventually("the tip") { editor.isShowingSiriTip == showingTip }
     }
 
     /// One whose save fails that way.
@@ -365,5 +374,80 @@ struct AlarmEditorViewModelTests {
         await editor.saveAsConfig()
         #expect(editor.alertError == nil)
         #expect(editor.name(of: editor.plan) == "Soft Start")
+    }
+
+    // MARK: - The tip about Siri
+
+    /// There as soon as the form is, so it doesn't slide in after.
+    @Test func theSiriTipShowsWhileAddingAnAlarm() async throws {
+        let editor = editor()
+        #expect(!editor.isShowingSiriTip)
+        await editor.setup()
+        #expect(editor.isShowingSiriTip)
+    }
+
+    @Test func itDoesntShowWhileEditingOne() async throws {
+        let alarm = Alarm.sample(turnedOnAt: nil)
+        try await app.alarms.save(alarm)
+        let editor = editor(alarm.id)
+        await editor.setup()
+        // Long enough for it to have come in.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!editor.isShowingSiriTip)
+    }
+
+    /// Siri only knows the phrase in English.
+    @Test func itDoesntShowOnADeviceInAnotherLanguage() async throws {
+        let editor = editor(languages: FakeLanguages(device: .spanish))
+        await editor.setup()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!editor.isShowingSiriTip)
+    }
+
+    @Test func closingItPutsItAwayForAWeek() async throws {
+        let editor = editor()
+        try await opened(editor, showingTip: true)
+        await editor.closeSiriTip()
+        try await eventually("the tip to go") { !editor.isShowingSiriTip }
+        #expect(editor.alertError == nil)
+
+        app.clock.move(to: calendar.at(3, 17, 5))
+        let aWeekLater = self.editor()
+        await aWeekLater.setup()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!aWeekLater.isShowingSiriTip)
+
+        app.clock.move(to: calendar.at(3, 17, 5, 1))
+        try await opened(self.editor(), showingTip: true)
+    }
+
+    @Test func itNeverShowsOnceSiriHasAddedAnAlarm() async throws {
+        try await app.siriTip.markUsed()
+        app.clock.move(to: calendar.at(6, 1, 5))
+        let editor = editor()
+        await editor.setup()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!editor.isShowingSiriTip)
+    }
+
+    @Test func aTipThatCouldntBeClosedStaysAndSaysSo() async throws {
+        var tips = app.siriTip
+        tips.close = { _ in throw Broken() }
+        let editor = editor(siriTip: tips)
+        try await opened(editor, showingTip: true)
+        await editor.closeSiriTip()
+        #expect(editor.alertError?.title == "Couldn't Close the Siri Tip")
+        #expect(editor.isShowingSiriTip)
+    }
+
+    /// The tip is extra. Without it, an alarm can still be added.
+    @Test func theEditorWorksWhenTheTipCantBeRead() async throws {
+        var tips = SiriTipRepository.unexpected
+        tips.fetch = { throw Broken() }
+        tips.tipStream = { AsyncThrowingStream { $0.finish(throwing: Broken()) } }
+        let editor = editor(siriTip: tips)
+        await editor.setup()
+        #expect(isLoaded(editor) && editor.canSave)
+        #expect(!editor.isShowingSiriTip)
     }
 }

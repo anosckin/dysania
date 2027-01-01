@@ -18,12 +18,25 @@ struct AlarmEditorView: View {
                 case .idle, .loading:
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // The form's colour, so the sheet doesn't change colour when it loads.
+                        .background(Color(.systemGroupedBackground))
                 case .loaded:
-                    form
+                    form.safeAreaInset(edge: .bottom) {
+                        if viewModel.isShowingSiriTip {
+                            SiriTipBar {
+                                Task { await viewModel.closeSiriTip() }
+                            }
+                            // It comes with the form, so only its leaving is animated.
+                            .transition(.asymmetric(
+                                insertion: .identity, removal: .move(edge: .bottom).combined(with: .opacity)
+                            ))
+                        }
+                    }
                 case let .error(error):
                     ErrorStateView(error: error)
                 }
             }
+            .animation(.default, value: viewModel.isShowingSiriTip)
             .navigationTitle(viewModel.title)
             .toolbarTitleDisplayMode(.inline)
             .toolbar {

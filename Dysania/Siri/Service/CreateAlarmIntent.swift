@@ -52,10 +52,13 @@ struct DysaniaShortcuts: AppShortcutsProvider {
 enum SiriAlarm {
     /// The alarm, and what Siri says back: its time, and when the rings start.
     static func add(
-        time: DateComponents, label: String?, recurrence: Calendar.RecurrenceRule?
+        time: DateComponents,
+        label: String?,
+        recurrence: Calendar.RecurrenceRule?,
+        service: AlarmService = DependencyContainer.shared.alarms,
+        tips: SiriTipRepository = .live(),
+        clock: TimeClient = .live()
     ) async throws(SiriAlarmError) -> (AlarmEntity, String) {
-        let clock = TimeClient.live()
-        let service = DependencyContainer.shared.alarms
 
         let request: AlarmRequest
         do throws(AlarmRequestError) {
@@ -78,6 +81,11 @@ enum SiriAlarm {
 
         do throws(AlarmServiceError) {
             let alarm = try await service.addAlarm(request.upBy, request.name, request.weekdays)
+            do {
+                try await tips.markUsed()
+            } catch {
+                // Quiet on purpose: the alarm is added. The tip about Siri just shows once more.
+            }
             // The rings start before the time that was asked for, so Siri says when.
             let answer = "\(String(localized: "Up by \(alarm.upBy.text)")). \(alarm.ringsText)."
             return (AlarmEntity(alarm, now: clock.now(), calendar: clock.calendar()), answer)

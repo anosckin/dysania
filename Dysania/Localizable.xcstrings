@@ -4791,6 +4791,54 @@
           }
         }
       }
+    },
+    "Next time, say %@ to Siri": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La próxima vez, dile %@ a Siri"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგ ჯერზე უთხარით Siri-ს: %@"
+          }
+        }
+      }
+    },
+    "Couldn't Close the Siri Tip": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cerrar el consejo de Siri"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri-ს რჩევა ვერ დაიხურა"
+          }
+        }
+      }
+    },
+    "It's still here. Try closing it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue aquí. Intenta cerrarlo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ აქ არის. სცადეთ ხელახლა დახურვა."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

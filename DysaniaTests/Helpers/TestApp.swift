@@ -11,6 +11,7 @@ struct TestApp {
     let standards: StandardConfigsRepository
     let hints: VolumeHintsRepository
     let puzzleSettings: PuzzleSettingsRepository
+    let siriTip: SiriTipRepository
     let service: AlarmService
     let puzzles: PuzzleService
 
@@ -23,6 +24,7 @@ struct TestApp {
         standards = .live(local: local)
         hints = .live(local: local)
         puzzleSettings = .live(local: local)
+        siriTip = .live(local: local)
         service = .live(
             alarmRepository: alarms, configRepository: configs, standardRepository: standards, alarmKit: ios.client, time: clock.client
         )

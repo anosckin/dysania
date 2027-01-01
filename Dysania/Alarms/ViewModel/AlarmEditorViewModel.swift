@@ -25,6 +25,7 @@ final class AlarmEditorViewModel {
     private var quietUntil: Date?
     var alertError: UserFacingError?
     var permissionError: UserFacingError?
+    private var siriTip: SiriTip?
 
     /// `nil` while the alarm is new. Set once it's stored, so saving again after
     /// iOS didn't take it updates it instead of adding a second one.
@@ -34,7 +35,10 @@ final class AlarmEditorViewModel {
     private let configRepository: RingConfigRepository
     private let standardRepository: StandardConfigsRepository
     private let service: AlarmService
+    private let siriTipRepository: SiriTipRepository
+    private let languages: LanguageClient
     private let time: TimeClient
+    private var tipWatcher: Task<Void, Never>?
 
     init(
         alarmId: UUID?,
@@ -42,6 +46,8 @@ final class AlarmEditorViewModel {
         configRepository: RingConfigRepository = .live(),
         standardRepository: StandardConfigsRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
+        siriTipRepository: SiriTipRepository = .live(),
+        languages: LanguageClient = .live(),
         time: TimeClient = .live()
     ) {
         self.alarmId = alarmId
@@ -50,7 +56,58 @@ final class AlarmEditorViewModel {
         self.configRepository = configRepository
         self.standardRepository = standardRepository
         self.service = service
+        self.siriTipRepository = siriTipRepository
+        self.languages = languages
         self.time = time
+    }
+
+    /// Only while adding one by hand, which is what it's an easier way for. And only
+    /// on a device in English: Siri knows the phrase in no other language.
+    var isShowingSiriTip: Bool {
+        guard isNew, let siriTip, languages.device() == .english else { return false }
+        return siriTip.isShowing(at: time.now())
+    }
+
+    /// It comes back after a week, until an alarm has been added through Siri.
+    func closeSiriTip() async {
+        do {
+            try await siriTipRepository.close(time.now())
+        } catch {
+            alertError = UserFacingError(
+                title: String(localized: "Couldn't Close the Siri Tip"),
+                message: String(localized: "It's still here. Try closing it again.")
+            )
+        }
+    }
+
+    /// Read before the form shows, so the tip is there with it and doesn't slide in late.
+    private func loadSiriTip() async {
+        guard isNew else { return }
+        do {
+            siriTip = try await siriTipRepository.fetch()
+        } catch {
+            // Quiet on purpose: the tip is extra. Without it, an alarm can still be added.
+            siriTip = nil
+        }
+    }
+
+    private func watchSiriTip() {
+        guard isNew else { return }
+        tipWatcher = Task { [weak self, siriTipRepository] in
+            do {
+                for try await tip in await siriTipRepository.tipStream() {
+                    guard let self else { return }
+                    self.siriTip = tip
+                }
+            } catch {
+                // Quiet on purpose: nothing is lost without the tip, so it just isn't shown.
+                self?.siriTip = nil
+            }
+        }
+    }
+
+    isolated deinit {
+        tipWatcher?.cancel()
     }
 
     var title: String {
@@ -92,7 +149,9 @@ final class AlarmEditorViewModel {
             } else {
                 pick(standardConfigs.newAlarmPlan(among: configs))
             }
+            await loadSiriTip()
             viewState = .loaded
+            watchSiriTip()
         } catch {
             viewState = .error(UserFacingError(
                 title: isNew ? String(localized: "Couldn't Load Your Configs") : String(localized: "Couldn't Open This Alarm"),
