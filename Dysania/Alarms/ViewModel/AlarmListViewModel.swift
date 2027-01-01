@@ -17,9 +17,18 @@ final class AlarmListViewModel {
     private var isAllowed = true
     private(set) var isShowingVolumeTip = false
 
-    var isPresentingEditor = false
-    var isPresentingVolumeHelp = false
-    private(set) var editingAlarmId: UUID?
+    /// What's open over the list. One value, so it can't be two things at once.
+    enum Sheet: Hashable, Identifiable {
+        case newAlarm
+        case alarm(id: UUID)
+        case volumeHelp
+
+        var id: Self {
+            self
+        }
+    }
+
+    var sheet: Sheet?
     /// Set while asking whether to skip.
     var skipQuestion: SkipQuestion?
     var alertError: UserFacingError?
@@ -89,7 +98,7 @@ final class AlarmListViewModel {
     // MARK: - Alarm volume
 
     func presentVolumeHelp() async {
-        isPresentingVolumeHelp = true
+        sheet = .volumeHelp
         guard isShowingVolumeTip else { return }
         // Quiet on purpose: the steps are open, and that's all the tip was for.
         try? await hintsRepository.closeTip()
@@ -112,7 +121,7 @@ final class AlarmListViewModel {
         let calendar = time.calendar()
         guard case .loaded = viewState,
               !alarms.isEmpty,
-              !isPresentingEditor,
+              sheet == nil,
               !isBlocked(at: now),
               !alarms.contains(where: { $0.isActive(at: now, calendar: calendar) }) else { return }
         // Quiet on purpose: it's only a tip, and the line above it stays.
@@ -135,8 +144,7 @@ final class AlarmListViewModel {
     }
 
     func presentNewAlarm() {
-        editingAlarmId = nil
-        isPresentingEditor = true
+        sheet = .newAlarm
     }
 
     func presentEdit(_ alarm: Alarm) {
@@ -144,8 +152,7 @@ final class AlarmListViewModel {
             alertError = .alarmIsActive(alarm)
             return
         }
-        editingAlarmId = alarm.id
-        isPresentingEditor = true
+        sheet = .alarm(id: alarm.id)
     }
 
     func setOn(_ isOn: Bool, _ alarm: Alarm) async {

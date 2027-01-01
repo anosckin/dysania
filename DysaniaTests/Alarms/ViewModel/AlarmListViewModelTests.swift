@@ -44,7 +44,7 @@ struct AlarmListViewModelTests {
         await list.setup()
         guard case .loaded = list.viewState else { Issue.record("It didn't load"); return }
         #expect(list.alarms == [early, late])
-        #expect(!list.isPresentingEditor && !list.isPresentingVolumeHelp)
+        #expect(list.sheet == nil)
     }
 
     @Test func itLoadsOnlyOnce() async throws {
@@ -165,12 +165,10 @@ struct AlarmListViewModelTests {
         let alarm = Alarm.sample(turnedOnAt: app.clock.now)
         let list = list()
         list.presentEdit(alarm)
-        #expect(list.isPresentingEditor)
-        #expect(list.editingAlarmId == alarm.id)
-        list.isPresentingEditor = false
+        #expect(list.sheet == .alarm(id: alarm.id))
+        list.sheet = nil
         list.presentNewAlarm()
-        #expect(list.isPresentingEditor)
-        #expect(list.editingAlarmId == nil)
+        #expect(list.sheet == .newAlarm)
     }
 
     @Test func aRingingAlarmCantBeEdited() {
@@ -178,7 +176,7 @@ struct AlarmListViewModelTests {
         let list = list()
         app.clock.move(to: calendar.at(3, 10, 6, 50))
         list.presentEdit(alarm)
-        #expect(!list.isPresentingEditor)
+        #expect(list.sheet == nil)
         #expect(list.alertError == .alarmIsActive(alarm))
         #expect(list.alertError?.title.contains(alarm.upBy.text) == true)
     }
@@ -365,7 +363,7 @@ struct AlarmListViewModelTests {
         try await eventually("the new alarm") { list.alarms.count == 1 }
         await list.refresh()
         #expect(try await tip() == .waiting)
-        list.isPresentingEditor = false
+        list.sheet = nil
         await list.refresh()
         #expect(try await tip() == .showing)
     }
@@ -413,7 +411,7 @@ struct AlarmListViewModelTests {
         await list.setup()
         try await eventually("the tip") { list.isShowingVolumeTip }
         await list.presentVolumeHelp()
-        #expect(list.isPresentingVolumeHelp)
+        #expect(list.sheet == .volumeHelp)
         #expect(try await tip() == .done)
     }
 
@@ -421,7 +419,7 @@ struct AlarmListViewModelTests {
         // Closing one that isn't there would keep it from ever showing.
         let list = list(hints: .unexpected)
         await list.presentVolumeHelp()
-        #expect(list.isPresentingVolumeHelp)
+        #expect(list.sheet == .volumeHelp)
     }
 
     @Test func theAlarmsWorkWithoutTheTip() async throws {

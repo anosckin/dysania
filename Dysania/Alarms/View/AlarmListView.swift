@@ -41,11 +41,12 @@ struct AlarmListView: View {
             }
             .flat()
         }
-        .sheet(isPresented: $viewModel.isPresentingEditor, onDismiss: refresh) {
-            AlarmEditorView(alarmId: viewModel.editingAlarmId)
-        }
-        .sheet(isPresented: $viewModel.isPresentingVolumeHelp) {
-            VolumeHelpView()
+        .sheet(item: $viewModel.sheet, onDismiss: refresh) { sheet in
+            switch sheet {
+            case .newAlarm: AlarmEditorView(alarmId: nil)
+            case let .alarm(id): AlarmEditorView(alarmId: id)
+            case .volumeHelp: VolumeHelpView()
+            }
         }
         .alert(
             "Skip \(viewModel.skipQuestion?.day ?? "")?",
