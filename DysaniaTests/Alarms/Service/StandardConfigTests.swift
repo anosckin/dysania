@@ -113,4 +113,11 @@ struct StandardConfigTests {
         try await app.service.deleteConfig(config.id)
         #expect(try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll()) == .severity(.standard))
     }
+
+    /// Custom rings belong to one alarm, so they can't be what the next one starts with.
+    @Test func customIsNeverWhatNewAlarmsStartWith() async throws {
+        try await app.standards.setNewAlarmPlan(.custom)
+        #expect(try await app.standards.fetch().pickedForNewAlarms == .severity(.standard))
+        #expect(StandardConfigs(removed: [], pickedForNewAlarms: .custom).newAlarmPlan(among: []) == .severity(.standard))
+    }
 }
