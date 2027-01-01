@@ -34,14 +34,4 @@ enum Severity: String, CaseIterable, Sendable {
     var canBeRemoved: Bool {
         self != .standard
     }
-
-    /// What it has rung before, like when it could take up to an hour. Alarms saved back
-    /// then still have these.
-    var formerRings: [[Int]] {
-        switch self {
-        case .standard: [[30, 20, 10, 5, 0], [30, 20, 10, 0]]
-        case .mild: []
-        case .severe: [[60, 45, 30, 20, 15, 10, 5, 0]]
-        }
-    }
 }

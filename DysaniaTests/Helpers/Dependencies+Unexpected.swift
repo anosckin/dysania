@@ -65,6 +65,9 @@ extension AlarmService {
             Issue.record("AlarmService.ringAnswers wasn't expected")
             return AsyncStream { $0.finish() }
         },
+        ringUpdates: { try notExpected("AlarmService.ringUpdates") },
+        takeRingUpdate: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.takeRingUpdate") },
+        keepFormerRings: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.keepFormerRings") },
         saveConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveConfig") },
         deleteConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.deleteConfig") },
         removeStandardConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.removeStandardConfig") },

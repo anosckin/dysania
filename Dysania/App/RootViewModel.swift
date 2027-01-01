@@ -17,6 +17,8 @@ final class RootViewModel {
     private var quizOpenedAt = Date.distantPast
     var isPresentingVolumeHelp = false
     private(set) var isAskingAboutVolume = false
+    /// The question about it is showing.
+    var ringUpdate: RingUpdate?
     private var alarms: [Alarm] = []
 
     private let repository: AlarmRepository
@@ -211,17 +213,65 @@ final class RootViewModel {
         do throws(AlarmServiceError) {
             try await service.sync()
         } catch {
+            alertError = Self.syncProblem(error)
+            return
+        }
+        await askAboutRingUpdates()
+    }
+
+    private static func syncProblem(_ error: AlarmServiceError) -> UserFacingError {
+        switch error {
+        case .tooManyRings:
+            UserFacingError(
+                title: String(localized: "Some Rings Won't Go Off"),
+                message: String(localized: "iOS won't take any more alarms. Turn off or delete one you don't need.")
+            )
+        case .notSaved, .active, .notScheduled:
+            UserFacingError(
+                title: String(localized: "Couldn't Check Your Alarms"),
+                message: String(localized: "Some may not ring, or ring when they shouldn't. Close Dysania and open it again.")
+            )
+        }
+    }
+
+    // MARK: - Configs that changed somewhere else
+
+    /// One at a time, when there are more.
+    private func askAboutRingUpdates() async {
+        guard !isPresentingQuiz else { return }
+        do {
+            ringUpdate = try await service.ringUpdates().first
+        } catch {
+            // Quiet on purpose: the alarms ring the way they did, and the alarm list says
+            // when they can't be read.
+            ringUpdate = nil
+        }
+    }
+
+    func takeRingUpdate(_ update: RingUpdate) async {
+        await answer(update) { () async throws(AlarmServiceError) in try await self.service.takeRingUpdate(update.plan) }
+    }
+
+    func keepFormerRings(_ update: RingUpdate) async {
+        await answer(update) { () async throws(AlarmServiceError) in try await self.service.keepFormerRings(update.plan) }
+    }
+
+    private func answer(_ update: RingUpdate, _ change: () async throws(AlarmServiceError) -> Void) async {
+        ringUpdate = nil
+        do throws(AlarmServiceError) {
+            try await change()
+            await askAboutRingUpdates()
+        } catch {
             alertError = switch error {
-            case .tooManyRings:
+            case .notSaved:
                 UserFacingError(
-                    title: String(localized: "Some Rings Won't Go Off"),
-                    message: String(localized: "iOS won't take any more alarms. Turn off or delete one you don't need.")
+                    title: String(localized: "Couldn't Change the Alarms Using \(update.name)"),
+                    message: String(localized: "They ring the way they did. Dysania asks again the next time you open it.")
                 )
-            case .notSaved, .active, .notScheduled:
-                UserFacingError(
-                    title: String(localized: "Couldn't Check Your Alarms"),
-                    message: String(localized: "Some may not ring, or ring when they shouldn't. Close Dysania and open it again.")
-                )
+            case .active:
+                .configIsActive(name: update.name)
+            case .tooManyRings, .notScheduled:
+                Self.syncProblem(error)
             }
         }
     }

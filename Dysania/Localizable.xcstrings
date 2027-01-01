@@ -4321,6 +4321,153 @@
           }
         }
       }
+    },
+    "%@ Has Changed": {
+      "comment": "The argument is the name of a config.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha cambiado"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შეიცვალა"
+          }
+        }
+      }
+    },
+    "It now rings %@ minutes before.": {
+      "comment": "The argument is a list of numbers, like 10, 5 and 0.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora suena %@ minutos antes."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახლა რეკავს %@ წუთით ადრე."
+          }
+        }
+      }
+    },
+    "It now rings %@ minutes before. It was %@.": {
+      "comment": "Both arguments are lists of numbers, like 10, 5 and 0.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora suena %1$@ minutos antes. Antes era %2$@."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახლა რეკავს %1$@ წუთით ადრე. იყო %2$@."
+          }
+        }
+      }
+    },
+    "Update the Alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar la alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარის განახლება"
+          }
+        }
+      }
+    },
+    "Update %lld Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar %lld alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld მაღვიძარის განახლება"
+          }
+        }
+      }
+    },
+    "Keep Its Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener sus toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მისი ზარების დატოვება"
+          }
+        }
+      }
+    },
+    "Keep Their Rings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener sus toques"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მათი ზარების დატოვება"
+          }
+        }
+      }
+    },
+    "Couldn't Change the Alarms Using %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cambiar las alarmas con %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები შაბლონით %@ ვერ შეიცვალა"
+          }
+        }
+      }
+    },
+    "They ring the way they did. Dysania asks again the next time you open it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suenan como antes. Dysania vuelve a preguntar la próxima vez que la abras."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ ძველებურად რეკავს. Dysania ხელახლა გკითხავთ, როცა შემდეგ გახსნით."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

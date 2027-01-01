@@ -14,34 +14,16 @@ struct AlarmSyncTests {
         SystemRing.id(alarmId: alarm.id, name: "", ring: ring)
     }
 
-    // MARK: - Rings from when they took up to an hour
+    // MARK: - Built-in rings that have changed since
 
-    @Test func anAlarmWithTheOldBuiltInRingsGetsTodays() async throws {
-        let severe = Alarm.sample(plan: .severity(.severe), rings: [60, 45, 30, 20, 15, 10, 5, 0], turnedOnAt: nil)
+    /// Nothing changes how an alarm rings without asking.
+    @Test func anAlarmWithOlderBuiltInRingsKeepsThem() async throws {
         let standard = Alarm.sample(upBy: .at(9), plan: .severity(.standard), rings: [30, 20, 10, 5, 0], turnedOnAt: app.clock.now)
-        try await app.alarms.save(severe)
         try await app.alarms.save(standard)
         try await app.service.sync()
-        #expect(try await app.alarms.fetch(severe.id)?.rings == Severity.severe.rings)
-        #expect(try await app.alarms.fetch(standard.id)?.rings == [15, 10, 5, 0])
-        #expect(app.ios.schedules == [.once(.at(8, 45)), .once(.at(8, 50)), .once(.at(8, 55)), .once(.at(9))])
-    }
-
-    @Test func ringsSetByHandStayAsTheyAre() async throws {
-        let custom = Alarm.sample(plan: .custom, rings: [60, 45, 30, 20, 15, 10, 5, 0], turnedOnAt: nil)
-        try await app.alarms.save(custom)
-        try await app.service.sync()
-        #expect(try await app.alarms.fetch(custom.id) == custom)
-    }
-
-    @Test func anAlarmInTheMiddleOfTheOldRingsKeepsThemForNow() async throws {
-        // On since yesterday, and its first ring was at 4:30.
-        let ringing = Alarm.sample(
-            upBy: .at(5, 30), plan: .severity(.severe), rings: [60, 45, 30, 20, 15, 10, 5, 0], turnedOnAt: calendar.at(3, 9, 22)
-        )
-        try await app.alarms.save(ringing)
-        try await app.service.sync()
-        #expect(try await app.alarms.fetch(ringing.id) == ringing)
+        #expect(try await app.alarms.fetch(standard.id) == standard)
+        #expect(app.ios.schedules.contains(.once(.at(8, 30))))
+        #expect(app.ios.schedules.count == 5)
     }
 
     // MARK: - What's scheduled, cancelled and left alone

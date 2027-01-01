@@ -29,12 +29,6 @@ struct SeverityTests {
         #expect(severity.rings[0] <= 30)
     }
 
-    /// Or alarms that have the old ones would never be told apart from ones set by hand.
-    @Test(arguments: Severity.allCases)
-    func theOldRingsAreNotTodays(severity: Severity) {
-        #expect(!severity.formerRings.contains(severity.rings))
-    }
-
     /// They're in people's databases.
     @Test func theSavedNamesStayTheSame() {
         #expect(Severity.allCases.map(\.rawValue) == ["moderate", "mild", "severe"])

@@ -382,4 +382,83 @@ struct RootViewModelTests {
         await root.appBecameActive()
         #expect(root.alertError?.title == title)
     }
+
+    // MARK: - Configs that changed somewhere else
+
+    private let standard = RingPlan.severity(.standard)
+
+    /// Two alarms that still have older rings of Standard.
+    private func saveAlarmsBehind() async throws {
+        try await app.alarms.save(.sample(upBy: .at(8), plan: standard, rings: [30, 20, 10, 0], turnedOnAt: nil))
+        try await app.alarms.save(.sample(upBy: .at(9), plan: standard, rings: [30, 20, 10, 0], turnedOnAt: nil))
+    }
+
+    @Test func openingTheAppAsksAboutRingsThatChanged() async throws {
+        let root = root()
+        await root.appBecameActive()
+        #expect(root.ringUpdate == nil)
+        try await saveAlarmsBehind()
+        await root.appBecameActive()
+        #expect(root.ringUpdate?.title == "Standard Has Changed")
+        #expect(root.ringUpdate?.updateTitle == "Update 2 Alarms")
+    }
+
+    @Test func updatingGivesTheAlarmsTheNewRings() async throws {
+        try await saveAlarmsBehind()
+        let root = root()
+        await root.appBecameActive()
+        try await root.takeRingUpdate(#require(root.ringUpdate))
+        #expect(try await app.alarms.fetchAll().map(\.rings) == [Severity.standard.rings, Severity.standard.rings])
+        #expect(root.ringUpdate == nil && root.alertError == nil)
+    }
+
+    @Test func keepingMakesTheAlarmsCustom() async throws {
+        try await saveAlarmsBehind()
+        let root = root()
+        await root.appBecameActive()
+        try await root.keepFormerRings(#require(root.ringUpdate))
+        #expect(try await app.alarms.fetchAll().map(\.plan) == [.custom, .custom])
+        #expect(try await app.alarms.fetchAll().map(\.rings) == [[30, 20, 10, 0], [30, 20, 10, 0]])
+        #expect(root.ringUpdate == nil && root.alertError == nil)
+        // It's settled, so it isn't asked again.
+        await root.appBecameActive()
+        #expect(root.ringUpdate == nil)
+    }
+
+    @Test func theNextOneIsAskedAfterTheAnswer() async throws {
+        try await saveAlarmsBehind()
+        try await app.alarms.save(.sample(upBy: .at(10), plan: .severity(.severe), rings: [60, 0], turnedOnAt: nil))
+        let root = root()
+        await root.appBecameActive()
+        try await root.keepFormerRings(#require(root.ringUpdate))
+        #expect(root.ringUpdate?.title == "Severe Has Changed")
+        #expect(root.ringUpdate?.updateTitle == "Update the Alarm")
+    }
+
+    @Test(arguments: [
+        (.notSaved, "Couldn't Change the Alarms Using Standard"), (.active, "Can't Change Standard Yet"),
+        (.tooManyRings, "Some Rings Won't Go Off"), (.notScheduled, "Couldn't Check Your Alarms")
+    ] as [(AlarmServiceError, String)])
+    func anAnswerThatFailsSaysWhatWentWrong(error: AlarmServiceError, title: String) async throws {
+        try await saveAlarmsBehind()
+        var service = app.service
+        service.takeRingUpdate = { _ async throws(AlarmServiceError) in throw error }
+        service.keepFormerRings = { _ async throws(AlarmServiceError) in throw error }
+        let root = root(service: service)
+        await root.appBecameActive()
+        let update = try #require(root.ringUpdate)
+        await root.takeRingUpdate(update)
+        #expect(root.alertError?.title == title && root.ringUpdate == nil)
+        root.alertError = nil
+        await root.keepFormerRings(update)
+        #expect(root.alertError?.title == title)
+    }
+
+    @Test func ringsThatCantBeLookedUpArentAskedAbout() async {
+        var service = app.service
+        service.ringUpdates = { throw Broken() }
+        let root = root(service: service)
+        await root.appBecameActive()
+        #expect(root.ringUpdate == nil && root.alertError == nil)
+    }
 }

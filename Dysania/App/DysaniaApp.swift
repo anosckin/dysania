@@ -56,6 +56,21 @@ struct RootView: View {
             VolumeHelpView()
         }
         .errorAlert($viewModel.alertError)
+        .alert(
+            viewModel.ringUpdate?.title ?? "",
+            isPresented: Binding(get: { viewModel.ringUpdate != nil }, set: { if !$0 { viewModel.ringUpdate = nil } }),
+            presenting: viewModel.ringUpdate
+        ) { update in
+            Button(update.updateTitle) {
+                Task { await viewModel.takeRingUpdate(update) }
+            }
+            .keyboardShortcut(.defaultAction)
+            Button(update.keepTitle) {
+                Task { await viewModel.keepFormerRings(update) }
+            }
+        } message: { update in
+            Text(update.message)
+        }
     }
 
     /// In both tabs, so "I'm Up" is there wherever the app was left.

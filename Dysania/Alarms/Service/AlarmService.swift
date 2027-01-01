@@ -44,6 +44,14 @@ struct AlarmService: Sendable {
     /// A value each time a ring is answered, also for one that opened the app.
     var ringAnswers: @Sendable () async -> AsyncStream<Void>
 
+    /// Configs that changed somewhere else, for alarms that still ring the old way.
+    /// None while someone is being woken up: the question can wait.
+    var ringUpdates: @Sendable () async throws -> [RingUpdate]
+    /// The alarms that were behind get the rings their config has now.
+    var takeRingUpdate: @Sendable (_ plan: RingPlan) async throws(AlarmServiceError) -> Void
+    /// The alarms that were behind keep their rings, as custom ones.
+    var keepFormerRings: @Sendable (_ plan: RingPlan) async throws(AlarmServiceError) -> Void
+
     /// Changes the alarms that use the config too.
     var saveConfig: @Sendable (_ config: RingConfig) async throws(AlarmServiceError) -> Void
     /// Alarms that use the config keep their rings, as custom ones.
@@ -86,6 +94,9 @@ extension AlarmService {
             hasRingsLeft: { try await service.hasRingsLeft() },
             answerRing: { () async throws(AlarmServiceError) in try await service.answerRing() },
             ringAnswers: { await service.ringAnswers() },
+            ringUpdates: { try await service.ringUpdates() },
+            takeRingUpdate: { plan async throws(AlarmServiceError) in try await service.takeRingUpdate(plan) },
+            keepFormerRings: { plan async throws(AlarmServiceError) in try await service.keepFormerRings(plan) },
             saveConfig: { config async throws(AlarmServiceError) in try await service.save(config) },
             deleteConfig: { id async throws(AlarmServiceError) in try await service.deleteConfig(id: id) },
             removeStandardConfig: { severity async throws(AlarmServiceError) in try await service.removeStandardConfig(severity) },
@@ -262,6 +273,52 @@ private actor LiveAlarmService {
         return stream
     }
 
+    // MARK: - Configs
+
+    func ringUpdates() async throws -> [RingUpdate] {
+        let alarms = try await alarmRepository.fetchAll()
+        guard try !isWakingSomeoneUp(alarms) else { return [] }
+        return try await alarms.ringUpdates(configs: configRepository.fetchAll())
+    }
+
+    private func isWakingSomeoneUp(_ alarms: [Alarm]) throws -> Bool {
+        if alarms.contains(where: { $0.isActive(at: time.now(), calendar: time.calendar()) }) { return true }
+        // The last ring can still be going when its alarm is over.
+        return try isAllowed && alarmKit.rings().contains(where: \.isRinging)
+    }
+
+    func takeRingUpdate(_ plan: RingPlan) async throws(AlarmServiceError) {
+        try await changeAlarmsBehind(plan) { alarm, rings in alarm.rings = rings }
+    }
+
+    func keepFormerRings(_ plan: RingPlan) async throws(AlarmServiceError) {
+        try await changeAlarmsBehind(plan) { alarm, _ in alarm.plan = .custom }
+    }
+
+    private func changeAlarmsBehind(
+        _ plan: RingPlan,
+        _ change: @Sendable (inout Alarm, _ rings: [Int]) -> Void
+    ) async throws(AlarmServiceError) {
+        try await store {
+            guard let rings = try await self.rings(of: plan) else { return }
+            var alarms = try await self.alarmRepository.fetchAll().behind(plan, rings: rings)
+            try self.refuseIfActive(alarms)
+            for index in alarms.indices {
+                change(&alarms[index], rings)
+            }
+            try await self.alarmRepository.saveTogether(alarms)
+        }
+    }
+
+    /// `nil` when there's nothing to follow: it's custom, or the config is gone.
+    private func rings(of plan: RingPlan) async throws -> [Int]? {
+        switch plan {
+        case let .severity(severity): severity.rings
+        case let .config(id): try await configRepository.fetch(id)?.rings
+        case .custom: nil
+        }
+    }
+
     func save(_ config: RingConfig) async throws(AlarmServiceError) {
         try await store {
             var alarms = try await self.alarmRepository.fetchAllUsingConfig(config.id)
@@ -343,7 +400,7 @@ private actor LiveAlarmService {
     private func matchStoredAlarms() async throws {
         let now = time.now()
         let calendar = time.calendar()
-        let alarms = try await shortened(alarmRepository.fetchAll(), now: now, calendar: calendar)
+        let alarms = try await alarmRepository.fetchAll()
         guard isAllowed else { return }
 
         // What's ringing right now only stops if its alarm was turned off,
@@ -373,20 +430,5 @@ private actor LiveAlarmService {
         for ring in missing.filter({ !$0.isComeback }) + missing.filter(\.isComeback) {
             try await alarmKit.schedule(ring)
         }
-    }
-
-    /// The built-in rings have changed, and used to take up to an hour. An alarm that still has old ones gets
-    /// today's, once it isn't in the middle of ringing them.
-    private func shortened(_ alarms: [Alarm], now: Date, calendar: Calendar) async throws -> [Alarm] {
-        var alarms = alarms
-        var changed: [Alarm] = []
-        for index in alarms.indices {
-            guard case let .severity(severity) = alarms[index].plan, severity.formerRings.contains(alarms[index].rings),
-                  !alarms[index].isActive(at: now, calendar: calendar) else { continue }
-            alarms[index].rings = severity.rings
-            changed.append(alarms[index])
-        }
-        if !changed.isEmpty { try await alarmRepository.saveTogether(changed) }
-        return alarms
     }
 }
