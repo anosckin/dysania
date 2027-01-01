@@ -16,28 +16,19 @@ extension VolumeHintsRepository {
     static func live(local: LocalDataSource = DataSourceContainer.shared.local) -> Self {
         Self(
             showTip: {
-                try await local.updateSingleton(VolumeHints.self) { hints in
-                    if hints.tip == .waiting { hints.tip = .showing }
-                }
+                try await local.updateSingleton(VolumeHints.self) { $0.showTip() }
             },
             closeTip: {
-                try await local.updateSingleton(VolumeHints.self) { $0.tip = .done }
+                try await local.updateSingleton(VolumeHints.self) { $0.closeTip() }
             },
             ask: {
-                try await local.updateSingleton(VolumeHints.self) { hints in
-                    guard hints.question == .waiting else { return }
-                    hints.question = .showing
-                    hints.tip = .done
-                }
+                try await local.updateSingleton(VolumeHints.self) { $0.ask() }
             },
             closeQuestion: {
-                try await local.updateSingleton(VolumeHints.self) { $0.question = .done }
+                try await local.updateSingleton(VolumeHints.self) { $0.closeQuestion() }
             },
             closeAll: {
-                try await local.updateSingleton(VolumeHints.self) { hints in
-                    if hints.tip == .showing { hints.tip = .done }
-                    if hints.question == .showing { hints.question = .done }
-                }
+                try await local.updateSingleton(VolumeHints.self) { $0.closeAll() }
             },
             hintsStream: {
                 local.observeSingleton(VolumeHints.self)

@@ -14,4 +14,31 @@ struct VolumeHints: Hashable, Sendable {
     var tip: Progress
     /// Asks if it was loud enough, after the first "I'm Up".
     var question: Progress
+
+    /// Does nothing if it has been shown before.
+    mutating func showTip() {
+        if tip == .waiting { tip = .showing }
+    }
+
+    mutating func closeTip() {
+        tip = .done
+    }
+
+    /// Does nothing if it has been asked before. Takes the tip's place, so the
+    /// two are never on screen together.
+    mutating func ask() {
+        guard question == .waiting else { return }
+        question = .showing
+        tip = .done
+    }
+
+    mutating func closeQuestion() {
+        question = .done
+    }
+
+    /// Whatever is showing. What still waits gets its turn later.
+    mutating func closeAll() {
+        if tip == .showing { tip = .done }
+        if question == .showing { question = .done }
+    }
 }
