@@ -301,15 +301,19 @@ struct SettingsViewModelTests {
         #expect(settings.language == nil)
         settings.setLanguage(.georgian)
         #expect(settings.language == .georgian)
-        #expect(settings.languageChange == LanguageChange(language: .georgian, needsReopen: true))
-        #expect(settings.languageChange?.title == "Reopen Dysania to Change the Language")
+        #expect(settings.languageChange == LanguageChange(picked: .georgian, language: .georgian, needsReopen: true))
+        #expect(settings.languageChange?.title(deviceName: "iPhone") == "Reopen Dysania to Change the Language")
         #expect(settings.languageChange?.message?.contains("ქართული") == true)
         // Back to the one it's in. It still says so, or it looks like nothing happened.
         settings.setLanguage(.english)
         #expect(settings.language == .english)
-        #expect(settings.languageChange == LanguageChange(language: .english, needsReopen: false))
-        #expect(settings.languageChange?.title == "Language Changed to English")
+        #expect(settings.languageChange == LanguageChange(picked: .english, language: .english, needsReopen: false))
+        #expect(settings.languageChange?.title(deviceName: "iPhone") == "Language Changed to English")
         #expect(settings.languageChange?.message == nil)
+        // Named the way the list names it, not by the language the device happens to be in.
+        settings.setLanguage(nil)
+        #expect(settings.languageChange == LanguageChange(picked: nil, language: .english, needsReopen: false))
+        #expect(settings.languageChange?.title(deviceName: "iPad") == "Language Changed to Same as iPad")
     }
 
     @Test func followingTheDeviceNeedsTheAppReopenedWhenItsInAnotherLanguage() async throws {
@@ -318,6 +322,6 @@ struct SettingsViewModelTests {
         settings.setLanguage(nil)
         #expect(settings.language == nil)
         // The device's, which is the one it will open in.
-        #expect(settings.languageChange == LanguageChange(language: .spanish, needsReopen: true))
+        #expect(settings.languageChange == LanguageChange(picked: nil, language: .spanish, needsReopen: true))
     }
 }

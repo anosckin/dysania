@@ -39,7 +39,7 @@ struct SettingsView: View {
             Text("It won't come up while VoiceOver is on.")
         }
         .alert(
-            viewModel.languageChange?.title ?? "",
+            viewModel.languageChange?.title(deviceName: LanguageSection.deviceName) ?? "",
             isPresented: Binding(get: { viewModel.languageChange != nil }, set: { if !$0 { viewModel.languageChange = nil } }),
             presenting: viewModel.languageChange
         ) { _ in

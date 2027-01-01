@@ -4304,6 +4304,23 @@
           }
         }
       }
+    },
+    "Language Changed to Same as %@": {
+      "comment": "The argument is iPhone or iPad.",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma cambiado a Igual que el %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ენა შეიცვალა: როგორც %@-ზე"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

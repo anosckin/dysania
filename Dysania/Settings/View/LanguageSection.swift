@@ -8,7 +8,7 @@ struct LanguageSection: View {
     var body: some View {
         Section {
             Picker("Language", selection: Binding(get: { viewModel.language }, set: { viewModel.setLanguage($0) })) {
-                Text("Same as \(deviceName)").tag(AppLanguage?.none)
+                Text("Same as \(Self.deviceName)").tag(AppLanguage?.none)
                 ForEach(AppLanguage.allCases) { language in
                     Text(verbatim: language.name).tag(AppLanguage?.some(language))
                 }
@@ -19,7 +19,7 @@ struct LanguageSection: View {
         }
     }
 
-    private var deviceName: String {
+    static var deviceName: String {
         UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
     }
 }
