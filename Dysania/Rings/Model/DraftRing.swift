@@ -13,6 +13,11 @@ struct DraftRing: Identifiable, Hashable, Sendable {
         minutesBefore > Self.earliest
     }
 
+    /// The one at the time to be up by. It always rings, so it can't be changed or removed.
+    var isUpBy: Bool {
+        minutesBefore == 0
+    }
+
     var leadText: String {
         if isTooLate { return String(localized: "After you have to be up") }
         if minutesBefore == 0 { return String(localized: "When you have to be up") }
@@ -38,6 +43,16 @@ extension [DraftRing] {
         removeAll { $0.id == ring.id || $0.minutesBefore == ring.minutesBefore }
         append(ring)
         sort { $0.minutesBefore > $1.minutesBefore }
+    }
+
+    /// Leaves the one at the time to be up by.
+    mutating func remove(_ ring: DraftRing) {
+        removeAll { $0.id == ring.id && !$0.isUpBy }
+    }
+
+    /// Rings saved before it had to be there can be without it.
+    mutating func addUpBy() {
+        if !contains(where: \.isUpBy) { append(DraftRing(minutesBefore: 0)) }
     }
 
     /// A bit before the first one. If that's too far back, the earliest that isn't taken.

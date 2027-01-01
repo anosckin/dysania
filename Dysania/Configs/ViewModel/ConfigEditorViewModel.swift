@@ -80,6 +80,7 @@ configId == nil && builtIn == nil ? String(localized: "Add Config") : String(loc
                 ringSetup = RingSetup(builtIn.rings)
                 alarmCount = try await alarmRepository.fetchAll().count { $0.plan == .severity(builtIn) }
             }
+            ringSetup.rings.addUpBy()
             viewState = .loaded
         } catch {
             viewState = .error(UserFacingError(

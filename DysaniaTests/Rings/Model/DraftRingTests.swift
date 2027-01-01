@@ -65,6 +65,26 @@ struct DraftRingTests {
         #expect(rings == before)
     }
 
+    // MARK: - The ring at the time to be up by
+
+    @Test func theRingAtTheTimeToBeUpByCantBeRemoved() {
+        var rings = [DraftRing]([30, 10, 0])
+        rings.remove(rings[2])
+        #expect(rings.minutesBefore == [30, 10, 0])
+        rings.remove(rings[0])
+        rings.remove(rings[0])
+        #expect(rings.minutesBefore == [0])
+    }
+
+    @Test func ringsWithoutItGetIt() {
+        var rings = [DraftRing]([30, 10])
+        rings.addUpBy()
+        #expect(rings.minutesBefore == [30, 10, 0])
+        let before = rings
+        rings.addUpBy()
+        #expect(rings == before)
+    }
+
     // MARK: - What a new ring starts at
 
     @Test(arguments: [

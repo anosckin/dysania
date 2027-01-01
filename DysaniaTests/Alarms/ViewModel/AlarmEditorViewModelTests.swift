@@ -66,6 +66,25 @@ struct AlarmEditorViewModelTests {
         #expect(editor.ringSetup.rings.minutesBefore == [40, 0])
     }
 
+    /// Set by hand, the time to be up by always rings.
+    @Test func ringsSetByHandGetTheOneAtTheTimeToBeUpBy() async throws {
+        let custom = Alarm.sample(plan: .custom, rings: [40, 20], turnedOnAt: nil)
+        let config = RingConfig(id: UUID(), name: "Early Only", rings: [30, 10])
+        let using = Alarm.sample(upBy: .at(9), plan: .config(id: config.id), rings: config.rings, turnedOnAt: nil)
+        try await app.service.saveConfig(config)
+        try await app.alarms.save(custom)
+        try await app.alarms.save(using)
+        let first = editor(custom.id)
+        await first.setup()
+        #expect(first.ringSetup.rings.minutesBefore == [40, 20, 0])
+        // An alarm that follows a config has the config's rings, as they are.
+        let second = editor(using.id)
+        await second.setup()
+        #expect(second.ringSetup.rings.minutesBefore == [30, 10])
+        second.pick(.custom)
+        #expect(second.ringSetup.rings.minutesBefore == [30, 10, 0])
+    }
+
     @Test func openingItAgainKeepsWhatWasChanged() async {
         let editor = editor()
         await editor.setup()

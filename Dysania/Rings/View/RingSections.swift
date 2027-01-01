@@ -37,11 +37,6 @@ struct RingSections: View {
             RingListEditor(setup: $setup, upBy: upBy ?? exampleUpBy)
         } header: {
             Text(setup.mode == .minutes ? String(localized: "Rings") : String(localized: "Rings at"))
-        } footer: {
-            if setup.rings.isEmpty {
-                Text("Add at least one ring.")
-                    .foregroundStyle(.red)
-            }
         }
     }
 }

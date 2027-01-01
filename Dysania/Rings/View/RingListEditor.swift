@@ -21,11 +21,29 @@ struct RingListEditor: View {
             wheel(for: openRing)
         }
         ForEach(setup.rings) { ring in
-            row(ring)
+            if ring.isUpBy {
+                upByRow(ring)
+            } else {
+                row(ring)
+            }
             if let openRing = setup.openRing, openRing.id == ring.id {
                 wheel(for: openRing)
             }
         }
+    }
+
+    /// Nothing to press: it always rings.
+    private func upByRow(_ ring: DraftRing) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if setup.mode == .times {
+                Text(upBy.text)
+                    .monospacedDigit()
+            }
+            Text(ring.leadText)
+                .font(setup.mode == .times ? .subheadline : .body)
+                .foregroundStyle(setup.mode == .times ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private func row(_ ring: DraftRing) -> some View {
@@ -56,7 +74,7 @@ struct RingListEditor: View {
 
             Button {
                 withAnimation {
-                    setup.rings.removeAll { $0.id == ring.id }
+                    setup.rings.remove(ring)
                     if isOpen { setup.openRing = nil }
                 }
             } label: {

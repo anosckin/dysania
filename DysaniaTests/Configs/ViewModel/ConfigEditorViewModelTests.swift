@@ -50,6 +50,12 @@ struct ConfigEditorViewModelTests {
         #expect(editor.name == "No Excuses")
         #expect(editor.ringSetup.rings.minutesBefore == [90, 0])
         #expect(editor.ringSetup.mode == .times)
+        // One saved without a ring at the time to be up by gets it.
+        let late = RingConfig(id: UUID(), name: "Early Only", rings: [30, 10])
+        try await app.service.saveConfig(late)
+        let other = self.editor(late.id)
+        await other.setup()
+        #expect(other.ringSetup.rings.minutesBefore == [30, 10, 0])
         // What's changed stays when the screen comes back.
         editor.name = "Changed"
         await editor.setup()

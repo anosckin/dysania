@@ -87,6 +87,7 @@ final class AlarmEditorViewModel {
                 plan = alarm.plan
                 ringSetup = RingSetup(alarm.rings)
                 quietUntil = alarm.quietUntil
+                if plan == .custom { ringSetup.rings.addUpBy() }
             }
             viewState = .loaded
         } catch {
@@ -109,7 +110,7 @@ final class AlarmEditorViewModel {
                 ringSetup = RingSetup(config.rings)
             }
         case .custom:
-            break
+            ringSetup.rings.addUpBy()
         }
     }
 

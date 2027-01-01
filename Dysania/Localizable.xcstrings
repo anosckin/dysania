@@ -592,22 +592,6 @@
         }
       }
     },
-    "Add at least one ring.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade al menos un toque."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "დაამატეთ ერთი ზარი მაინც."
-          }
-        }
-      }
-    },
     "After you have to be up": {
       "localizations": {
         "es": {
