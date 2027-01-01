@@ -4485,38 +4485,6 @@
         }
       }
     },
-    "Couldn't Change New Alarms": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudieron cambiar las alarmas nuevas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ახალი მაღვიძარები ვერ შეიცვალა"
-          }
-        }
-      }
-    },
-    "They still start with %@. Try picking it again.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siguen empezando con %@. Intenta elegirla de nuevo."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ისევ %@-ით იწყება. სცადეთ ხელახლა არჩევა."
-          }
-        }
-      }
-    },
     "Dysania needs a time to be up by. Try again with one.": {
       "localizations": {
         "es": {
@@ -4677,38 +4645,6 @@
         }
       }
     },
-    "Use for New Alarms": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar en alarmas nuevas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ახალი მაღვიძარებისთვის გამოყენება"
-          }
-        }
-      }
-    },
-    "Used for new alarms": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se usa en alarmas nuevas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "გამოიყენება ახალი მაღვიძარებისთვის"
-          }
-        }
-      }
-    },
     "Edit": {
       "localizations": {
         "es": {
@@ -4725,37 +4661,120 @@
         }
       }
     },
-    "%@ is saved, but new alarms don't start with it yet. Try saving again.": {
+    "Couldn't Change the Default": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está guardada, pero las alarmas nuevas aún no empiezan con ella. Intenta guardar de nuevo."
+            "value": "No se pudo cambiar la predeterminada"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ შენახულია, მაგრამ ახალი მაღვიძარები ჯერ მისით არ იწყება. სცადეთ ხელახლა შენახვა."
+            "value": "ნაგულისხმევი ვერ შეიცვალა"
           }
         }
       }
     },
-    "%@ is saved, but new alarms still start with it. Try saving again.": {
+    "It's still %@. Try picking it again.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está guardada, pero las alarmas nuevas siguen empezando con ella. Intenta guardar de nuevo."
+            "value": "Sigue siendo %@. Intenta elegirla de nuevo."
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ შენახულია, მაგრამ ახალი მაღვიძარები ისევ მისით იწყება. სცადეთ ხელახლა შენახვა."
+            "value": "ისევ %@-ია. სცადეთ ხელახლა არჩევა."
           }
         }
       }
+    },
+    "%@ is saved, but it isn't the default yet. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero aún no es la predeterminada. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ ჯერ ნაგულისხმევი არ არის. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "%@ is saved, but it's still the default. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero sigue siendo la predeterminada. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ ისევ ნაგულისხმევია. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "Make Default": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer predeterminada"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნაგულისხმევად დაყენება"
+          }
+        }
+      }
+    },
+    "(Default)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Predeterminada)"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(ნაგულისხმევი)"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminada"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნაგულისხმევი"
+          }
+        }
+      }
+    },
+    "%@ %@": {
+      "shouldTranslate": false
     }
   },
   "version": "1.0"

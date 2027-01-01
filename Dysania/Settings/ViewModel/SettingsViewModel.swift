@@ -132,8 +132,8 @@ final class SettingsViewModel {
             try await standardRepository.setNewAlarmPlan(plan)
         } catch {
             alertError = UserFacingError(
-                title: String(localized: "Couldn't Change New Alarms"),
-                message: String(localized: "They still start with \(name(of: newAlarmPlan)). Try picking it again.")
+                title: String(localized: "Couldn't Change the Default"),
+                message: String(localized: "It's still \(name(of: newAlarmPlan)). Try picking it again.")
             )
         }
     }

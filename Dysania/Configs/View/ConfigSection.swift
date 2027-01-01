@@ -53,24 +53,19 @@ struct ConfigSection: View {
         }
     }
 
-    /// With a mark on the one that new alarms start with.
+    /// Says so on the one that new alarms start with.
     private func label(name: String, rings: [Int], plan: RingPlan) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                Text(ringsText(rings))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 2) {
             if plan == viewModel.newAlarmPlan {
-                Image(systemName: "checkmark")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color.accentColor)
-                    .accessibilityLabel("Used for new alarms")
-                    .transition(.opacity)
+                Text("\(Text(verbatim: name)) \(Text("(Default)").foregroundStyle(.secondary))")
+            } else {
+                Text(verbatim: name)
             }
+            Text(ringsText(rings))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
     }
 
@@ -87,7 +82,7 @@ struct ConfigSection: View {
             Button {
                 Task { await viewModel.setNewAlarmPlan(plan) }
             } label: {
-                Label("Use for New Alarms", systemImage: "checkmark")
+                Label("Make Default", systemImage: "checkmark")
             }
         }
     }

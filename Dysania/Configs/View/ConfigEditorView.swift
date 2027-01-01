@@ -58,7 +58,7 @@ struct ConfigEditorView: View {
             RingSections(setup: $viewModel.ringSetup, upBy: nil)
 
             Section {
-                Toggle("Use for New Alarms", isOn: $viewModel.isForNewAlarms)
+                Toggle("Default", isOn: $viewModel.isForNewAlarms)
                     .tint(.accentColor)
             }
 

@@ -306,8 +306,8 @@ struct ConfigEditorViewModelTests {
         editor.name = "Soft Start"
         editor.isForNewAlarms = true
         #expect(await !editor.save())
-        #expect(editor.alertError?.title == "Couldn't Change New Alarms")
-        #expect(editor.alertError?.message == "Soft Start is saved, but new alarms don't start with it yet. Try saving again.")
+        #expect(editor.alertError?.title == "Couldn't Change the Default")
+        #expect(editor.alertError?.message == "Soft Start is saved, but it isn't the default yet. Try saving again.")
         #expect(try await newAlarmPlan() == .severity(.standard))
         isBroken.withLock { $0 = false }
         #expect(await editor.save())

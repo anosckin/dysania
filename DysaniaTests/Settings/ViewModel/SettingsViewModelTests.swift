@@ -201,8 +201,8 @@ struct SettingsViewModelTests {
         let settings = settings(standards: standards)
         try await loaded(settings)
         await settings.setNewAlarmPlan(.severity(.severe))
-        #expect(settings.alertError?.title == "Couldn't Change New Alarms")
-        #expect(settings.alertError?.message == "They still start with Standard. Try picking it again.")
+        #expect(settings.alertError?.title == "Couldn't Change the Default")
+        #expect(settings.alertError?.message == "It's still Standard. Try picking it again.")
         #expect(settings.newAlarmPlan == .severity(.standard))
     }
 

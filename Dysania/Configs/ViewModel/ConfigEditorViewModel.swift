@@ -159,10 +159,10 @@ configId == nil && builtIn == nil ? String(localized: "Add Config") : String(loc
             configId = config.id
             builtIn = nil
             alertError = UserFacingError(
-                title: String(localized: "Couldn't Change New Alarms"),
+                title: String(localized: "Couldn't Change the Default"),
                 message: isForNewAlarms
-                    ? String(localized: "\(config.name) is saved, but new alarms don't start with it yet. Try saving again.")
-                    : String(localized: "\(config.name) is saved, but new alarms still start with it. Try saving again.")
+                    ? String(localized: "\(config.name) is saved, but it isn't the default yet. Try saving again.")
+                    : String(localized: "\(config.name) is saved, but it's still the default. Try saving again.")
             )
             return false
         }
