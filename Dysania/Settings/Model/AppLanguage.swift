@@ -19,6 +19,12 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// iOS itself isn't in every language Dysania is. Where it isn't, Apple's apps keep
+    /// the names they have in another one.
+    var isInIOS: Bool {
+        self != .georgian
+    }
+
     /// From a code with or without a region, like "es-MX".
     init?(code: String) {
         self.init(rawValue: Locale.Language(identifier: code).languageCode?.identifier ?? code)

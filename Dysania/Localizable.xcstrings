@@ -3758,22 +3758,6 @@
         }
       }
     },
-    "Turn off %@ under Alarms and Timers": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactiva %@ en Alarmas y temporizadores"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "გამორთეთ %@ განყოფილებაში Alarms and Timers"
-          }
-        }
-      }
-    },
     "Type them backwards.": {
       "localizations": {
         "es": {
@@ -4775,6 +4759,22 @@
     },
     "%@ %@": {
       "shouldTranslate": false
+    },
+    "Turn off %@ under %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva %1$@ en %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთეთ %1$@ განყოფილებაში %2$@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

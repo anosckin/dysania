@@ -4,15 +4,20 @@ import UIKit
 /// How to give alarms a volume of their own. Only Settings can do it.
 struct VolumeHelpView: View {
     @Environment(\.dismiss) private var dismiss
+    private let names: SettingsNames
+
+    init(languages: LanguageClient = .live()) {
+        names = SettingsNames(language: languages.device(), isPad: UIDevice.current.userInterfaceIdiom == .pad)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Alarm volume is an \(isPad ? "iPad" : "iPhone") setting. You can't change it in Dysania.")
-                    step(Text("Open the \(Text(settingsName).bold()) app and go to \(Text(soundsName).bold())"))
+                    step(Text("Open the \(Text(names.app).bold()) app and go to \(Text(names.sounds).bold())"))
                     if !isPad { settingsList }
-                    step(Text("Turn off \(Text("Match Ringtone Volume").bold()) under Alarms and Timers"))
+                    step(Text("Turn off \(Text(names.matchRingtoneVolume).bold()) under \(Text(names.alarmsAndTimers))"))
                     step(Text("Drag the slider up until it's loud enough"))
                     if isPad { splitSettings } else { SettingsPicture { soundsPage } }
                 }
@@ -45,7 +50,7 @@ struct VolumeHelpView: View {
 
     private var settingsList: some View {
         SettingsPicture {
-            SettingsPicturePage(title: settingsName) {
+            SettingsPicturePage(title: names.app) {
                 SettingsPictureGroup {
                     SettingsPictureFiller(width: 90)
                     Divider()
@@ -94,24 +99,24 @@ struct VolumeHelpView: View {
                 .foregroundStyle(.white)
                 .frame(width: 24, height: 24)
                 .background(.pink, in: .rect(cornerRadius: 6))
-            Text(soundsName)
+            Text(names.sounds)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 9)
     }
 
     private var soundsPage: some View {
-        SettingsPicturePage(title: soundsName) {
+        SettingsPicturePage(title: names.sounds) {
             SettingsPictureGroup {
                 SettingsPictureFiller(width: 120)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Alarms and Timers")
+                Text(names.alarmsAndTimers)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 14)
                 SettingsPictureGroup {
-                    Toggle("Match Ringtone Volume", isOn: .constant(false))
+                    Toggle(names.matchRingtoneVolume, isOn: .constant(false))
                         .padding(.vertical, 8)
                     Divider()
                     HStack(spacing: 10) {
@@ -130,17 +135,6 @@ struct VolumeHelpView: View {
                 SettingsPictureFiller(width: 80)
             }
         }
-    }
-
-    /// Apple's app, under a key of its own. iOS isn't in every language Dysania is, and
-    /// there it keeps its English name while Dysania's own Settings doesn't.
-    private var settingsName: String {
-        String(localized: "Settings app", defaultValue: "Settings")
-    }
-
-    /// iPads have no haptics, so Settings leaves them out of the name there.
-    private var soundsName: String {
-        isPad ? String(localized: "Sounds") : String(localized: "Sounds & Haptics")
     }
 
     private var isPad: Bool {

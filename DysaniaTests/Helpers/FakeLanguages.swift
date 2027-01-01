@@ -19,7 +19,8 @@ final class FakeLanguages: Sendable {
             chosen: { self.chosen.withLock { $0 } },
             choose: { language in self.chosen.withLock { $0 = language } },
             shown: { self.shown },
-            next: { self.chosen.withLock { $0 } ?? self.device }
+            next: { self.chosen.withLock { $0 } ?? self.device },
+            device: { self.device }
         )
     }
 }

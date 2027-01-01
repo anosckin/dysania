@@ -10,6 +10,8 @@ struct LanguageClient: Sendable {
     var shown: @Sendable () -> AppLanguage
     /// What it will be in the next time it's opened.
     var next: @Sendable () -> AppLanguage
+    /// What the device is in, whatever was chosen for the app. Apple's own apps follow it.
+    var device: @Sendable () -> AppLanguage
 }
 
 extension LanguageClient {
@@ -36,6 +38,13 @@ extension LanguageClient {
             next: {
                 let wanted = UserDefaults.standard.stringArray(forKey: key) ?? []
                 return language(for: Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: wanted))
+            },
+            device: {
+                // The list for every app. The one above is the app's own when it has one.
+                let everyApp = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)
+                let wanted = everyApp?[key] as? [String] ?? []
+                let known = AppLanguage.allCases.filter(\.isInIOS).map(\.rawValue)
+                return language(for: Bundle.preferredLocalizations(from: known, forPreferences: wanted))
             }
         )
     }
