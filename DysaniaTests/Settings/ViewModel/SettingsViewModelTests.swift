@@ -292,7 +292,7 @@ struct SettingsViewModelTests {
         let settings = settings(languages: FakeLanguages(chosen: .spanish, shown: .spanish))
         try await loaded(settings)
         #expect(settings.language == .spanish)
-        #expect(settings.reopenLanguage == nil)
+        #expect(settings.languageChange == nil)
     }
 
     @Test func aNewLanguageNeedsTheAppReopened() async throws {
@@ -301,11 +301,15 @@ struct SettingsViewModelTests {
         #expect(settings.language == nil)
         settings.setLanguage(.georgian)
         #expect(settings.language == .georgian)
-        #expect(settings.reopenLanguage == .georgian)
-        // Back to the one it's in.
+        #expect(settings.languageChange == LanguageChange(language: .georgian, needsReopen: true))
+        #expect(settings.languageChange?.title == "Reopen Dysania to Change the Language")
+        #expect(settings.languageChange?.message?.contains("ქართული") == true)
+        // Back to the one it's in. It still says so, or it looks like nothing happened.
         settings.setLanguage(.english)
         #expect(settings.language == .english)
-        #expect(settings.reopenLanguage == nil)
+        #expect(settings.languageChange == LanguageChange(language: .english, needsReopen: false))
+        #expect(settings.languageChange?.title == "Language Changed to English")
+        #expect(settings.languageChange?.message == nil)
     }
 
     @Test func followingTheDeviceNeedsTheAppReopenedWhenItsInAnotherLanguage() async throws {
@@ -314,6 +318,6 @@ struct SettingsViewModelTests {
         settings.setLanguage(nil)
         #expect(settings.language == nil)
         // The device's, which is the one it will open in.
-        #expect(settings.reopenLanguage == .spanish)
+        #expect(settings.languageChange == LanguageChange(language: .spanish, needsReopen: true))
     }
 }

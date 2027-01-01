@@ -1,6 +1,23 @@
 import Foundation
 import Observation
 
+/// What picking a language did. It only shows once the app is opened again, unless
+/// it's the one the app is in.
+struct LanguageChange: Equatable {
+    let language: AppLanguage
+    let needsReopen: Bool
+
+    var title: String {
+        needsReopen
+            ? String(localized: "Reopen Dysania to Change the Language")
+            : String(localized: "Language Changed to \(language.name)")
+    }
+
+    var message: String? {
+        needsReopen ? String(localized: "It switches to \(language.name) the next time you open it.") : nil
+    }
+}
+
 /// The configs and the puzzles, which are the same for every alarm.
 @MainActor @Observable
 final class SettingsViewModel {
@@ -26,9 +43,9 @@ final class SettingsViewModel {
     var alertError: UserFacingError?
     /// `nil` while it follows the device.
     private(set) var language: AppLanguage?
-    /// Set when the one that was picked only shows once the app is opened again. Says so
-    /// in an alert, which can't be missed the way a line of text can.
-    var reopenLanguage: AppLanguage?
+    /// Set every time one is picked, also when it's the one the app is in. Without an
+    /// answer, going back to it looks like it didn't take.
+    var languageChange: LanguageChange?
 
     private static let loadError = UserFacingError(
         title: String(localized: "Couldn't Load Your Settings"),
@@ -223,9 +240,8 @@ final class SettingsViewModel {
     func setLanguage(_ language: AppLanguage?) {
         languages.choose(language)
         readLanguage()
-        // Not when it's back to the one the app is in.
         let next = languages.next()
-        reopenLanguage = next == languages.shown() ? nil : next
+        languageChange = LanguageChange(language: next, needsReopen: next != languages.shown())
     }
 
     /// Read back and not kept from what was picked, so the screen shows what iOS has.

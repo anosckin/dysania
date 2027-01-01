@@ -4288,6 +4288,22 @@
           }
         }
       }
+    },
+    "Language Changed to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma cambiado a %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ენა შეიცვალა: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

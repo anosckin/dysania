@@ -39,13 +39,13 @@ struct SettingsView: View {
             Text("It won't come up while VoiceOver is on.")
         }
         .alert(
-            "Reopen Dysania to Change the Language",
-            isPresented: Binding(get: { viewModel.reopenLanguage != nil }, set: { if !$0 { viewModel.reopenLanguage = nil } }),
-            presenting: viewModel.reopenLanguage
+            viewModel.languageChange?.title ?? "",
+            isPresented: Binding(get: { viewModel.languageChange != nil }, set: { if !$0 { viewModel.languageChange = nil } }),
+            presenting: viewModel.languageChange
         ) { _ in
             Button("OK", role: .cancel) {}
-        } message: { language in
-            Text("It switches to \(language.name) the next time you open it.")
+        } message: { change in
+            if let message = change.message { Text(message) }
         }
         .errorAlert($viewModel.alertError)
         .task { await viewModel.setup() }
