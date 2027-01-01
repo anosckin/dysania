@@ -32,10 +32,23 @@ struct PuzzleServiceTests {
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.remove(.movingDots) }
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.setAmount(1) }
         await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.setOwnAmount(.movingDots, 1) }
+        await #expect(throws: PuzzleServiceError.active) { try await app.puzzles.setOn(false) }
         #expect(try await settings() == .defaultValue)
         _ = try await app.service.endWakeUps()
+        try await app.puzzles.setOn(false)
+        #expect(try await !settings().isOn)
+        try await app.puzzles.setOn(true)
         try await app.puzzles.setAmount(1)
         #expect(try await settings().amount == 1)
+    }
+
+    /// That only makes it harder, so there's nothing to get out of.
+    @Test func theyCanBeTurnedOnWhileItRings() async throws {
+        try await app.puzzles.setOn(false)
+        try await app.service.saveAlarm(.sample(turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 52))
+        try await app.puzzles.setOn(true)
+        #expect(try await settings().isOn)
     }
 
     @Test func aChangeThatIsLostIsReported() async throws {
@@ -43,6 +56,10 @@ struct PuzzleServiceTests {
         broken.add = { _ in throw Broken() }
         let service = PuzzleService.live(settingsRepository: broken, alarmRepository: app.alarms, time: app.clock.client)
         await #expect(throws: PuzzleServiceError.notSaved) { try await service.add(.oneLine) }
+        broken.setOn = { _ in throw Broken() }
+        let off = PuzzleService.live(settingsRepository: broken, alarmRepository: app.alarms, time: app.clock.client)
+        await #expect(throws: PuzzleServiceError.notSaved) { try await off.setOn(true) }
+        await #expect(throws: PuzzleServiceError.notSaved) { try await off.setOn(false) }
 
         // Without the alarms there's no telling if one is going.
         var alarms = AlarmRepository.unexpected

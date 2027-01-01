@@ -7,20 +7,31 @@ struct PuzzleSections: View {
 
     var body: some View {
         Section {
-            amount
-            ForEach(viewModel.puzzles.kinds) { kind in
-                PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle, amount: ownAmount(kind)) {
-                    Task { await viewModel.remove(kind) }
-                } onTry: {
-                    Task { await viewModel.open(kind) }
+            Group {
+                amount
+                ForEach(viewModel.puzzles.kinds) { kind in
+                    PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle, amount: ownAmount(kind)) {
+                        Task { await viewModel.remove(kind) }
+                    } onTry: {
+                        Task { await viewModel.open(kind) }
+                    }
                 }
             }
+            .turnedOff(!isOn)
         } header: {
-            SettingsHeader(
-                title: String(localized: "Puzzles"),
-                text: text,
-                legend: Text("\(Image(systemName: "voiceover")) Supports VoiceOver")
-            )
+            // Never disabled. Turning them off while an alarm is going says why it can't be done.
+            Toggle(isOn: Binding(get: { isOn }, set: { isOn in
+                Task { await viewModel.setPuzzlesOn(isOn) }
+            })) {
+                SettingsHeader(
+                    title: String(localized: "Puzzles"),
+                    text: isLocked ? String(localized: "You can't change these until you're up.") : nil,
+                    legend: Text("\(Image(systemName: "voiceover")) Supports VoiceOver")
+                )
+            }
+            .tint(.accentColor)
+            // The switch draws a little past its own edge, and the row cuts it off.
+            .padding(.trailing, 4)
         }
 
         if !viewModel.otherPuzzles.isEmpty {
@@ -32,15 +43,16 @@ struct PuzzleSections: View {
                         Task { await viewModel.open(kind) }
                     }
                 }
+                .turnedOff(!isOn)
             } header: {
                 SettingsHeader(title: String(localized: "More puzzles"), text: String(localized: "Solve one to add it."))
+                    .turnedOff(!isOn)
             }
         }
     }
 
-    private var text: String? {
-        if isLocked { return String(localized: "You can't change these until you're up.") }
-        return viewModel.canRemovePuzzle ? nil : String(localized: "Keep at least one. Tap it to try it.")
+    private var isOn: Bool {
+        viewModel.puzzles.isOn
     }
 
     private func ownAmount(_ kind: PuzzleKind) -> AmountMenu {
@@ -64,6 +76,13 @@ struct PuzzleSections: View {
             }
         }
         .disabled(isLocked)
+    }
+}
+
+private extension View {
+    /// Still there to see what turning the puzzles on brings.
+    func turnedOff(_ isOff: Bool) -> some View {
+        disabled(isOff).opacity(isOff ? 0.4 : 1)
     }
 }
 

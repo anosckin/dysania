@@ -25,7 +25,7 @@ struct DataModelTests {
     /// Xcode has switched it back to an older one by itself.
     @Test func theAppUsesTheNewestVersion() throws {
         let newest = try #require(Self.versions.last)
-        #expect(Self.versions.count >= 6)
+        #expect(Self.versions.count >= 7)
         let used = CoreDataStack(inMemory: true).container.managedObjectModel
         #expect(try used.entityVersionHashesByName == Self.model(newest).entityVersionHashesByName)
     }
@@ -49,6 +49,10 @@ struct DataModelTests {
         ])
         #expect(try hashes("Dysania 5") == [
             "CDAlarm": alarmWithName, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzlesWithOwnAmounts
+        ])
+        #expect(try hashes("Dysania 6") == [
+            "CDAlarm": alarmWithName, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzlesWithOwnAmounts,
+            "CDStandardConfigs": "is6aE9185XyOqcYJwcesPzjCopYK43pn1ntjDTtBatc="
         ])
     }
 
@@ -101,10 +105,23 @@ struct DataModelTests {
         let puzzles = try PuzzleSettingsRepository.live(local: LocalDataSource(stack: file.open()))
         var stream = await puzzles.settingsStream().makeAsyncIterator()
         #expect(try await stream.next() == PuzzleSettings(
-            kinds: [.oneLine, .whichSide], amount: 4, ownAmounts: [:], lastKind: .oneLine, startedAt: nil, solved: 0
+            isOn: true, kinds: [.oneLine, .whichSide], amount: 4, ownAmounts: [:], lastKind: .oneLine, startedAt: nil, solved: 0
         ))
         try await puzzles.setOwnAmount(.whichSide, 1)
         #expect(try await puzzles.openMorning(.now) == PuzzleMorning(kind: .whichSide, left: 1))
+    }
+
+    /// From before they could be turned off.
+    @Test func thePuzzlesOfVersionSixStayOn() async throws {
+        let file = try DatabaseFile()
+        try write(to: file.url, version: "Dysania 6", rows: [
+            ("CDPuzzleSettings", ["id": PuzzleSettings.singletonId, "kinds": ["oneLine"], "amount": 4])
+        ])
+
+        let puzzles = try PuzzleSettingsRepository.live(local: LocalDataSource(stack: file.open()))
+        #expect(try await puzzles.fetch().isOn)
+        try await puzzles.setOn(false)
+        #expect(try await !puzzles.fetch().isOn)
     }
 
     private func write(to file: URL, version: String, rows: [(entity: String, values: [String: Any])]) throws {

@@ -5,6 +5,8 @@ import Foundation
 struct PuzzleSettings: Hashable, Sendable {
     static let amounts = 1 ... 10
 
+    /// Off means "I'm Up" stops the rings with nothing to solve.
+    var isOn: Bool
     /// Never empty, in the order they were added.
     var kinds: [PuzzleKind]
     /// How many to solve, unless the kind has its own.
@@ -76,6 +78,10 @@ extension PuzzleSettings {
     /// the rings can't be stopped, nothing has to be solved again.
     mutating func closeMorning() {
         startedAt = nil
+    }
+
+    mutating func setOn(_ isOn: Bool) {
+        self.isOn = isOn
     }
 
     mutating func setAmount(_ amount: Int) {

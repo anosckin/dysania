@@ -13,11 +13,13 @@ struct RootViewModelTests {
     private func root(
         alarms: AlarmRepository? = nil,
         hints: VolumeHintsRepository? = nil,
+        puzzles: PuzzleSettingsRepository? = nil,
         service: AlarmService? = nil
     ) -> RootViewModel {
         RootViewModel(
             repository: alarms ?? app.alarms,
             hintsRepository: hints ?? app.hints,
+            puzzleRepository: puzzles ?? app.puzzleSettings,
             service: service ?? app.service,
             time: app.clock.client
         )
@@ -82,6 +84,39 @@ struct RootViewModelTests {
         #expect(root.isPresentingQuiz)
     }
 
+    @Test func withThePuzzlesOffOneTapIsEnoughAfterARingToo() async throws {
+        try await app.puzzleSettings.setOn(false)
+        let alarm = try await saved(.sample(turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 52))
+        let root = root()
+        try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
+        #expect(!root.isPresentingQuiz && root.alertError == nil)
+        #expect(try await !app.service.hasRingsLeft())
+        #expect(try await hints()?.question == .showing)
+    }
+
+    @Test func withThePuzzlesOffRingsThatCouldntBeStoppedAreReported() async throws {
+        try await app.puzzleSettings.setOn(false)
+        var service = AlarmService.unexpected
+        service.endWakeUps = { () async throws(AlarmServiceError) in throw .notScheduled }
+        let root = root(service: service)
+        let alarm = Alarm.sample(turnedOnAt: app.clock.now)
+        try await root.markUp(#require(alarm.wakeUp(at: calendar.at(3, 10, 6, 50), calendar: calendar)))
+        #expect(!root.isPresentingQuiz)
+        #expect(root.alertError?.title == "Couldn't Stop the Other Rings")
+        #expect(try await hints()?.question == .waiting)
+    }
+
+    /// Nobody gets out of them because of a database that can't be read.
+    @Test func puzzlesThatCantBeReadAreStillAsked() async throws {
+        var puzzles = PuzzleSettingsRepository.unexpected
+        puzzles.fetch = { throw Broken() }
+        let root = root(puzzles: puzzles, service: .unexpected)
+        let alarm = Alarm.sample(turnedOnAt: app.clock.now)
+        try await root.markUp(#require(alarm.wakeUp(at: calendar.at(3, 10, 6, 50), calendar: calendar)))
+        #expect(root.isPresentingQuiz)
+    }
+
     @Test func ringsThatCouldntBeStoppedAreReported() async throws {
         var service = AlarmService.unexpected
         service.markUp = { _ async throws(AlarmServiceError) in throw .notScheduled }
@@ -109,6 +144,17 @@ struct RootViewModelTests {
         await root.followRingAnswers()
         #expect(root.isPresentingQuiz)
         #expect(try await hints()?.question == .waiting)
+    }
+
+    @Test func withThePuzzlesOffImUpOnTheAlarmEndsIt() async throws {
+        try await app.puzzleSettings.setOn(false)
+        _ = try await saved(.sample(turnedOnAt: app.clock.now))
+        app.clock.move(to: calendar.at(3, 10, 6, 50))
+        let root = root(service: answered)
+        await root.followRingAnswers()
+        #expect(!root.isPresentingQuiz)
+        #expect(try await !app.service.hasRingsLeft())
+        #expect(try await hints()?.question == .showing)
     }
 
     @Test func afterTheLastRingThereIsOnlyTheQuestion() async throws {

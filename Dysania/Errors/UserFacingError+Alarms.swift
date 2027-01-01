@@ -16,6 +16,11 @@ extension UserFacingError {
         message: String(localized: "An alarm still has rings to go. Try again once you're up.")
     )
 
+    static let puzzlesCantTurnOff = UserFacingError(
+        title: String(localized: "Can't Turn Off the Puzzles Yet"),
+        message: String(localized: "An alarm still has rings to go. Wait for the last one, or press I'm Up and solve the puzzles.")
+    )
+
     static func alarmIsActive(_ alarm: Alarm) -> UserFacingError {
         UserFacingError(
             title: String(localized: "Can't Change \(alarm.label) Yet"),

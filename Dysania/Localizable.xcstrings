@@ -2241,22 +2241,6 @@
         }
       }
     },
-    "Keep at least one. Tap it to try it.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deja al menos uno. Tócalo para probarlo."
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ერთი მაინც დატოვეთ. შეეხეთ, რომ სცადოთ."
-          }
-        }
-      }
-    },
     "Keeps these rings, so you can use them on other alarms.": {
       "localizations": {
         "es": {
@@ -4208,6 +4192,118 @@
     },
     "•": {
       "shouldTranslate": false
+    },
+    "Can't Turn Off the Puzzles Yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se pueden desactivar los puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები ჯერ ვერ გამოირთვება"
+          }
+        }
+      }
+    },
+    "An alarm still has rings to go. Wait for the last one, or press I'm Up and solve the puzzles.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A una alarma aún le quedan toques. Espera al último, o pulsa Ya me levanté y resuelve los puzles."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთ მაღვიძარას ჯერ კიდევ დარჩა ზარები. დაელოდეთ ბოლო ზარს, ან დააჭირეთ „ავდექი“ და ამოხსენით თავსატეხები."
+          }
+        }
+      }
+    },
+    "Couldn't Turn On the Puzzles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron activar los puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები ვერ ჩაირთო"
+          }
+        }
+      }
+    },
+    "They're still off. Try turning them on again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen desactivados. Intenta activarlos de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ გამორთულია. სცადეთ ხელახლა ჩართვა."
+          }
+        }
+      }
+    },
+    "Couldn't Turn Off the Puzzles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron desactivar los puzles"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თავსატეხები ვერ გამოირთო"
+          }
+        }
+      }
+    },
+    "They're still on. Try turning them off again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen activados. Intenta desactivarlos de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ ჩართულია. სცადეთ ხელახლა გამორთვა."
+          }
+        }
+      }
+    },
+    "They may still go off. Press I'm Up again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que aún suenen. Pulsa Ya me levanté otra vez."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეიძლება მაინც დარეკოს. ხელახლა დააჭირეთ „ავდექი“."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

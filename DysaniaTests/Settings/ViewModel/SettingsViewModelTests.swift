@@ -248,15 +248,34 @@ struct SettingsViewModelTests {
         settings.alertError = nil
         await settings.remove(.movingDots)
         #expect(settings.alertError == .puzzlesAreLocked)
+        settings.alertError = nil
+        await settings.setPuzzlesOn(false)
+        #expect(settings.alertError == .puzzlesCantTurnOff)
         #expect(settings.puzzles == .defaultValue)
+    }
+
+    @Test func thePuzzlesTurnOffAndOn() async throws {
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.puzzles.isOn)
+        await settings.setPuzzlesOn(false)
+        try await eventually("the puzzles to be off") { !settings.puzzles.isOn }
+        await settings.setPuzzlesOn(true)
+        try await eventually("the puzzles to be on") { settings.puzzles.isOn }
+        #expect(settings.alertError == nil)
     }
 
     @Test func whatCouldntBeSavedIsReported() async throws {
         var service = PuzzleService.unexpected
+        service.setOn = { _ async throws(PuzzleServiceError) in throw .notSaved }
         service.remove = { _ async throws(PuzzleServiceError) in throw .notSaved }
         service.setAmount = { _ async throws(PuzzleServiceError) in throw .notSaved }
         service.setOwnAmount = { _, _ async throws(PuzzleServiceError) in throw .notSaved }
         let settings = settings(puzzleService: service)
+        await settings.setPuzzlesOn(false)
+        #expect(settings.alertError?.title == "Couldn't Turn Off the Puzzles")
+        await settings.setPuzzlesOn(true)
+        #expect(settings.alertError?.title == "Couldn't Turn On the Puzzles")
         await settings.remove(.oneLine)
         #expect(settings.alertError?.title == "Couldn't Remove One Line")
         await settings.setAmount(9)

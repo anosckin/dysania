@@ -40,6 +40,15 @@ struct PuzzleSettingsRepositoryTests {
         #expect(PuzzleSettings.amounts.contains(PuzzleSettings.defaultValue.amount))
     }
 
+    @Test func theyreOnUntilTurnedOff() async throws {
+        #expect(try await puzzles.fetch().isOn)
+        try await puzzles.setOn(false)
+        #expect(try await puzzles.fetch().isOn == false)
+        #expect(try await now()?.kinds == PuzzleSettings.defaultValue.kinds)
+        try await puzzles.setOn(true)
+        #expect(try await puzzles.fetch() == .defaultValue)
+    }
+
     @Test func aNewOneGoesToTheEndOnce() async throws {
         try await puzzles.add(.oneLine)
         try await puzzles.add(.oneLine)

@@ -11,6 +11,8 @@ enum PuzzleServiceError: Error {
 /// to ask for fewer. That's checked here and not only on the screen, which may have been
 /// open since before the first ring.
 struct PuzzleService: Sendable {
+    /// Turning them on is always fine. It only makes the morning harder.
+    var setOn: @Sendable (_ isOn: Bool) async throws(PuzzleServiceError) -> Void
     var add: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
     var remove: @Sendable (_ kind: PuzzleKind) async throws(PuzzleServiceError) -> Void
     var setAmount: @Sendable (_ amount: Int) async throws(PuzzleServiceError) -> Void
@@ -26,6 +28,14 @@ extension PuzzleService {
     ) -> Self {
         let service = LivePuzzleService(alarmRepository: alarmRepository, time: time)
         return Self(
+            setOn: { isOn async throws(PuzzleServiceError) in
+                guard isOn else { return try await service.change { try await settingsRepository.setOn(false) } }
+                do {
+                    try await settingsRepository.setOn(true)
+                } catch {
+                    throw .notSaved
+                }
+            },
             add: { kind async throws(PuzzleServiceError) in
                 try await service.change { try await settingsRepository.add(kind) }
             },

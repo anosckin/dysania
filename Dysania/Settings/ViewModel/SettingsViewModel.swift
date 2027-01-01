@@ -156,6 +156,25 @@ final class SettingsViewModel {
         }
     }
 
+    func setPuzzlesOn(_ isOn: Bool) async {
+        do throws(PuzzleServiceError) {
+            try await puzzleService.setOn(isOn)
+        } catch {
+            alertError = switch error {
+            case .active: .puzzlesCantTurnOff
+            case .notSaved: isOn
+                ? UserFacingError(
+                    title: String(localized: "Couldn't Turn On the Puzzles"),
+                    message: String(localized: "They're still off. Try turning them on again.")
+                )
+                : UserFacingError(
+                    title: String(localized: "Couldn't Turn Off the Puzzles"),
+                    message: String(localized: "They're still on. Try turning them off again.")
+                )
+            }
+        }
+    }
+
     func remove(_ kind: PuzzleKind) async {
         do throws(PuzzleServiceError) {
             try await puzzleService.remove(kind)

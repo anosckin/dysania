@@ -1,6 +1,8 @@
 import Foundation
 
 struct PuzzleSettingsRepository: Sendable {
+    var fetch: @Sendable () async throws -> PuzzleSettings
+    var setOn: @Sendable (_ isOn: Bool) async throws -> Void
     /// What there is to solve. The same kind when it's opened again, until it's closed, but
     /// from the start.
     var openMorning: @Sendable (_ now: Date) async throws -> PuzzleMorning
@@ -20,6 +22,12 @@ struct PuzzleSettingsRepository: Sendable {
 extension PuzzleSettingsRepository {
     static func live(local: LocalDataSource = DataSourceContainer.shared.local) -> Self {
         Self(
+            fetch: {
+                try await local.fetchSingleton(PuzzleSettings.self)
+            },
+            setOn: { isOn in
+                try await local.updateSingleton(PuzzleSettings.self) { $0.setOn(isOn) }
+            },
             openMorning: { now in
                 var settings = try await local.updateSingleton(PuzzleSettings.self) { _ = $0.open(at: now) }
                 // It has just been opened, so this only reads what's left.

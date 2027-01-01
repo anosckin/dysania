@@ -97,6 +97,8 @@ extension StandardConfigsRepository {
 
 extension PuzzleSettingsRepository {
     static let unexpected = PuzzleSettingsRepository(
+        fetch: { try notExpected("PuzzleSettingsRepository.fetch") },
+        setOn: { _ in try notExpected("PuzzleSettingsRepository.setOn") },
         openMorning: { _ in try notExpected("PuzzleSettingsRepository.openMorning") },
         openMorningWithVoiceOver: { _ in try notExpected("PuzzleSettingsRepository.openMorningWithVoiceOver") },
         solveOne: { try notExpected("PuzzleSettingsRepository.solveOne") },
@@ -111,6 +113,7 @@ extension PuzzleSettingsRepository {
 
 extension PuzzleService {
     static let unexpected = PuzzleService(
+        setOn: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setOn") },
         add: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.add") },
         remove: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.remove") },
         setAmount: { _ async throws(PuzzleServiceError) in throw notExpected("PuzzleService.setAmount") },
