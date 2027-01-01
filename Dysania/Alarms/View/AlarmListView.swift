@@ -173,12 +173,12 @@ private struct AlarmRow: View {
         HStack {
             Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(alarm.upBy.text)
-                        .font(.largeTitle.monospacedDigit())
-                        .foregroundStyle(isOn ? .primary : .secondary)
                     if !alarm.name.isEmpty {
                         Text(alarm.name)
                     }
+                    Text(alarm.upBy.text)
+                        .font(.largeTitle.monospacedDigit())
+                        .foregroundStyle(isOn ? .primary : .secondary)
                     Text("\(planName) · \(alarm.daysText(at: now))")
                     Text(isActive ? String(localized: "Locked until you're up") : alarm.ringsText)
                         .foregroundStyle(.secondary)
