@@ -13,6 +13,14 @@ enum AlarmServiceError: Error {
     case notScheduled
 }
 
+/// What "I'm Up" did, for alarms that have started ringing.
+enum GettingUp: Equatable, Sendable {
+    /// Nothing yet. The puzzles are on, and solving them is what ends the rings.
+    case puzzles
+    /// The puzzles are off, so the rings are too.
+    case ended
+}
+
 /// Stores alarms and makes them ring. The stored alarms are the source of truth
 /// and iOS holds a copy, so there is no "schedule" or "cancel": `sync()` makes
 /// iOS match what is stored, whatever changed.
@@ -33,6 +41,8 @@ struct AlarmService: Sendable {
     var skipNext: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Takes that back. Throws `active` once the first skipped ring would have gone off.
     var unskip: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
+    /// "I'm Up" once an alarm has rung. With the puzzles off, that's all it takes.
+    var getUp: @Sendable () async throws(AlarmServiceError) -> GettingUp
     /// The puzzles are solved. Ends every alarm that has started, also what's ringing
     /// now, and no others. Returns when the next ring is.
     var endWakeUps: @Sendable () async throws(AlarmServiceError) -> Date?
@@ -74,6 +84,7 @@ extension AlarmService {
         alarmRepository: AlarmRepository = .live(),
         configRepository: RingConfigRepository = .live(),
         standardRepository: StandardConfigsRepository = .live(),
+        puzzleRepository: PuzzleSettingsRepository = .live(),
         alarmKit: AlarmKitClient = .live(),
         time: TimeClient = .live()
     ) -> Self {
@@ -81,6 +92,7 @@ extension AlarmService {
             alarmRepository: alarmRepository,
             configRepository: configRepository,
             standardRepository: standardRepository,
+            puzzleRepository: puzzleRepository,
             alarmKit: alarmKit,
             time: time
         )
@@ -96,6 +108,7 @@ extension AlarmService {
             markUp: { id async throws(AlarmServiceError) in try await service.markUp(id: id) },
             skipNext: { id async throws(AlarmServiceError) in try await service.skipNext(id: id) },
             unskip: { id async throws(AlarmServiceError) in try await service.unskip(id: id) },
+            getUp: { () async throws(AlarmServiceError) in try await service.getUp() },
             endWakeUps: { () async throws(AlarmServiceError) in try await service.endWakeUps() },
             delete: { id async throws(AlarmServiceError) in try await service.delete(id: id) },
             stopRinging: { () async throws(AlarmServiceError) in try await service.stopRinging() },
@@ -120,6 +133,7 @@ private actor LiveAlarmService {
     private let alarmRepository: AlarmRepository
     private let configRepository: RingConfigRepository
     private let standardRepository: StandardConfigsRepository
+    private let puzzleRepository: PuzzleSettingsRepository
     private let alarmKit: AlarmKitClient
     private let time: TimeClient
     private var lastSync: Task<Void, Error>?
@@ -131,12 +145,14 @@ private actor LiveAlarmService {
         alarmRepository: AlarmRepository,
         configRepository: RingConfigRepository,
         standardRepository: StandardConfigsRepository,
+        puzzleRepository: PuzzleSettingsRepository,
         alarmKit: AlarmKitClient,
         time: TimeClient
     ) {
         self.alarmRepository = alarmRepository
         self.configRepository = configRepository
         self.standardRepository = standardRepository
+        self.puzzleRepository = puzzleRepository
         self.alarmKit = alarmKit
         self.time = time
     }
@@ -222,6 +238,22 @@ private actor LiveAlarmService {
             guard let alarm = try await self.alarmRepository.fetch(id), alarm.isQuiet(at: now) else { return }
             guard alarm.skippedUpBy(at: now, calendar: self.time.calendar()) != nil else { throw AlarmServiceError.active }
             try await self.alarmRepository.setQuietUntil(nil, id)
+        }
+    }
+
+    func getUp() async throws(AlarmServiceError) -> GettingUp {
+        guard await arePuzzlesOff() else { return .puzzles }
+        _ = try await endWakeUps()
+        return .ended
+    }
+
+    private func arePuzzlesOff() async -> Bool {
+        do {
+            return try await !puzzleRepository.fetch().isOn
+        } catch {
+            // Can't tell, so it takes the puzzles. They say what's wrong and leave the rings
+            // on. Nobody gets out of them because of a database that can't be read.
+            return false
         }
     }
 

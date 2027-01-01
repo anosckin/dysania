@@ -23,20 +23,17 @@ final class RootViewModel {
 
     private let repository: AlarmRepository
     private let hintsRepository: VolumeHintsRepository
-    private let puzzleRepository: PuzzleSettingsRepository
     private let service: AlarmService
     private let time: TimeClient
 
     init(
         repository: AlarmRepository = .live(),
         hintsRepository: VolumeHintsRepository = .live(),
-        puzzleRepository: PuzzleSettingsRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms,
         time: TimeClient = .live()
     ) {
         self.repository = repository
         self.hintsRepository = hintsRepository
-        self.puzzleRepository = puzzleRepository
         self.service = service
         self.time = time
     }
@@ -55,19 +52,21 @@ final class RootViewModel {
     /// again here.
     func followRingAnswers() async {
         for await _ in await service.ringAnswers() {
+            // Not while one is being solved, so it doesn't start over. Solving it ends
+            // this alarm too.
+            guard !isPresentingQuiz || isQuizOver || isQuizOld else { continue }
+            let hasRingsLeft: Bool
             do {
-                // The app may have only just opened, with nothing loaded yet.
-                alarms = try await repository.fetchAll()
+                // Asked and not taken from the alarms here: the app may have only just
+                // opened, with nothing loaded yet.
+                hasRingsLeft = try await service.hasRingsLeft()
             } catch {
                 // The alarms can't be read. The alarm list says so.
                 continue
             }
-            // Not while one is being solved, so it doesn't start over. Solving it ends
-            // this alarm too.
-            guard !isPresentingQuiz || isQuizOver || isQuizOld else { continue }
             // Another alarm can ring sooner without having started yet.
-            if wakeUps(at: time.now()).contains(where: \.hasRung) {
-                await endRings()
+            if hasRingsLeft {
+                await getUp()
             } else {
                 // That was the last ring, so there's nothing to solve.
                 await askAboutVolume()
@@ -76,28 +75,17 @@ final class RootViewModel {
     }
 
     /// Through the puzzles, or straight away when they're off.
-    private func endRings() async {
-        guard await arePuzzlesOff() else {
-            presentQuiz()
-            return
-        }
+    private func getUp() async {
         do throws(AlarmServiceError) {
-            _ = try await service.endWakeUps()
-            await askAboutVolume()
+            switch try await service.getUp() {
+            case .puzzles: presentQuiz()
+            case .ended: await askAboutVolume()
+            }
         } catch {
             alertError = UserFacingError(
                 title: String(localized: "Couldn't Stop the Other Rings"),
                 message: String(localized: "They may still go off. Press I'm Up again.")
             )
-        }
-    }
-
-    private func arePuzzlesOff() async -> Bool {
-        do {
-            return try await !puzzleRepository.fetch().isOn
-        } catch {
-            // Can't tell, so it goes to the puzzles. They say what's wrong and leave the rings on.
-            return false
         }
     }
 
@@ -142,7 +130,7 @@ final class RootViewModel {
     /// One tap is enough for waking up early. Once it has rung, it takes more.
     func markUp(_ wakeUp: WakeUp) async {
         guard !wakeUp.hasRung else {
-            await endRings()
+            await getUp()
             return
         }
         do throws(AlarmServiceError) {

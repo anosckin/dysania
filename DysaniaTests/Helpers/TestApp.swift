@@ -26,17 +26,24 @@ struct TestApp {
         puzzleSettings = .live(local: local)
         siriTip = .live(local: local)
         service = .live(
-            alarmRepository: alarms, configRepository: configs, standardRepository: standards, alarmKit: ios.client, time: clock.client
+            alarmRepository: alarms, configRepository: configs, standardRepository: standards, puzzleRepository: puzzleSettings,
+            alarmKit: ios.client, time: clock.client
         )
         puzzles = .live(settingsRepository: puzzleSettings, alarmRepository: alarms, time: clock.client)
     }
 
     /// The same database, with something about iOS or the storage changed.
-    func service(alarms: AlarmRepository? = nil, configs: RingConfigRepository? = nil, alarmKit: AlarmKitClient? = nil) -> AlarmService {
+    func service(
+        alarms: AlarmRepository? = nil,
+        configs: RingConfigRepository? = nil,
+        puzzles: PuzzleSettingsRepository? = nil,
+        alarmKit: AlarmKitClient? = nil
+    ) -> AlarmService {
         .live(
             alarmRepository: alarms ?? self.alarms,
             configRepository: configs ?? self.configs,
             standardRepository: standards,
+            puzzleRepository: puzzles ?? puzzleSettings,
             alarmKit: alarmKit ?? ios.client,
             time: clock.client
         )
