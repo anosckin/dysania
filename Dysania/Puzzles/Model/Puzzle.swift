@@ -9,6 +9,12 @@ enum Puzzle: Hashable, Sendable {
     case oneLine(OneLine)
     case whichSide(WhichSide)
     case rememberSquares(RememberSquares)
+
+    /// There's nothing to see of it at first.
+    var startsHidden: Bool {
+        if case .whichSide = self { return true }
+        return false
+    }
 }
 
 /// Makes one puzzle after another. It remembers just enough of the last one that doing

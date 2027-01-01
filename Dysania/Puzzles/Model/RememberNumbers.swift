@@ -8,6 +8,8 @@ struct RememberNumbers: Hashable, Sendable {
     }
 
     static let count = 4
+    /// How long there's nothing to see before they can be typed.
+    static let hiddenFor = Duration.milliseconds(900)
 
     let numbers: [Int]
     let order: Order

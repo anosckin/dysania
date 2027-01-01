@@ -5,11 +5,31 @@ struct RememberSquares: Hashable, Sendable {
     static let side = 4
     static let count = 5
 
+    /// How long there's nothing to see before they can be picked.
+    static let hiddenFor = Duration.seconds(1)
+
     /// Counted along the rows.
     let squares: Set<Int>
+    private(set) var picked: Set<Int> = []
+
+    init(squares: Set<Int>) {
+        self.squares = squares
+    }
+
+    var isFull: Bool {
+        picked.count == Self.count
+    }
+
+    var isRight: Bool {
+        isRight(picked)
+    }
 
     func isRight(_ picked: Set<Int>) -> Bool {
         picked == squares
+    }
+
+    mutating func pick(_ square: Int) {
+        picked.toggle(square, limit: Self.count)
     }
 
     /// Nothing that can be remembered as one shape: no three in a line, no block of four,

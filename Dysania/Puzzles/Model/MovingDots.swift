@@ -8,6 +8,13 @@ struct MovingDots: Hashable, Sendable {
         var direction: SIMD2<Double>
     }
 
+    enum Phase: Sendable {
+        /// Three of them are red.
+        case showing
+        case moving
+        case picking
+    }
+
     static let count = 8
     static let redCount = 3
     static let radius = 21.0
@@ -23,6 +30,8 @@ struct MovingDots: Hashable, Sendable {
     /// Where they move, in points.
     private(set) var area: SIMD2<Double>
     private(set) var time = 0.0
+    private(set) var isStarted = false
+    private(set) var picked: Set<Int> = []
 
     init(dots: [Dot], red: Set<Int>, area: SIMD2<Double>) {
         self.dots = dots
@@ -43,12 +52,34 @@ struct MovingDots: Hashable, Sendable {
         self.area = area
     }
 
+    var phase: Phase {
+        !isStarted ? .showing : isOver ? .picking : .moving
+    }
+
+    var isFull: Bool {
+        picked.count == Self.redCount
+    }
+
+    var isRight: Bool {
+        isRight(picked)
+    }
+
     func isRight(_ picked: Set<Int>) -> Bool {
         picked == red
     }
 
+    mutating func start() {
+        isStarted = true
+    }
+
+    /// Only once they've stopped.
+    mutating func pick(_ dot: Int) {
+        guard phase == .picking else { return }
+        picked.toggle(dot, limit: Self.redCount)
+    }
+
     mutating func move(for seconds: Double) {
-        guard !isOver else { return }
+        guard phase == .moving else { return }
         // After a hiccup they carry on from where they were, instead of jumping.
         let seconds = min(max(seconds, 0), 0.04)
         time += seconds

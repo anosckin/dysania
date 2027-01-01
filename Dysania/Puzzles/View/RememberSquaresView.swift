@@ -1,24 +1,22 @@
 import SwiftUI
 
 struct RememberSquaresView: View {
-    private enum Phase {
-        case showing
-        case hidden
-        case picking
-    }
-
     @Environment(\.puzzleSize) private var size
-    @State private var phase = Phase.showing
-    @State private var picked: Set<Int> = []
+    @State private var puzzle: RememberSquares
 
-    let puzzle: RememberSquares
     let number: Int
     let round: PuzzleRound
+
+    init(puzzle: RememberSquares, number: Int, round: PuzzleRound) {
+        _puzzle = State(wrappedValue: puzzle)
+        self.number = number
+        self.round = round
+    }
 
     private let tasks = [String(localized: "Remember these squares."), String(localized: "Tap the same five squares.")]
 
     var body: some View {
-        PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
+        PuzzleLayout(task: Text(round.memory == .asked ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
             EmptyView()
         } board: {
             Grid(horizontalSpacing: 10 * size.scale, verticalSpacing: 10 * size.scale) {
@@ -33,10 +31,10 @@ struct RememberSquaresView: View {
             .frame(width: size.square, height: size.square)
             .frame(maxHeight: size.spareHeight)
         } action: {
-            if phase == .picking {
-                PuzzleButton(title: String(localized: "Check"), isEnabled: picked.count == RememberSquares.count, action: check)
+            if round.memory == .asked {
+                PuzzleButton(title: String(localized: "Check"), isEnabled: puzzle.isFull, action: check)
             } else {
-                PuzzleButton(title: String(localized: "Hide Them"), isEnabled: phase == .showing, action: hide)
+                PuzzleButton(title: String(localized: "Hide Them"), isEnabled: round.memory == .showing, action: hide)
             }
         }
     }
@@ -54,7 +52,7 @@ struct RememberSquaresView: View {
                 .overlay { shape.strokeBorder(isLit ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary), lineWidth: 2) }
                 .overlay {
                     // Picked, but it wasn't one of them.
-                    if round.isWrong, picked.contains(index), !isLit {
+                    if round.isWrong, puzzle.picked.contains(index), !isLit {
                         Image(systemName: "xmark")
                             .font(.system(size: 26 * size.scale))
                     }
@@ -63,7 +61,7 @@ struct RememberSquaresView: View {
         }
         .buttonStyle(.plain)
         // Disabled, it would fade.
-        .allowsHitTesting(phase == .picking && round.phase == .solving)
+        .allowsHitTesting(round.memory == .asked && round.phase == .solving)
         .animation(.default, value: isLit)
         .accessibilityLabel("Row \(index / RememberSquares.side + 1), column \(index % RememberSquares.side + 1)")
         .accessibilityAddTraits(isLit ? .isSelected : [])
@@ -71,34 +69,25 @@ struct RememberSquaresView: View {
 
     private func isLit(_ index: Int) -> Bool {
         if round.isWrong { return puzzle.squares.contains(index) }
-        switch phase {
+        switch round.memory {
         case .showing: return puzzle.squares.contains(index)
         case .hidden: return false
-        case .picking: return picked.contains(index)
+        case .asked: return puzzle.picked.contains(index)
         }
     }
 
     private func pick(_ index: Int) {
-        guard phase == .picking, round.phase == .solving else { return }
-        if picked.contains(index) {
-            picked.remove(index)
-        } else if picked.count < RememberSquares.count {
-            picked.insert(index)
-        }
+        guard round.memory == .asked, round.phase == .solving else { return }
+        puzzle.pick(index)
     }
 
     private func hide() {
-        guard phase == .showing else { return }
-        phase = .hidden
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-            phase = .picking
-        }
+        Task { await round.hide(number, for: RememberSquares.hiddenFor) }
     }
 
     private func check() {
         Task {
-            if puzzle.isRight(picked) {
+            if puzzle.isRight {
                 await round.solve(number)
             } else {
                 await round.miss(number, String(localized: "It was the red ones."))

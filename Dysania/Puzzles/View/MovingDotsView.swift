@@ -1,16 +1,8 @@
 import SwiftUI
 
 struct MovingDotsView: View {
-    private enum Phase {
-        case showing
-        case moving
-        case picking
-    }
-
     @Environment(\.puzzleSize) private var size
     @State private var puzzle: MovingDots
-    @State private var phase = Phase.showing
-    @State private var picked: Set<Int> = []
 
     let number: Int
     let round: PuzzleRound
@@ -24,25 +16,23 @@ struct MovingDotsView: View {
     private let tasks = [String(localized: "Follow the three red dots."), String(localized: "Tap the three that were red.")]
 
     var body: some View {
-        PuzzleLayout(task: Text(phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
+        PuzzleLayout(task: Text(puzzle.phase == .picking ? tasks[1] : tasks[0]), otherTasks: tasks, round: round) {
             EmptyView()
         } board: {
-            TimelineView(.animation(paused: phase != .moving)) { context in
+            TimelineView(.animation(paused: puzzle.phase != .moving)) { context in
                 ZStack {
                     ForEach(puzzle.dots.indices, id: \.self, content: dot)
                 }
                 .onChange(of: context.date) { last, now in
-                    guard phase == .moving else { return }
                     puzzle.move(for: now.timeIntervalSince(last))
-                    if puzzle.isOver { phase = .picking }
                 }
             }
             .frame(width: size.area.width, height: size.area.height)
         } action: {
-            switch phase {
-            case .showing: PuzzleButton(title: String(localized: "Start")) { phase = .moving }
+            switch puzzle.phase {
+            case .showing: PuzzleButton(title: String(localized: "Start")) { puzzle.start() }
             case .moving: EmptyView()
-            case .picking: PuzzleButton(title: String(localized: "Check"), isEnabled: picked.count == MovingDots.redCount, action: check)
+            case .picking: PuzzleButton(title: String(localized: "Check"), isEnabled: puzzle.isFull, action: check)
             }
         }
         .onChange(of: size.room, initial: true) { puzzle.fit(size.room) }
@@ -67,7 +57,7 @@ struct MovingDotsView: View {
                         .opacity(isRed ? 1 : 0)
                 }
                 .overlay {
-                    if round.isWrong, picked.contains(index), !isRed {
+                    if round.isWrong, puzzle.picked.contains(index), !isRed {
                         Image(systemName: "xmark")
                             .font(.system(size: 18 * size.scale, weight: .heavy))
                             .foregroundStyle(.background)
@@ -86,25 +76,21 @@ struct MovingDotsView: View {
 
     private func isRed(_ index: Int) -> Bool {
         if round.isWrong { return puzzle.red.contains(index) }
-        return switch phase {
+        return switch puzzle.phase {
         case .showing: puzzle.red.contains(index)
         case .moving: false
-        case .picking: picked.contains(index)
+        case .picking: puzzle.picked.contains(index)
         }
     }
 
     private func pick(_ index: Int) {
-        guard phase == .picking, round.phase == .solving else { return }
-        if picked.contains(index) {
-            picked.remove(index)
-        } else if picked.count < MovingDots.redCount {
-            picked.insert(index)
-        }
+        guard round.phase == .solving else { return }
+        puzzle.pick(index)
     }
 
     private func check() {
         Task {
-            if puzzle.isRight(picked) {
+            if puzzle.isRight {
                 await round.solve(number)
             } else {
                 await round.miss(number, String(localized: "It was the red ones."))

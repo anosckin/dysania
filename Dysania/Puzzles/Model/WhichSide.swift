@@ -27,6 +27,12 @@ struct WhichSide: Hashable, Sendable {
 
     static let count = 8
 
+    /// How long there's nothing to see before each circle. Not always as long, so it
+    /// can't be tapped to a beat.
+    static func gap() -> Duration {
+        .milliseconds(.random(in: 260 ... 520))
+    }
+
     let steps: [Step]
     /// Which kind has to be tapped.
     let tapsFilled: Bool

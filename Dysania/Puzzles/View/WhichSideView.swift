@@ -3,8 +3,6 @@ import SwiftUI
 struct WhichSideView: View {
     @Environment(\.puzzleSize) private var size
     @State private var puzzle: WhichSide
-    /// Between two circles there's nothing to see, and nothing to tap.
-    @State private var isShowing = false
 
     let number: Int
     let round: PuzzleRound
@@ -38,11 +36,8 @@ struct WhichSideView: View {
                 .contentTransition(.numericText())
                 .animation(.default, value: puzzle.done)
         }
-        .task(id: puzzle.done) {
-            // Not always as long, so it can't be tapped to a beat.
-            try? await Task.sleep(for: .milliseconds(.random(in: 260 ... 520)))
-            if round.phase == .solving { isShowing = true }
-        }
+        // Between two circles there's nothing to see, and nothing to tap.
+        .task(id: puzzle.done) { await round.unhide(number, after: WhichSide.gap()) }
     }
 
     private func rule(isFilled: Bool) -> Text {
@@ -56,7 +51,7 @@ struct WhichSideView: View {
     }
 
     private func side(_ side: WhichSide.Side) -> some View {
-        let isHere = isShowing && puzzle.step.side == side
+        let isHere = !round.isHidden && puzzle.step.side == side
 
         return Button {
             tap(side)
@@ -78,7 +73,7 @@ struct WhichSideView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .animation(.easeOut(duration: 0.12), value: isShowing)
+        .animation(.easeOut(duration: 0.12), value: round.isHidden)
         .animation(.default, value: round.isWrong)
         .accessibilityLabel(side == .left ? String(localized: "Left") : String(localized: "Right"))
         .accessibilityValue(isHere ? circleName(isFilled: puzzle.step.isFilled) : "")
@@ -94,10 +89,10 @@ struct WhichSideView: View {
     }
 
     private func tap(_ side: WhichSide.Side) {
-        guard isShowing, round.phase == .solving else { return }
+        guard !round.isHidden, round.phase == .solving else { return }
         switch puzzle.tap(side) {
         case .right:
-            isShowing = false
+            round.hide(number)
         case .last:
             Task { await round.solve(number) }
         case .wrong:

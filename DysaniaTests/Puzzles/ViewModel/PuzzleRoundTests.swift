@@ -105,6 +105,61 @@ struct PuzzleRoundTests {
         #expect(round.message == nil)
     }
 
+    /// What has to be remembered is gone for a moment before it's asked for.
+    @Test func whatIsRememberedIsHiddenBeforeItsAskedFor() async {
+        var waited: [Duration] = []
+        weak var weakRound: PuzzleRound?
+        let round = round(.rememberSquares, pause: { duration in
+            waited.append(duration)
+            #expect(weakRound?.memory == .hidden)
+        })
+        weakRound = round
+        #expect(round.memory == .showing)
+        await round.hide(1, for: .seconds(1))
+        #expect(round.memory == .asked)
+        // Only once. It doesn't go out of sight again while it's being answered.
+        await round.hide(1, for: .seconds(1))
+        #expect(waited == [.seconds(1)] && round.memory == .asked)
+        await round.solve(1)
+        round.next()
+        #expect(round.memory == .showing)
+    }
+
+    @Test func thePuzzleBeforeCantHideTheNext() async {
+        let round = round(.rememberNumbers)
+        await round.solve(1)
+        round.next()
+        await round.hide(1, for: .seconds(1))
+        #expect(round.memory == .showing)
+    }
+
+    /// Which Side has nothing to see before each circle, also before the first.
+    @Test func aCircleComesAfterAGap() async {
+        var waited: [Duration] = []
+        let round = round(.whichSide, pause: { waited.append($0) })
+        #expect(round.isHidden)
+        await round.unhide(1, after: .milliseconds(300))
+        #expect(!round.isHidden && waited == [.milliseconds(300)])
+        round.hide(1)
+        #expect(round.isHidden)
+        await round.unhide(1, after: .milliseconds(400))
+        #expect(!round.isHidden)
+        await round.miss(1, "It was this side. Start over.")
+        round.next()
+        #expect(round.isHidden)
+    }
+
+    /// The last circle stays where it was once the puzzle is over.
+    @Test func nothingComesBackOnceThePuzzleIsOver() async {
+        let round = round(.whichSide)
+        await round.unhide(1, after: .milliseconds(300))
+        round.hide(1)
+        await round.solve(1)
+        await round.unhide(1, after: .milliseconds(300))
+        #expect(round.isHidden)
+        #expect(!self.round().isHidden)
+    }
+
     @Test func theSameNumberIsNeverRightNextTime() async {
         let round = round()
         for _ in 0 ..< 200 {

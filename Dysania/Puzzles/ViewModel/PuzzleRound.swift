@@ -15,12 +15,23 @@ final class PuzzleRound {
         case wrong(canGoOn: Bool)
     }
 
+    /// For a puzzle that shows what has to be remembered first.
+    enum Memory: Equatable {
+        case showing
+        /// Nothing to see for a moment, so it has to be remembered.
+        case hidden
+        case asked
+    }
+
     private(set) var puzzle: Puzzle
     /// Goes up with every new puzzle, so each gets a fresh screen.
     private(set) var number = 1
     private(set) var phase = Phase.solving
     /// What went wrong. What to do has a line of its own, and this never replaces it.
     private(set) var message: String?
+    /// Nothing of the puzzle is in sight, and nothing of it can be tapped.
+    private(set) var isHidden: Bool
+    private var wasHidden = false
     private(set) var rights = 0
     private(set) var mistakes = 0
 
@@ -37,7 +48,9 @@ final class PuzzleRound {
     ) {
         let maker = PuzzleMaker(kind: kind)
         self.maker = maker
-        puzzle = maker.next()
+        let puzzle = maker.next()
+        self.puzzle = puzzle
+        isHidden = puzzle.startsHidden
         self.pause = pause
         self.onSolved = onSolved
     }
@@ -93,6 +106,32 @@ final class PuzzleRound {
         }
     }
 
+    // MARK: - Out of sight
+
+    var memory: Memory {
+        isHidden ? .hidden : wasHidden ? .asked : .showing
+    }
+
+    /// Out of sight for a moment, and then it's asked for. Only once for each puzzle.
+    func hide(_ number: Int, for duration: Duration) async {
+        guard isSolving(number), !wasHidden else { return }
+        hide(number)
+        await unhide(number, after: duration)
+    }
+
+    func hide(_ number: Int) {
+        guard isSolving(number) else { return }
+        isHidden = true
+        wasHidden = true
+    }
+
+    /// Not once the puzzle is over. What was last in sight stays as it is.
+    func unhide(_ number: Int, after duration: Duration) async {
+        await pause(duration)
+        guard isSolving(number) else { return }
+        isHidden = false
+    }
+
     private func show(_ message: String?) {
         hintTask?.cancel()
         hint = message
@@ -107,6 +146,8 @@ final class PuzzleRound {
         guard phase != .solving, phase != .wrong(canGoOn: false) else { return }
         puzzle = maker.next()
         number += 1
+        isHidden = puzzle.startsHidden
+        wasHidden = false
         show(nil)
         phase = .solving
     }

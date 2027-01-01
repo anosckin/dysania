@@ -259,6 +259,24 @@ struct PuzzlesTests {
         #expect(puzzle.isStuck && puzzle.emptyCount == 10)
     }
 
+    @Test func noMoreSquaresCanBePickedThanThereWere() {
+        var puzzle = RememberSquares(squares: [0, 3, 5, 10, 14])
+        for square in [0, 3, 5, 10, 15, 14] { puzzle.pick(square) }
+        #expect(puzzle.picked == [0, 3, 5, 10, 15] && puzzle.isFull && !puzzle.isRight)
+        // Taking one back makes room for another.
+        puzzle.pick(15)
+        #expect(!puzzle.isFull)
+        puzzle.pick(14)
+        #expect(puzzle.isRight)
+    }
+
+    /// Long enough to see that it's gone, and never the same twice in a row for long.
+    @Test func theGapBetweenCirclesCantBeTappedToABeat() {
+        let gaps = (0 ..< 200).map { _ in WhichSide.gap() }
+        #expect(gaps.allSatisfy { $0 >= .milliseconds(260) && $0 <= .milliseconds(520) })
+        #expect(Set(gaps).count > 20)
+    }
+
     // MARK: - Moving Dots
 
     private func gap(_ puzzle: MovingDots) -> Double {
@@ -277,6 +295,10 @@ struct PuzzlesTests {
         for _ in 0 ..< 40 {
             var puzzle = MovingDots.random(area: area)
             let start = puzzle.dots
+            puzzle.move(for: 1 / 60)
+            #expect(puzzle.dots == start && puzzle.phase == .showing)
+            puzzle.start()
+            #expect(puzzle.phase == .moving)
             var frames = 0
             while !puzzle.isOver {
                 puzzle.move(for: 1 / 60)
@@ -298,6 +320,7 @@ struct PuzzlesTests {
     /// After a hiccup they'd be somewhere else, and nobody could have followed them.
     @Test func theDotsNeverJump() {
         var puzzle = MovingDots.random()
+        puzzle.start()
         for _ in 0 ..< 60 { puzzle.move(for: 1 / 60) }
         let before = puzzle.dots
         puzzle.move(for: 3)
@@ -306,6 +329,24 @@ struct PuzzlesTests {
             #expect((moved * moved).sum().squareRoot() < 20)
         }
         #expect(puzzle.time < 1.1)
+    }
+
+    @Test func theDotsCanOnlyBePickedOnceTheyStop() {
+        var puzzle = MovingDots.random()
+        puzzle.pick(0)
+        puzzle.start()
+        puzzle.pick(0)
+        #expect(puzzle.picked.isEmpty)
+        while !puzzle.isOver { puzzle.move(for: 1 / 60) }
+        #expect(puzzle.phase == .picking)
+        for dot in 0 ..< 4 { puzzle.pick(dot) }
+        // No more than there were red ones.
+        #expect(puzzle.picked == [0, 1, 2] && puzzle.isFull)
+        puzzle.pick(1)
+        #expect(puzzle.picked == [0, 2] && !puzzle.isFull)
+        for dot in puzzle.picked { puzzle.pick(dot) }
+        for dot in puzzle.red { puzzle.pick(dot) }
+        #expect(puzzle.isRight)
     }
 
     @Test func turningTheScreenKeepsThemInside() {
