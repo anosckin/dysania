@@ -3,11 +3,11 @@ import UIKit
 
 /// The language in Settings.
 struct LanguageSection: View {
-    let viewModel: SettingsViewModel
+    let viewModel: LanguageSectionViewModel
 
     var body: some View {
         Section {
-            Picker("Language", selection: Binding(get: { viewModel.language }, set: { viewModel.setLanguage($0) })) {
+            Picker("Language", selection: Binding(get: { viewModel.picked }, set: { viewModel.pick($0) })) {
                 Text("Same as \(Self.deviceName)").tag(AppLanguage?.none)
                 ForEach(AppLanguage.allCases) { language in
                     Text(verbatim: language.name).tag(AppLanguage?.some(language))

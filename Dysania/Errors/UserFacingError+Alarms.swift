@@ -11,6 +11,11 @@ extension UserFacingError {
         message: String(localized: "iOS didn't show the question. You can allow alarms for Dysania in the Settings app instead.")
     )
 
+    static let settingsNotLoaded = UserFacingError(
+        title: String(localized: "Couldn't Load Your Settings"),
+        message: String(localized: "Dysania couldn't read your configs and puzzles. Your alarms still ring. Close the app and open it again.")
+    )
+
     static let puzzlesAreLocked = UserFacingError(
         title: String(localized: "Can't Change the Puzzles Yet"),
         message: String(localized: "An alarm still has rings to go. Try again once you're up.")

@@ -5,7 +5,9 @@ struct SettingsView: View {
     @State private var isPresentingDebug = false
 
     var body: some View {
-        @Bindable var viewModel = viewModel
+        @Bindable var configs = viewModel.configs
+        @Bindable var puzzles = viewModel.puzzles
+        @Bindable var language = viewModel.language
 
         Group {
             switch viewModel.viewState {
@@ -15,7 +17,7 @@ struct SettingsView: View {
             case .loaded:
                 // The puzzles unlock by themselves once the rings are over.
                 TimelineView(.everyMinute) { context in
-                    list(arePuzzlesLocked: viewModel.arePuzzlesLocked(at: context.date))
+                    list(arePuzzlesLocked: puzzles.isLocked(at: context.date))
                 }
             case let .error(error):
                 ErrorStateView(error: error)
@@ -23,43 +25,44 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .toolbarTitleDisplayMode(.inline)
-        .sheet(isPresented: $viewModel.isPresentingConfigEditor) {
-            ConfigEditorView(configId: viewModel.editingConfigId, builtIn: viewModel.editingStandard)
+        .sheet(isPresented: $configs.isPresentingConfigEditor) {
+            ConfigEditorView(configId: configs.editingConfigId, builtIn: configs.editingStandard)
         }
         .sheet(isPresented: $isPresentingDebug) {
             DebugView()
         }
-        .fullScreenCover(item: $viewModel.trying) { kind in
-            PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))
+        .fullScreenCover(item: $puzzles.trying) { kind in
+            PuzzleTrialView(kind: kind, isMine: puzzles.isMine(kind))
         }
         .alert(
-            "\(viewModel.confirming?.name ?? String(localized: "This Puzzle")) Doesn't Support VoiceOver",
-            isPresented: Binding(get: { viewModel.confirming != nil }, set: { if !$0 { viewModel.confirming = nil } }),
-            presenting: viewModel.confirming
+            "\(puzzles.confirming?.name ?? String(localized: "This Puzzle")) Doesn't Support VoiceOver",
+            isPresented: Binding(get: { puzzles.confirming != nil }, set: { if !$0 { puzzles.confirming = nil } }),
+            presenting: puzzles.confirming
         ) { kind in
-            Button("Open Anyway") { viewModel.trying = kind }
+            Button("Open Anyway") { puzzles.trying = kind }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("It won't come up while VoiceOver is on.")
         }
         .alert(
-            viewModel.languageChange?.title(deviceName: LanguageSection.deviceName) ?? "",
-            isPresented: Binding(get: { viewModel.languageChange != nil }, set: { if !$0 { viewModel.languageChange = nil } }),
-            presenting: viewModel.languageChange
+            language.change?.title(deviceName: LanguageSection.deviceName) ?? "",
+            isPresented: Binding(get: { language.change != nil }, set: { if !$0 { language.change = nil } }),
+            presenting: language.change
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { change in
             if let message = change.message { Text(message) }
         }
-        .errorAlert($viewModel.alertError)
+        .errorAlert($configs.alertError)
+        .errorAlert($puzzles.alertError)
         .task { await viewModel.setup() }
     }
 
     private func list(arePuzzlesLocked: Bool) -> some View {
         List {
-            ConfigSection(viewModel: viewModel)
-            PuzzleSections(viewModel: viewModel, isLocked: arePuzzlesLocked)
-            LanguageSection(viewModel: viewModel)
+            ConfigSection(viewModel: viewModel.configs)
+            PuzzleSections(viewModel: viewModel.puzzles, isLocked: arePuzzlesLocked)
+            LanguageSection(viewModel: viewModel.language)
             PrivacySection()
             if viewModel.isShowingDebug {
                 Button {
@@ -73,10 +76,10 @@ struct SettingsView: View {
         .listStyle(.plain)
         .scrollIndicators(.hidden)
         .frame(maxWidth: 700)
-        .animation(.default, value: viewModel.configs)
-        .animation(.default, value: viewModel.standards)
-        .animation(.default, value: viewModel.newAlarmPlan)
-        .animation(.default, value: viewModel.puzzles)
+        .animation(.default, value: viewModel.configs.configs)
+        .animation(.default, value: viewModel.configs.standards)
+        .animation(.default, value: viewModel.configs.newAlarmPlan)
+        .animation(.default, value: viewModel.puzzles.settings)
         .animation(.default, value: arePuzzlesLocked)
     }
 }

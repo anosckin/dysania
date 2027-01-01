@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The configs in Settings.
 struct ConfigSection: View {
-    let viewModel: SettingsViewModel
+    let viewModel: ConfigSectionViewModel
 
     var body: some View {
         Section {

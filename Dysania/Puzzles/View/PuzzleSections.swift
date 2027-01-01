@@ -2,14 +2,14 @@ import SwiftUI
 
 /// The puzzles in Settings: the ones that can come up, and the rest.
 struct PuzzleSections: View {
-    let viewModel: SettingsViewModel
+    let viewModel: PuzzleSectionsViewModel
     let isLocked: Bool
 
     var body: some View {
         Section {
             Group {
                 amount
-                ForEach(viewModel.puzzles.kinds) { kind in
+                ForEach(viewModel.settings.kinds) { kind in
                     PuzzleRow(kind: kind, isMine: true, isLocked: isLocked || !viewModel.canRemovePuzzle, amount: ownAmount(kind)) {
                         Task { await viewModel.remove(kind) }
                     } onTry: {
@@ -51,24 +51,24 @@ struct PuzzleSections: View {
     }
 
     private var isOn: Bool {
-        viewModel.puzzles.isOn
+        viewModel.settings.isOn
     }
 
     private func ownAmount(_ kind: PuzzleKind) -> AmountMenu {
-        AmountMenu(kind: kind, settings: viewModel.puzzles, isLocked: isLocked) { amount in
+        AmountMenu(kind: kind, settings: viewModel.settings, isLocked: isLocked) { amount in
             Task { await viewModel.setOwnAmount(kind, amount) }
         }
     }
 
     private var amount: some View {
         Stepper(
-            value: Binding(get: { viewModel.puzzles.amount }, set: { amount in
+            value: Binding(get: { viewModel.settings.amount }, set: { amount in
                 Task { await viewModel.setAmount(amount) }
             }),
             in: PuzzleSettings.amounts
         ) {
             LabeledContent("How many to solve") {
-                Text("\(viewModel.puzzles.amount)")
+                Text("\(viewModel.settings.amount)")
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.primary)
                     .contentTransition(.numericText())
