@@ -16,20 +16,25 @@ final class ConfigEditorViewModel {
     var name = ""
     var ringSetup = RingSetup(Severity.standard.rings)
     var alertError: UserFacingError?
+    /// How many alarms a change here changes too.
+    private(set) var alarmCount = 0
 
     /// `nil` while the config is new.
     private let configId: UUID?
     private var configs: [RingConfig] = []
     private let repository: RingConfigRepository
+    private let alarmRepository: AlarmRepository
     private let service: AlarmService
 
     init(
         configId: UUID?,
         repository: RingConfigRepository = .live(),
+        alarmRepository: AlarmRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.configId = configId
         self.repository = repository
+        self.alarmRepository = alarmRepository
         self.service = service
     }
 
@@ -40,6 +45,15 @@ final class ConfigEditorViewModel {
     var canSave: Bool {
         guard case .loaded = viewState else { return false }
         return !ringSetup.rings.isEmpty && !trimmedName.isEmpty && !isSaving
+    }
+
+    /// `nil` when no alarm uses it.
+    var usedByText: String? {
+        switch alarmCount {
+        case 0: nil
+        case 1: String(localized: "Used by 1 alarm")
+        default: String(localized: "Used by \(alarmCount) alarms")
+        }
     }
 
     private var trimmedName: String {
@@ -54,6 +68,7 @@ final class ConfigEditorViewModel {
             if let config = configs.first(where: { $0.id == configId }) {
                 name = config.name
                 ringSetup = RingSetup(config.rings)
+                alarmCount = try await alarmRepository.fetchAllUsingConfig(config.id).count
             }
             viewState = .loaded
         } catch {

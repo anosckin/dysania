@@ -55,6 +55,16 @@ struct ConfigEditorView: View {
             }
 
             RingSections(setup: $viewModel.ringSetup, upBy: nil)
+
+            if let usedBy = viewModel.usedByText {
+                Section {
+                    Text(usedBy)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                }
+            }
         }
     }
 }

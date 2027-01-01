@@ -11,9 +11,12 @@ struct ConfigEditorViewModelTests {
     private func editor(
         _ configId: UUID? = nil,
         configs: RingConfigRepository? = nil,
+        alarms: AlarmRepository? = nil,
         service: AlarmService? = nil
     ) -> ConfigEditorViewModel {
-        ConfigEditorViewModel(configId: configId, repository: configs ?? app.configs, service: service ?? app.service)
+        ConfigEditorViewModel(
+            configId: configId, repository: configs ?? app.configs, alarmRepository: alarms ?? app.alarms, service: service ?? app.service
+        )
     }
 
     private func failing(with error: AlarmServiceError) -> AlarmService {
@@ -50,6 +53,31 @@ struct ConfigEditorViewModelTests {
         editor.name = "Changed"
         await editor.setup()
         #expect(editor.name == "Changed")
+    }
+
+    @Test func itSaysHowManyAlarmsUseIt() async throws {
+        try await app.service.saveConfig(config)
+        let unused = editor(config.id)
+        await unused.setup()
+        #expect(unused.usedByText == nil)
+        try await app.service.saveAlarm(.sample(plan: .config(id: config.id), rings: config.rings, turnedOnAt: nil))
+        let once = editor(config.id)
+        await once.setup()
+        #expect(once.usedByText == "Used by 1 alarm")
+        try await app.service.saveAlarm(.sample(upBy: .at(9), plan: .config(id: config.id), rings: config.rings, turnedOnAt: nil))
+        try await app.service.saveAlarm(.sample(upBy: .at(10), turnedOnAt: nil))
+        let twice = editor(config.id)
+        await twice.setup()
+        #expect(twice.usedByText == "Used by 2 alarms")
+    }
+
+    @Test func withoutKnowingWhichAlarmsUseItItDoesntOpen() async throws {
+        try await app.service.saveConfig(config)
+        var alarms = AlarmRepository.unexpected
+        alarms.fetchAllUsingConfig = { _ in throw Broken() }
+        let editor = editor(config.id, alarms: alarms)
+        await editor.setup()
+        guard case .error = editor.viewState else { Issue.record("It opened"); return }
     }
 
     @Test func anEditorThatCantBeReadSaysSo() async {

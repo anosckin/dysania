@@ -4468,6 +4468,38 @@
           }
         }
       }
+    },
+    "Used by 1 alarm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La usa 1 alarma"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იყენებს 1 მაღვიძარა"
+          }
+        }
+      }
+    },
+    "Used by %lld alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La usan %lld alarmas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იყენებს %lld მაღვიძარა"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
