@@ -4,6 +4,7 @@ struct AlarmEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: AlarmEditorViewModel
     @State private var isNamingConfig = false
+    @State private var isPresentingSiriHelp = false
 
     init(alarmId: UUID?) {
         _viewModel = State(wrappedValue: AlarmEditorViewModel(alarmId: alarmId))
@@ -23,7 +24,7 @@ struct AlarmEditorView: View {
                 case .loaded:
                     form.safeAreaInset(edge: .bottom) {
                         if viewModel.isShowingSiriTip {
-                            SiriTipBar {
+                            SiriTipBar(onOpen: { isPresentingSiriHelp = true }) {
                                 Task { await viewModel.closeSiriTip() }
                             }
                             // It comes with the form, so only its leaving is animated.
@@ -69,6 +70,9 @@ struct AlarmEditorView: View {
             }
         } message: {
             Text("Give these rings a name to use them on other alarms.")
+        }
+        .sheet(isPresented: $isPresentingSiriHelp) {
+            SiriHelpView()
         }
         .task { await viewModel.setup() }
     }

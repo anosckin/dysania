@@ -50,6 +50,14 @@ struct DysaniaShortcuts: AppShortcutsProvider {
 
 /// What both ways in do.
 enum SiriAlarm {
+    /// What to say to Siri. Never translated: it only knows the phrase in English.
+    static let phrase = "Dysania alarm"
+
+    /// What Siri says back. The rings start before the time that was asked for, so it says when.
+    static func answer(for alarm: Alarm) -> String {
+        "\(String(localized: "Up by \(alarm.upBy.text)")). \(alarm.ringsText)."
+    }
+
     /// The alarm, and what Siri says back: its time, and when the rings start.
     static func add(
         time: DateComponents,
@@ -86,9 +94,7 @@ enum SiriAlarm {
             } catch {
                 // Quiet on purpose: the alarm is added. The tip about Siri just shows once more.
             }
-            // The rings start before the time that was asked for, so Siri says when.
-            let answer = "\(String(localized: "Up by \(alarm.upBy.text)")). \(alarm.ringsText)."
-            return (AlarmEntity(alarm, now: clock.now(), calendar: clock.calendar()), answer)
+            return (AlarmEntity(alarm, now: clock.now(), calendar: clock.calendar()), answer(for: alarm))
         } catch {
             throw SiriAlarmError(error, upBy: request.upBy)
         }

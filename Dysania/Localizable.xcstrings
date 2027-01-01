@@ -4839,6 +4839,86 @@
           }
         }
       }
+    },
+    "Alarms with Siri": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmas con Siri"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღვიძარები Siri-ით"
+          }
+        }
+      }
+    },
+    "It gets your default config.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa tu plantilla predeterminada."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იყენებს თქვენს ნაგულისხმევ შაბლონს."
+          }
+        }
+      }
+    },
+    "You say %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú dices %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენ ამბობთ: %@"
+          }
+        }
+      }
+    },
+    "Siri says %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri dice %@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri ამბობს: %@"
+          }
+        }
+      }
+    },
+    "Shows how it goes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra cómo funciona"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აჩვენებს, როგორ მუშაობს"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
