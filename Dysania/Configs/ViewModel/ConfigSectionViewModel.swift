@@ -14,10 +14,19 @@ final class ConfigSectionViewModel {
     private(set) var viewState: ViewState = .idle
     private var standardConfigs = StandardConfigs.defaultValue
     private(set) var configs: [RingConfig] = []
-    var isPresentingConfigEditor = false
-    private(set) var editingConfigId: UUID?
-    /// A built-in one, which has no id.
-    private(set) var editingStandard: Severity?
+    /// What the editor is open for. One value, so it can't be two things at once.
+    enum Sheet: Hashable, Identifiable {
+        case newConfig
+        case config(id: UUID)
+        /// A built-in one, which has no id.
+        case builtIn(Severity)
+
+        var id: Self {
+            self
+        }
+    }
+
+    var sheet: Sheet?
     var alertError: UserFacingError?
 
     private let configRepository: RingConfigRepository
@@ -80,23 +89,17 @@ final class ConfigSectionViewModel {
     }
 
     func presentNewConfig() {
-        editingConfigId = nil
-        editingStandard = nil
-        isPresentingConfigEditor = true
+        sheet = .newConfig
     }
 
     func presentEdit(id: UUID) {
-        editingConfigId = id
-        editingStandard = nil
-        isPresentingConfigEditor = true
+        sheet = .config(id: id)
     }
 
     /// Standard always stays as it is.
     func presentEdit(_ severity: Severity) {
         guard severity.canBeRemoved else { return }
-        editingConfigId = nil
-        editingStandard = severity
-        isPresentingConfigEditor = true
+        sheet = .builtIn(severity)
     }
 
     func delete(_ config: RingConfig) async {

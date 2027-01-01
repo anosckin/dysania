@@ -95,21 +95,20 @@ struct ConfigSectionViewModelTests {
     @Test func theEditorOpensForANewConfigOrThatOne() {
         let section = section()
         section.presentEdit(id: config.id)
-        #expect(section.isPresentingConfigEditor && section.editingConfigId == config.id)
-        section.isPresentingConfigEditor = false
+        #expect(section.sheet == .config(id: config.id))
+        section.sheet = nil
         section.presentNewConfig()
-        #expect(section.isPresentingConfigEditor && section.editingConfigId == nil)
+        #expect(section.sheet == .newConfig)
     }
 
     @Test func aBuiltInConfigOpensTooButNotStandard() {
         let section = section()
         section.presentEdit(.standard)
-        #expect(!section.isPresentingConfigEditor)
+        #expect(section.sheet == nil)
         section.presentEdit(.mild)
-        #expect(section.isPresentingConfigEditor && section.editingStandard == .mild && section.editingConfigId == nil)
-        section.isPresentingConfigEditor = false
+        #expect(section.sheet == .builtIn(.mild))
         section.presentEdit(id: config.id)
-        #expect(section.editingStandard == nil)
+        #expect(section.sheet == .config(id: config.id))
     }
 
     @Test func deletingAConfigKeepsTheRingsOfItsAlarms() async throws {

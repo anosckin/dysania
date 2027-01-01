@@ -25,8 +25,12 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .toolbarTitleDisplayMode(.inline)
-        .sheet(isPresented: $configs.isPresentingConfigEditor) {
-            ConfigEditorView(configId: configs.editingConfigId, builtIn: configs.editingStandard)
+        .sheet(item: $configs.sheet) { sheet in
+            switch sheet {
+            case .newConfig: ConfigEditorView(configId: nil)
+            case let .config(id): ConfigEditorView(configId: id)
+            case let .builtIn(severity): ConfigEditorView(configId: nil, builtIn: severity)
+            }
         }
         .sheet(isPresented: $isPresentingDebug) {
             DebugView()
