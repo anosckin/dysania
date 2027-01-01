@@ -120,6 +120,17 @@ struct SettingsViewModelTests {
         #expect(settings.isPresentingConfigEditor && settings.editingConfigId == nil)
     }
 
+    @Test func aBuiltInConfigOpensTooButNotStandard() {
+        let settings = settings()
+        settings.presentEdit(.standard)
+        #expect(!settings.isPresentingConfigEditor)
+        settings.presentEdit(.mild)
+        #expect(settings.isPresentingConfigEditor && settings.editingStandard == .mild && settings.editingConfigId == nil)
+        settings.isPresentingConfigEditor = false
+        settings.presentEdit(id: config.id)
+        #expect(settings.editingStandard == nil)
+    }
+
     @Test func deletingAConfigKeepsTheRingsOfItsAlarms() async throws {
         let alarm = Alarm.sample(plan: .config(id: config.id), turnedOnAt: app.clock.now)
         try await app.service.saveConfig(config)

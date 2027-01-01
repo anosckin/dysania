@@ -58,6 +58,9 @@ struct AlarmService: Sendable {
     var deleteConfig: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Takes a built-in one off the list. Alarms that use it keep their rings.
     var removeStandardConfig: @Sendable (_ severity: Severity) async throws(AlarmServiceError) -> Void
+    /// A built-in one was changed, so it becomes the user's own config. Alarms that used
+    /// it use the config, with its rings.
+    var replaceStandardConfig: @Sendable (_ severity: Severity, _ config: RingConfig) async throws(AlarmServiceError) -> Void
 
     var sync: @Sendable () async throws(AlarmServiceError) -> Void
 }
@@ -100,6 +103,9 @@ extension AlarmService {
             saveConfig: { config async throws(AlarmServiceError) in try await service.save(config) },
             deleteConfig: { id async throws(AlarmServiceError) in try await service.deleteConfig(id: id) },
             removeStandardConfig: { severity async throws(AlarmServiceError) in try await service.removeStandardConfig(severity) },
+            replaceStandardConfig: { severity, config async throws(AlarmServiceError) in
+                try await service.replaceStandardConfig(severity, with: config)
+            },
             sync: { () async throws(AlarmServiceError) in try await service.sync() }
         )
     }
@@ -350,6 +356,20 @@ private actor LiveAlarmService {
                 alarms[index].plan = .custom
             }
             try await self.standardRepository.removeUpdatingAlarms(severity, alarms)
+        }
+    }
+
+    func replaceStandardConfig(_ severity: Severity, with config: RingConfig) async throws(AlarmServiceError) {
+        try await store {
+            // Standard always stays as it is.
+            guard severity.canBeRemoved else { throw AlarmServiceError.notSaved }
+            var alarms = try await self.alarmRepository.fetchAll().filter { $0.plan == .severity(severity) }
+            try self.refuseIfActive(alarms)
+            for index in alarms.indices {
+                alarms[index].plan = .config(id: config.id)
+                alarms[index].rings = config.rings
+            }
+            try await self.standardRepository.replaceUpdatingAlarms(severity, config, alarms)
         }
     }
 

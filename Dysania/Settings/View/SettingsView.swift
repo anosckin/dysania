@@ -23,7 +23,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .toolbarTitleDisplayMode(.inline)
         .sheet(isPresented: $viewModel.isPresentingConfigEditor) {
-            ConfigEditorView(configId: viewModel.editingConfigId)
+            ConfigEditorView(configId: viewModel.editingConfigId, builtIn: viewModel.editingStandard)
         }
         .fullScreenCover(item: $viewModel.trying) { kind in
             PuzzleTrialView(kind: kind, isMine: viewModel.isMine(kind))

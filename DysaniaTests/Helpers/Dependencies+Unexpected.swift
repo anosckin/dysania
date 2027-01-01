@@ -71,6 +71,7 @@ extension AlarmService {
         saveConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveConfig") },
         deleteConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.deleteConfig") },
         removeStandardConfig: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.removeStandardConfig") },
+        replaceStandardConfig: { _, _ async throws(AlarmServiceError) in throw notExpected("AlarmService.replaceStandardConfig") },
         sync: { () async throws(AlarmServiceError) in throw notExpected("AlarmService.sync") }
     )
 }
@@ -94,6 +95,7 @@ extension StandardConfigsRepository {
     static let unexpected = StandardConfigsRepository(
         fetch: { try notExpected("StandardConfigsRepository.fetch") },
         removeUpdatingAlarms: { _, _ in try notExpected("StandardConfigsRepository.removeUpdatingAlarms") },
+        replaceUpdatingAlarms: { _, _, _ in try notExpected("StandardConfigsRepository.replaceUpdatingAlarms") },
         standardsStream: { .unexpected("StandardConfigsRepository.standardsStream") }
     )
 }

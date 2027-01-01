@@ -42,6 +42,8 @@ final class SettingsViewModel {
     private(set) var alarms: [Alarm] = []
     var isPresentingConfigEditor = false
     private(set) var editingConfigId: UUID?
+    /// A built-in one, which has no id.
+    private(set) var editingStandard: Severity?
     /// The puzzle being tried out.
     var trying: PuzzleKind?
     /// Has to be seen to be solved, and VoiceOver is on. Asks before it opens.
@@ -110,11 +112,21 @@ final class SettingsViewModel {
 
     func presentNewConfig() {
         editingConfigId = nil
+        editingStandard = nil
         isPresentingConfigEditor = true
     }
 
     func presentEdit(id: UUID) {
         editingConfigId = id
+        editingStandard = nil
+        isPresentingConfigEditor = true
+    }
+
+    /// Standard always stays as it is.
+    func presentEdit(_ severity: Severity) {
+        guard severity.canBeRemoved else { return }
+        editingConfigId = nil
+        editingStandard = severity
         isPresentingConfigEditor = true
     }
 

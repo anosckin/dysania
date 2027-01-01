@@ -20,7 +20,11 @@ final class ConfigEditorViewModel {
     private(set) var alarmCount = 0
 
     /// `nil` while the config is new.
-    private let configId: UUID?
+    private var configId: UUID?
+    /// A built-in one that's being changed. Saving makes it a config like any other.
+    private var builtIn: Severity?
+    /// Decided once, so saving again after iOS didn't take the rings doesn't add a second one.
+    private let newId = UUID()
     private var configs: [RingConfig] = []
     private let repository: RingConfigRepository
     private let alarmRepository: AlarmRepository
@@ -28,18 +32,20 @@ final class ConfigEditorViewModel {
 
     init(
         configId: UUID?,
+        builtIn: Severity? = nil,
         repository: RingConfigRepository = .live(),
         alarmRepository: AlarmRepository = .live(),
         service: AlarmService = DependencyContainer.shared.alarms
     ) {
         self.configId = configId
+        self.builtIn = builtIn
         self.repository = repository
         self.alarmRepository = alarmRepository
         self.service = service
     }
 
     var title: String {
-        configId == nil ? String(localized: "Add Config") : String(localized: "Edit Config")
+configId == nil && builtIn == nil ? String(localized: "Add Config") : String(localized: "Edit Config")
     }
 
     var canSave: Bool {
@@ -69,6 +75,10 @@ final class ConfigEditorViewModel {
                 name = config.name
                 ringSetup = RingSetup(config.rings)
                 alarmCount = try await alarmRepository.fetchAllUsingConfig(config.id).count
+            } else if let builtIn {
+                name = builtIn.name
+                ringSetup = RingSetup(builtIn.rings)
+                alarmCount = try await alarmRepository.fetchAll().count { $0.plan == .severity(builtIn) }
             }
             viewState = .loaded
         } catch {
@@ -87,14 +97,24 @@ final class ConfigEditorViewModel {
             alertError = problem
             return false
         }
-        let config = RingConfig(id: configId ?? UUID(), name: trimmedName, rings: ringSetup.rings.minutesBefore)
+        let config = RingConfig(id: configId ?? newId, name: trimmedName, rings: ringSetup.rings.minutesBefore)
         do throws(AlarmServiceError) {
-            try await service.saveConfig(config)
+            if let builtIn {
+                try await service.replaceStandardConfig(builtIn, config)
+            } else {
+                try await service.saveConfig(config)
+            }
             return true
         } catch {
+            let isStored = error == .tooManyRings || error == .notScheduled
             // Quiet on purpose: a new config is stored, and no alarm uses it yet. Saving it
             // again would add a second one.
-            if configId == nil, error == .tooManyRings || error == .notScheduled { return true }
+            if configId == nil, builtIn == nil, isStored { return true }
+            if isStored {
+                // It's a config of its own now, and saving again changes that one.
+                configId = config.id
+                builtIn = nil
+            }
             alertError = switch error {
             case .notSaved:
                 .configNotSaved(name: config.name)

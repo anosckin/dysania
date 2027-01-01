@@ -24,7 +24,7 @@ struct ConfigSection: View {
         }
     }
 
-    /// A built-in one. Its rings are fixed, so there's nothing to open.
+    /// A built-in one. Standard's rings are fixed, so there's nothing to open.
     @ViewBuilder
     private func row(_ severity: Severity) -> some View {
         let row = VStack(alignment: .leading, spacing: 2) {
@@ -36,7 +36,12 @@ struct ConfigSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
 
         if severity.canBeRemoved {
-            row
+            Button {
+                viewModel.presentEdit(severity)
+            } label: {
+                row.contentShape(.rect)
+            }
+            .buttonStyle(.plain)
                 .swipeActions(edge: .trailing) {
                     // Not destructive here, for the same reason as below.
                     deleteButton(severity)

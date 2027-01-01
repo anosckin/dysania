@@ -10,12 +10,13 @@ struct ConfigEditorViewModelTests {
 
     private func editor(
         _ configId: UUID? = nil,
+        builtIn: Severity? = nil,
         configs: RingConfigRepository? = nil,
         alarms: AlarmRepository? = nil,
         service: AlarmService? = nil
     ) -> ConfigEditorViewModel {
         ConfigEditorViewModel(
-            configId: configId, repository: configs ?? app.configs, alarmRepository: alarms ?? app.alarms, service: service ?? app.service
+            configId: configId, builtIn: builtIn, repository: configs ?? app.configs, alarmRepository: alarms ?? app.alarms, service: service ?? app.service
         )
     }
 
@@ -78,6 +79,47 @@ struct ConfigEditorViewModelTests {
         let editor = editor(config.id, alarms: alarms)
         await editor.setup()
         guard case .error = editor.viewState else { Issue.record("It opened"); return }
+    }
+
+    // MARK: - A built-in one
+
+    @Test func aBuiltInOneOpensWithItsNameAndRings() async throws {
+        try await app.service.saveAlarm(.sample(plan: .severity(.mild), turnedOnAt: nil))
+        try await app.service.saveAlarm(.sample(upBy: .at(9), plan: .severity(.severe), rings: Severity.severe.rings, turnedOnAt: nil))
+        let editor = editor(builtIn: .mild)
+        await editor.setup()
+        #expect(editor.title == "Edit Config")
+        #expect(editor.name == "Mild")
+        #expect(editor.ringSetup.rings.minutesBefore == [10, 5, 0])
+        #expect(editor.usedByText == "Used by 1 alarm")
+    }
+
+    @Test func savingABuiltInOneMakesItYours() async throws {
+        let alarm = Alarm.sample(plan: .severity(.mild), turnedOnAt: nil)
+        try await app.service.saveAlarm(alarm)
+        let editor = editor(builtIn: .mild)
+        await editor.setup()
+        editor.ringSetup.rings = [DraftRing]([20, 0])
+        #expect(await editor.save())
+        let stored = try await app.configs.fetchAll()
+        #expect(stored.map(\.name) == ["Mild"] && stored.map(\.rings) == [[20, 0]])
+        #expect(try await app.standards.fetch().kept == [.standard, .severe])
+        #expect(try await app.alarms.fetch(alarm.id)?.plan == .config(id: stored[0].id))
+        #expect(try await app.alarms.fetch(alarm.id)?.rings == [20, 0])
+    }
+
+    /// iOS didn't take the rings, but it's stored. Saving again changes that config.
+    @Test func savingABuiltInOneAgainDoesntAddASecond() async throws {
+        app.ios.setRoom(for: 1)
+        try await app.service.saveAlarm(.sample(plan: .severity(.mild), rings: [0], turnedOnAt: app.clock.now))
+        let editor = editor(builtIn: .mild)
+        await editor.setup()
+        editor.ringSetup.rings = [DraftRing]([20, 0])
+        #expect(await !editor.save())
+        #expect(editor.alertError?.title == "No Room for All of These Rings")
+        editor.ringSetup.rings = [DraftRing]([0])
+        #expect(await editor.save())
+        #expect(try await app.configs.fetchAll().map(\.rings) == [[0]])
     }
 
     @Test func anEditorThatCantBeReadSaysSo() async {

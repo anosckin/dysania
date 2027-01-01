@@ -4,8 +4,9 @@ struct ConfigEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ConfigEditorViewModel
 
-    init(configId: UUID?) {
-        _viewModel = State(wrappedValue: ConfigEditorViewModel(configId: configId))
+    /// `builtIn` is for changing one of the built-in ones, which have no id.
+    init(configId: UUID?, builtIn: Severity? = nil) {
+        _viewModel = State(wrappedValue: ConfigEditorViewModel(configId: configId, builtIn: builtIn))
     }
 
     var body: some View {
