@@ -180,10 +180,8 @@ struct SettingsViewModelTests {
         let settings = settings()
         try await loaded(settings)
         #expect(settings.newAlarmPlan == .severity(.standard))
-        #expect(settings.newAlarmPlans == [.severity(.standard), .severity(.mild), .severity(.severe), .config(id: config.id)])
         await settings.setNewAlarmPlan(.config(id: config.id))
         try await eventually("the pick") { settings.newAlarmPlan == .config(id: config.id) }
-        #expect(settings.name(of: settings.newAlarmPlan) == "No Excuses")
         #expect(settings.alertError == nil)
     }
 

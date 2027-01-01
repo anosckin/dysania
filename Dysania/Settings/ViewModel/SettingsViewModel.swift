@@ -119,11 +119,7 @@ final class SettingsViewModel {
         standardConfigs.newAlarmPlan(among: configs)
     }
 
-    var newAlarmPlans: [RingPlan] {
-        standards.map(RingPlan.severity) + configs.map { .config(id: $0.id) }
-    }
-
-    func name(of plan: RingPlan) -> String {
+    private func name(of plan: RingPlan) -> String {
         switch plan {
         case let .severity(severity): severity.name
         case let .config(id): configs.first { $0.id == id }?.name ?? ""

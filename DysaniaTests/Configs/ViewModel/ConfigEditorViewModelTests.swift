@@ -1,5 +1,6 @@
 @testable import Dysania
 import Foundation
+import Synchronization
 import Testing
 
 /// It's 5:00 on 10 March in Dublin.
@@ -13,11 +14,21 @@ struct ConfigEditorViewModelTests {
         builtIn: Severity? = nil,
         configs: RingConfigRepository? = nil,
         alarms: AlarmRepository? = nil,
+        standards: StandardConfigsRepository? = nil,
         service: AlarmService? = nil
     ) -> ConfigEditorViewModel {
         ConfigEditorViewModel(
-            configId: configId, builtIn: builtIn, repository: configs ?? app.configs, alarmRepository: alarms ?? app.alarms, service: service ?? app.service
+            configId: configId,
+            builtIn: builtIn,
+            repository: configs ?? app.configs,
+            alarmRepository: alarms ?? app.alarms,
+            standardRepository: standards ?? app.standards,
+            service: service ?? app.service
         )
+    }
+
+    private func newAlarmPlan() async throws -> RingPlan {
+        try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll())
     }
 
     private func failing(with error: AlarmServiceError) -> AlarmService {
@@ -228,5 +239,81 @@ struct ConfigEditorViewModelTests {
         #expect(await editor.save())
         #expect(editor.alertError == nil)
         #expect(try await app.configs.fetchAll().map(\.name) == ["Soft Start"])
+    }
+
+    // MARK: - What new alarms start with
+
+    @Test func aNewConfigCanBeTheOneNewAlarmsStartWith() async throws {
+        let editor = editor()
+        await editor.setup()
+        #expect(!editor.isForNewAlarms)
+        editor.name = "Soft Start"
+        editor.isForNewAlarms = true
+        #expect(await editor.save())
+        let saved = try #require(try await app.configs.fetchAll().first)
+        #expect(try await newAlarmPlan() == .config(id: saved.id))
+    }
+
+    @Test func itOpensOnAndGoesBackToStandardWhenTurnedOff() async throws {
+        try await app.service.saveConfig(config)
+        try await app.standards.setNewAlarmPlan(.config(id: config.id))
+        let editor = editor(config.id)
+        await editor.setup()
+        #expect(editor.isForNewAlarms)
+        editor.isForNewAlarms = false
+        #expect(await editor.save())
+        #expect(try await newAlarmPlan() == .severity(.standard))
+    }
+
+    /// Only Save stores it.
+    @Test func nothingChangesWithoutSaving() async throws {
+        try await app.service.saveConfig(config)
+        let editor = editor(config.id)
+        await editor.setup()
+        editor.isForNewAlarms = true
+        #expect(try await newAlarmPlan() == .severity(.standard))
+    }
+
+    @Test func aBuiltInOneThatIsChangedCanBecomeIt() async throws {
+        let editor = editor(builtIn: .mild)
+        await editor.setup()
+        #expect(!editor.isForNewAlarms)
+        editor.isForNewAlarms = true
+        #expect(await editor.save())
+        let saved = try #require(try await app.configs.fetchAll().first)
+        #expect(try await newAlarmPlan() == .config(id: saved.id))
+    }
+
+    @Test func aBuiltInOneThatWasItCanStopBeingIt() async throws {
+        try await app.standards.setNewAlarmPlan(.severity(.mild))
+        let editor = editor(builtIn: .mild)
+        await editor.setup()
+        #expect(editor.isForNewAlarms)
+        editor.isForNewAlarms = false
+        #expect(await editor.save())
+        #expect(try await newAlarmPlan() == .severity(.standard))
+    }
+
+    @Test func whenOnlyTheConfigIsSavedItSaysSoAndSavingAgainWorks() async throws {
+        var standards = app.standards
+        let isBroken = Mutex(true)
+        standards.setNewAlarmPlan = { [real = app.standards] plan in
+            if isBroken.withLock({ $0 }) { throw Broken() }
+            try await real.setNewAlarmPlan(plan)
+        }
+        let editor = editor(standards: standards)
+        await editor.setup()
+        editor.name = "Soft Start"
+        editor.isForNewAlarms = true
+        #expect(await !editor.save())
+        #expect(editor.alertError?.title == "Couldn't Change New Alarms")
+        #expect(editor.alertError?.message == "Soft Start is saved, but new alarms don't start with it yet. Try saving again.")
+        #expect(try await newAlarmPlan() == .severity(.standard))
+        isBroken.withLock { $0 = false }
+        #expect(await editor.save())
+        // Not a second one.
+        let saved = try await app.configs.fetchAll()
+        #expect(saved.count == 1)
+        #expect(try await newAlarmPlan() == .config(id: saved[0].id))
     }
 }

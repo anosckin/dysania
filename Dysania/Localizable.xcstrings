@@ -4485,22 +4485,6 @@
         }
       }
     },
-    "New Alarms": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alarmas nuevas"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ახალი მაღვიძარები"
-          }
-        }
-      }
-    },
     "Couldn't Change New Alarms": {
       "localizations": {
         "es": {
@@ -4689,6 +4673,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "არ რეკავს"
+          }
+        }
+      }
+    },
+    "Use for New Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar en alarmas nuevas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახალი მაღვიძარებისთვის გამოყენება"
+          }
+        }
+      }
+    },
+    "Used for new alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa en alarmas nuevas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოიყენება ახალი მაღვიძარებისთვის"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რედაქტირება"
+          }
+        }
+      }
+    },
+    "%@ is saved, but new alarms don't start with it yet. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero las alarmas nuevas aún no empiezan con ella. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ ახალი მაღვიძარები ჯერ მისით არ იწყება. სცადეთ ხელახლა შენახვა."
+          }
+        }
+      }
+    },
+    "%@ is saved, but new alarms still start with it. Try saving again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero las alarmas nuevas siguen empezando con ella. Intenta guardar de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ ახალი მაღვიძარები ისევ მისით იწყება. სცადეთ ხელახლა შენახვა."
           }
         }
       }

@@ -16,15 +16,6 @@ struct ConfigSection: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            Picker(
-                "New Alarms",
-                selection: Binding(get: { viewModel.newAlarmPlan }, set: { plan in Task { await viewModel.setNewAlarmPlan(plan) } })
-            ) {
-                ForEach(viewModel.newAlarmPlans, id: \.self) { plan in
-                    Text(verbatim: viewModel.name(of: plan)).tag(plan)
-                }
-            }
-            .tint(.secondary)
         } header: {
             SettingsHeader(
                 title: String(localized: "Configs"),
@@ -36,31 +27,68 @@ struct ConfigSection: View {
     /// A built-in one. Standard's rings are fixed, so there's nothing to open.
     @ViewBuilder
     private func row(_ severity: Severity) -> some View {
-        let row = VStack(alignment: .leading, spacing: 2) {
-            Text(severity.name)
-            Text(ringsText(severity.rings))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        let row = label(name: severity.name, rings: severity.rings, plan: .severity(severity))
 
         if severity.canBeRemoved {
             Button {
                 viewModel.presentEdit(severity)
             } label: {
-                row.contentShape(.rect)
+                row
             }
             .buttonStyle(.plain)
-                .swipeActions(edge: .trailing) {
-                    // Not destructive here, for the same reason as below.
-                    deleteButton(severity)
-                        .tint(.red)
-                }
-                .contextMenu {
-                    deleteButton(severity, role: .destructive)
-                }
+            .swipeActions(edge: .trailing) {
+                // Not destructive here, for the same reason as below.
+                deleteButton(severity)
+                    .tint(.red)
+            }
+            .contextMenu {
+                editButton { viewModel.presentEdit(severity) }
+                newAlarmsButton(.severity(severity))
+                deleteButton(severity, role: .destructive)
+            }
         } else {
-            row
+            row.contextMenu {
+                newAlarmsButton(.severity(severity))
+            }
+        }
+    }
+
+    /// With a mark on the one that new alarms start with.
+    private func label(name: String, rings: [Int], plan: RingPlan) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                Text(ringsText(rings))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if plan == viewModel.newAlarmPlan {
+                Image(systemName: "checkmark")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityLabel("Used for new alarms")
+                    .transition(.opacity)
+            }
+        }
+        .contentShape(.rect)
+    }
+
+    private func editButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label("Edit", systemImage: "pencil")
+        }
+    }
+
+    /// Not on the one that's it already. To take it back, another one is picked.
+    @ViewBuilder
+    private func newAlarmsButton(_ plan: RingPlan) -> some View {
+        if plan != viewModel.newAlarmPlan {
+            Button {
+                Task { await viewModel.setNewAlarmPlan(plan) }
+            } label: {
+                Label("Use for New Alarms", systemImage: "checkmark")
+            }
         }
     }
 
@@ -76,14 +104,7 @@ struct ConfigSection: View {
         Button {
             viewModel.presentEdit(id: config.id)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(config.name)
-                Text(ringsText(config.rings))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
+            label(name: config.name, rings: config.rings, plan: .config(id: config.id))
         }
         .buttonStyle(.plain)
         .swipeActions(edge: .trailing) {
@@ -93,6 +114,8 @@ struct ConfigSection: View {
                 .tint(.red)
         }
         .contextMenu {
+            editButton { viewModel.presentEdit(id: config.id) }
+            newAlarmsButton(.config(id: config.id))
             deleteButton(config, role: .destructive)
         }
     }
