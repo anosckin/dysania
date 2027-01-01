@@ -60,6 +60,7 @@ struct SettingsView: View {
             ConfigSection(viewModel: viewModel)
             PuzzleSections(viewModel: viewModel, isLocked: arePuzzlesLocked)
             LanguageSection(viewModel: viewModel)
+            PrivacySection()
             if viewModel.isShowingDebug {
                 Button {
                     isPresentingDebug = true

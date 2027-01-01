@@ -4919,6 +4919,22 @@
           }
         }
       }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კონფიდენციალურობის პოლიტიკა"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
