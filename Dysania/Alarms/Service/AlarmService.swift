@@ -22,6 +22,8 @@ struct AlarmService: Sendable {
     var requestPermission: @Sendable () async throws -> Bool
 
     var saveAlarm: @Sendable (_ alarm: Alarm) async throws(AlarmServiceError) -> Void
+    /// Without the editor, like through Siri. It's on, with the rings that new alarms start with.
+    var addAlarm: @Sendable (_ upBy: ClockTime, _ name: String, _ weekdays: Set<Weekday>) async throws(AlarmServiceError) -> Alarm
     var turnOn: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     var turnOff: @Sendable (_ id: UUID) async throws(AlarmServiceError) -> Void
     /// Up before it rang. Keeps this alarm's rings from going off, and no others.
@@ -86,6 +88,9 @@ extension AlarmService {
             isAllowed: { service.isAllowed },
             requestPermission: { try await service.requestPermission() },
             saveAlarm: { alarm async throws(AlarmServiceError) in try await service.save(alarm) },
+            addAlarm: { upBy, name, weekdays async throws(AlarmServiceError) in
+                try await service.add(upBy: upBy, name: name, weekdays: weekdays)
+            },
             turnOn: { id async throws(AlarmServiceError) in try await service.turnOn(id: id) },
             turnOff: { id async throws(AlarmServiceError) in try await service.turnOff(id: id) },
             markUp: { id async throws(AlarmServiceError) in try await service.markUp(id: id) },
@@ -151,6 +156,22 @@ private actor LiveAlarmService {
             try await self.refuseIfActive(id: alarm.id)
             try await self.alarmRepository.save(alarm)
         }
+    }
+
+    func add(upBy: ClockTime, name: String, weekdays: Set<Weekday>) async throws(AlarmServiceError) -> Alarm {
+        var alarm = Alarm(
+            id: UUID(), name: name, upBy: upBy, weekdays: weekdays, plan: .severity(.standard), rings: Severity.standard.rings,
+            turnedOnAt: time.now(), quietUntil: nil
+        )
+        try await store {
+            let plan = try await self.standardRepository.fetch().newAlarmPlan(among: self.configRepository.fetchAll())
+            if let rings = try await self.rings(of: plan) {
+                alarm.plan = plan
+                alarm.rings = rings
+            }
+            try await self.alarmRepository.save(alarm)
+        }
+        return alarm
     }
 
     func turnOn(id: UUID) async throws(AlarmServiceError) {

@@ -51,6 +51,7 @@ extension AlarmService {
         },
         requestPermission: { try notExpected("AlarmService.requestPermission") },
         saveAlarm: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.saveAlarm") },
+        addAlarm: { _, _, _ async throws(AlarmServiceError) in throw notExpected("AlarmService.addAlarm") },
         turnOn: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOn") },
         turnOff: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.turnOff") },
         markUp: { _ async throws(AlarmServiceError) in throw notExpected("AlarmService.markUp") },

@@ -4532,6 +4532,166 @@
           }
         }
       }
+    },
+    "Dysania needs a time to be up by. Try again with one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania necesita una hora para levantarte. Inténtalo de nuevo con una."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-ს ადგომის დრო სჭირდება. სცადეთ ხელახლა დროის მითითებით."
+          }
+        }
+      }
+    },
+    "Dysania only repeats on days of the week. Try again with those.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania solo repite por días de la semana. Inténtalo de nuevo con ellos."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania მხოლოდ კვირის დღეების მიხედვით მეორდება. სცადეთ ხელახლა დღეების მითითებით."
+          }
+        }
+      }
+    },
+    "Dysania can only set it for the next time it's %@, or for days of the week.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania solo puede ponerla para la próxima vez que sean las %@, o para días de la semana."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania მხოლოდ უახლოეს %@-ზე ან კვირის დღეებზე აყენებს მაღვიძარას."
+          }
+        }
+      }
+    },
+    "Dysania isn't allowed to ring. Allow alarms for Dysania in the Settings app, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no tiene permiso para sonar. Permite las alarmas de Dysania en la app Ajustes e inténtalo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-ს დარეკვის ნება არ აქვს. დართეთ Dysania-ს მაღვიძარების ნება Settings აპში და სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "Dysania couldn't add it, so it won't ring. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania no pudo añadirla, así que no sonará. Inténtalo de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dysania-მ ვერ დაამატა, ამიტომ არ დარეკავს. სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "%@ is saved, but iOS won't take any more alarms. Open Dysania and turn off another alarm.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero iOS no admite más alarmas. Abre Dysania y apaga otra alarma."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ iOS მეტ მაღვიძარას აღარ იღებს. გახსენით Dysania და გამორთეთ სხვა მაღვიძარა."
+          }
+        }
+      }
+    },
+    "%@ is saved, but it may not ring. Open Dysania and save it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está guardada, pero puede que no suene. Abre Dysania y guárdala de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ შენახულია, მაგრამ შეიძლება არ დარეკოს. გახსენით Dysania და ხელახლა შეინახეთ."
+          }
+        }
+      }
+    },
+    "Ringing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonando"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რეკავს"
+          }
+        }
+      }
+    },
+    "Snoozed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pospuesta"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გადადებული"
+          }
+        }
+      }
+    },
+    "Not Ringing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sonar"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არ რეკავს"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
