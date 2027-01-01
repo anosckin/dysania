@@ -15,7 +15,10 @@ struct LanguageSection: View {
             }
             .tint(.secondary)
         } header: {
-            SettingsHeader(title: String(localized: "Language"))
+            // No heading: the row says what it is. Only room above, to set it apart.
+            Color.clear
+                .frame(height: 16)
+                .accessibilityHidden(true)
         }
     }
 
