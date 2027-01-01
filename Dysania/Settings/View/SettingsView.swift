@@ -75,7 +75,10 @@ struct SettingsHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // A heading, not a line of the list.
             Text(title)
+                .font(.title2.bold())
+                .foregroundStyle(Color.primary)
             if let text {
                 Text(text)
                     .font(.subheadline)
