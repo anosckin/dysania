@@ -54,7 +54,23 @@ struct AlarmEditorViewModelTests {
         #expect(editor.ringSetup.rings.minutesBefore == Severity.standard.rings)
     }
 
+    @Test func aNewAlarmStartsWithTheConfigPickedForNewAlarms() async throws {
+        try await app.service.saveConfig(config)
+        try await app.standards.setNewAlarmPlan(.config(id: config.id))
+        let editor = editor()
+        await editor.setup()
+        #expect(editor.plan == .config(id: config.id))
+        #expect(editor.ringSetup.rings.minutesBefore == [90, 30, 0])
+        // Not after it's deleted.
+        try await app.service.deleteConfig(config.id)
+        let later = self.editor()
+        await later.setup()
+        #expect(later.plan == .severity(.standard))
+        #expect(later.ringSetup.rings.minutesBefore == Severity.standard.rings)
+    }
+
     @Test func anExistingAlarmOpensAsItIs() async throws {
+        try await app.standards.setNewAlarmPlan(.severity(.severe))
         let alarm = Alarm.sample(upBy: .at(6, 15), weekdays: .workdays, plan: .custom, rings: [40, 0], turnedOnAt: nil)
         try await app.alarms.save(alarm)
         let editor = editor(alarm.id)

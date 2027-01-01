@@ -16,6 +16,15 @@ struct ConfigSection: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            Picker(
+                "New Alarms",
+                selection: Binding(get: { viewModel.newAlarmPlan }, set: { plan in Task { await viewModel.setNewAlarmPlan(plan) } })
+            ) {
+                ForEach(viewModel.newAlarmPlans, id: \.self) { plan in
+                    Text(verbatim: viewModel.name(of: plan)).tag(plan)
+                }
+            }
+            .tint(.secondary)
         } header: {
             SettingsHeader(
                 title: String(localized: "Configs"),

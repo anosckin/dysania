@@ -173,6 +173,41 @@ struct SettingsViewModelTests {
         #expect(settings.standards == [.standard, .mild])
     }
 
+    // MARK: - What new alarms start with
+
+    @Test func newAlarmsStartWithWhatIsPicked() async throws {
+        try await app.service.saveConfig(config)
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.newAlarmPlan == .severity(.standard))
+        #expect(settings.newAlarmPlans == [.severity(.standard), .severity(.mild), .severity(.severe), .config(id: config.id)])
+        await settings.setNewAlarmPlan(.config(id: config.id))
+        try await eventually("the pick") { settings.newAlarmPlan == .config(id: config.id) }
+        #expect(settings.name(of: settings.newAlarmPlan) == "No Excuses")
+        #expect(settings.alertError == nil)
+    }
+
+    @Test func newAlarmsGoBackToStandardWhenTheirConfigIsDeleted() async throws {
+        try await app.service.saveConfig(config)
+        try await app.standards.setNewAlarmPlan(.config(id: config.id))
+        let settings = settings()
+        try await loaded(settings)
+        #expect(settings.newAlarmPlan == .config(id: config.id))
+        await settings.delete(config)
+        try await eventually("standard") { settings.newAlarmPlan == .severity(.standard) }
+    }
+
+    @Test func aPickThatIsNotSavedSaysWhatNewAlarmsStillStartWith() async throws {
+        var standards = app.standards
+        standards.setNewAlarmPlan = { _ in throw Broken() }
+        let settings = settings(standards: standards)
+        try await loaded(settings)
+        await settings.setNewAlarmPlan(.severity(.severe))
+        #expect(settings.alertError?.title == "Couldn't Change New Alarms")
+        #expect(settings.alertError?.message == "They still start with Standard. Try picking it again.")
+        #expect(settings.newAlarmPlan == .severity(.standard))
+    }
+
     @Test(arguments: [(.notSaved, "Couldn't Delete Mild"), (.active, "Can't Change Mild Yet")] as [(AlarmServiceError, String)])
     func aBuiltInConfigThatIsStillThereSaysWhy(error: AlarmServiceError, title: String) async {
         let settings = settings(alarmService: failing(with: error))

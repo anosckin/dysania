@@ -79,7 +79,8 @@ final class AlarmEditorViewModel {
         viewState = .loading
         do {
             configs = try await configRepository.fetchAll()
-            standards = try await standardRepository.fetch().kept
+            let standardConfigs = try await standardRepository.fetch()
+            standards = standardConfigs.kept
             if let alarmId, let alarm = try await repository.fetch(alarmId) {
                 name = alarm.name
                 upBy = alarm.upBy
@@ -88,6 +89,8 @@ final class AlarmEditorViewModel {
                 ringSetup = RingSetup(alarm.rings)
                 quietUntil = alarm.quietUntil
                 if plan == .custom { ringSetup.rings.addUpBy() }
+            } else {
+                pick(standardConfigs.newAlarmPlan(among: configs))
             }
             viewState = .loaded
         } catch {

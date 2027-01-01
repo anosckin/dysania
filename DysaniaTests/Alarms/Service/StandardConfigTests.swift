@@ -79,4 +79,38 @@ struct StandardConfigTests {
         #expect(try await app.standards.fetch().kept == [.standard, .mild, .severe])
         #expect(try await app.alarms.fetchAll() == [ringing])
     }
+
+    // MARK: - What new alarms start with
+
+    @Test func newAlarmsStartWithStandardUntilSomethingIsPicked() async throws {
+        #expect(try await app.standards.fetch().newAlarmPlan(among: []) == .severity(.standard))
+        try await app.standards.setNewAlarmPlan(.severity(.severe))
+        #expect(try await app.standards.fetch().newAlarmPlan(among: []) == .severity(.severe))
+        // The rest stays as it was.
+        #expect(try await app.standards.fetch().kept == [.standard, .mild, .severe])
+    }
+
+    @Test func newAlarmsGoBackToStandardWhenTheirsIsRemoved() async throws {
+        try await app.standards.setNewAlarmPlan(.severity(.severe))
+        try await app.service.removeStandardConfig(.mild)
+        #expect(try await app.standards.fetch().newAlarmPlan(among: []) == .severity(.severe))
+        try await app.service.removeStandardConfig(.severe)
+        #expect(try await app.standards.fetch().pickedForNewAlarms == .severity(.standard))
+    }
+
+    @Test func newAlarmsFollowABuiltInOneThatIsChanged() async throws {
+        try await app.standards.setNewAlarmPlan(.severity(.mild))
+        let config = RingConfig(id: UUID(), name: "Mild", rings: [20, 0])
+        try await app.service.replaceStandardConfig(.mild, config)
+        #expect(try await app.standards.fetch().newAlarmPlan(among: [config]) == .config(id: config.id))
+    }
+
+    @Test func newAlarmsGoBackToStandardWhenTheirConfigIsDeleted() async throws {
+        let config = RingConfig(id: UUID(), name: "No Excuses", rings: [20, 0])
+        try await app.service.saveConfig(config)
+        try await app.standards.setNewAlarmPlan(.config(id: config.id))
+        #expect(try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll()) == .config(id: config.id))
+        try await app.service.deleteConfig(config.id)
+        #expect(try await app.standards.fetch().newAlarmPlan(among: app.configs.fetchAll()) == .severity(.standard))
+    }
 }

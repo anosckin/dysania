@@ -4484,6 +4484,54 @@
           }
         }
       }
+    },
+    "New Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmas nuevas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახალი მაღვიძარები"
+          }
+        }
+      }
+    },
+    "Couldn't Change New Alarms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cambiar las alarmas nuevas"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახალი მაღვიძარები ვერ შეიცვალა"
+          }
+        }
+      }
+    },
+    "They still start with %@. Try picking it again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen empezando con %@. Intenta elegirla de nuevo."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ისევ %@-ით იწყება. სცადეთ ხელახლა არჩევა."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

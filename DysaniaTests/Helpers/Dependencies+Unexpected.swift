@@ -96,6 +96,7 @@ extension StandardConfigsRepository {
         fetch: { try notExpected("StandardConfigsRepository.fetch") },
         removeUpdatingAlarms: { _, _ in try notExpected("StandardConfigsRepository.removeUpdatingAlarms") },
         replaceUpdatingAlarms: { _, _, _ in try notExpected("StandardConfigsRepository.replaceUpdatingAlarms") },
+        setNewAlarmPlan: { _ in try notExpected("StandardConfigsRepository.setNewAlarmPlan") },
         standardsStream: { .unexpected("StandardConfigsRepository.standardsStream") }
     )
 }

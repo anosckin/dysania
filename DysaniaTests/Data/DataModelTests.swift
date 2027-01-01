@@ -25,7 +25,7 @@ struct DataModelTests {
     /// Xcode has switched it back to an older one by itself.
     @Test func theAppUsesTheNewestVersion() throws {
         let newest = try #require(Self.versions.last)
-        #expect(Self.versions.count >= 7)
+        #expect(Self.versions.count >= 8)
         let used = CoreDataStack(inMemory: true).container.managedObjectModel
         #expect(try used.entityVersionHashesByName == Self.model(newest).entityVersionHashesByName)
     }
@@ -38,6 +38,7 @@ struct DataModelTests {
         let hints = "EteLYbxR9Abdjpo06QvN6WobB6W3YApl+P02BGFPKkQ="
         let puzzles = "3m/lqrbbowHVyyB9SXDaYlXRhlAdXBZwpx5HMZcqcys="
         let alarmWithName = "asVJX2HL0IkauLcX9j7zDys+Tp4sSrk++1LQxWIyF/g="
+        let standards = "is6aE9185XyOqcYJwcesPzjCopYK43pn1ntjDTtBatc="
         let puzzlesWithOwnAmounts = "MKhFlWEO39U0hlXM6BVPkQWqrIF12JDOdnZ2O3MB+Kw="
         #expect(try hashes("Dysania") == ["CDAlarm": alarm, "CDRingConfig": config])
         #expect(try hashes("Dysania 2") == ["CDAlarm": alarm, "CDRingConfig": config, "CDVolumeHints": hints])
@@ -52,7 +53,11 @@ struct DataModelTests {
         ])
         #expect(try hashes("Dysania 6") == [
             "CDAlarm": alarmWithName, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": puzzlesWithOwnAmounts,
-            "CDStandardConfigs": "is6aE9185XyOqcYJwcesPzjCopYK43pn1ntjDTtBatc="
+            "CDStandardConfigs": standards
+        ])
+        #expect(try hashes("Dysania 7") == [
+            "CDAlarm": alarmWithName, "CDRingConfig": config, "CDVolumeHints": hints, "CDPuzzleSettings": "VUTGUu4bZkT1HHP9Hxxnl2Ujtesr0jrdjaXpTadR1EU=",
+            "CDStandardConfigs": standards
         ])
     }
 
@@ -92,6 +97,8 @@ struct DataModelTests {
         #expect(try await standards.fetch().kept == Severity.allCases)
         try await standards.removeUpdatingAlarms(.mild, [])
         #expect(try await standards.fetch().kept == [.standard, .severe])
+        try await standards.setNewAlarmPlan(.config(id: configId))
+        #expect(try await standards.fetch().pickedForNewAlarms == .config(id: configId))
         #expect(try await PuzzleSettingsRepository.live(local: local).openMorning(.now).left == PuzzleSettings.defaultValue.amount)
     }
 

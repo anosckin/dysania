@@ -35,8 +35,7 @@ final class SettingsViewModel {
     }
 
     private(set) var viewState: ViewState = .idle
-    /// The built-in ones that are still offered.
-    private(set) var standards: [Severity] = []
+    private var standardConfigs = StandardConfigs.defaultValue
     private(set) var configs: [RingConfig] = []
     private(set) var puzzles = PuzzleSettings.defaultValue
     private(set) var alarms: [Alarm] = []
@@ -98,7 +97,7 @@ final class SettingsViewModel {
         viewState = .loading
         readLanguage()
         do {
-            standards = try await standardRepository.fetch().kept
+            standardConfigs = try await standardRepository.fetch()
             configs = try await configRepository.fetchAll()
             alarms = try await alarmRepository.fetchAll()
         } catch {
@@ -109,6 +108,39 @@ final class SettingsViewModel {
     }
 
     // MARK: - Configs
+
+    /// The built-in ones that are still offered.
+    var standards: [Severity] {
+        standardConfigs.kept
+    }
+
+    /// What a new alarm starts with, also one that Siri adds.
+    var newAlarmPlan: RingPlan {
+        standardConfigs.newAlarmPlan(among: configs)
+    }
+
+    var newAlarmPlans: [RingPlan] {
+        standards.map(RingPlan.severity) + configs.map { .config(id: $0.id) }
+    }
+
+    func name(of plan: RingPlan) -> String {
+        switch plan {
+        case let .severity(severity): severity.name
+        case let .config(id): configs.first { $0.id == id }?.name ?? ""
+        case .custom: String(localized: "Custom")
+        }
+    }
+
+    func setNewAlarmPlan(_ plan: RingPlan) async {
+        do {
+            try await standardRepository.setNewAlarmPlan(plan)
+        } catch {
+            alertError = UserFacingError(
+                title: String(localized: "Couldn't Change New Alarms"),
+                message: String(localized: "They still start with \(name(of: newAlarmPlan)). Try picking it again.")
+            )
+        }
+    }
 
     func presentNewConfig() {
         editingConfigId = nil
@@ -271,7 +303,7 @@ final class SettingsViewModel {
 
     private func startWatching() {
         watch(configRepository.configsStream) { $0.configs = $1 }
-        watch(standardRepository.standardsStream) { $0.standards = $1.kept }
+        watch(standardRepository.standardsStream) { $0.standardConfigs = $1 }
         watch(alarmRepository.alarmsStream) { $0.alarms = $1 }
         watch(puzzleRepository.settingsStream) {
             $0.puzzles = $1
