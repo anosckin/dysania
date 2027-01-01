@@ -4775,6 +4775,22 @@
           }
         }
       }
+    },
+    "What time do you have to be up by?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿A qué hora tienes que levantarte?"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რომელ საათზე უნდა ადგეთ?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

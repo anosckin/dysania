@@ -2,6 +2,21 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Dysania</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>dis ay nia</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Dysana</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>dis ah na</string>
+		</dict>
+	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Dysania rings at the times you set, even in Silent mode or a Focus.</string>
 	<key>UILaunchScreen</key>

@@ -12,13 +12,55 @@ struct CreateAlarmIntent {
     var canSnooze: Bool
 
     func perform() async throws -> some ReturnsValue<AlarmEntity> & ProvidesDialog {
+        let (entity, answer) = try await SiriAlarm.add(time: time, label: label, recurrence: recurrenceDays)
+        return .result(value: entity, dialog: "\(answer)")
+    }
+}
+
+/// The way in that always works: "Dysania alarm", and Siri asks for the time. Siri only
+/// hands over a whole sentence when it catches the app's name, and it doesn't always.
+struct AddAlarmIntent: AppIntent {
+    static let title: LocalizedStringResource = "Add Alarm"
+
+    @Parameter(title: "Be up by", kind: .time, requestValueDialog: "What time do you have to be up by?")
+    var time: Date
+
+    func perform() async throws -> some ReturnsValue<AlarmEntity> & ProvidesDialog {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let (entity, answer) = try await SiriAlarm.add(time: parts, label: nil, recurrence: nil)
+        return .result(value: entity, dialog: "\(answer)")
+    }
+}
+
+struct DysaniaShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: AddAlarmIntent(),
+            phrases: [
+                "\(.applicationName) alarm",
+                "New \(.applicationName) alarm",
+                "Set a \(.applicationName) alarm",
+                "Wake me up with \(.applicationName)"
+            ],
+            shortTitle: "Add Alarm",
+            systemImageName: "alarm"
+        )
+    }
+}
+
+/// What both ways in do.
+enum SiriAlarm {
+    /// The alarm, and what Siri says back: its time, and when the rings start.
+    static func add(
+        time: DateComponents, label: String?, recurrence: Calendar.RecurrenceRule?
+    ) async throws(SiriAlarmError) -> (AlarmEntity, String) {
         let clock = TimeClient.live()
         let service = DependencyContainer.shared.alarms
 
         let request: AlarmRequest
         do throws(AlarmRequestError) {
             request = try AlarmRequest(
-                time: time, label: label, recurrence: recurrenceDays, now: clock.now(), calendar: clock.calendar()
+                time: time, label: label, recurrence: recurrence, now: clock.now(), calendar: clock.calendar()
             )
         } catch {
             throw SiriAlarmError(error)
@@ -37,10 +79,8 @@ struct CreateAlarmIntent {
         do throws(AlarmServiceError) {
             let alarm = try await service.addAlarm(request.upBy, request.name, request.weekdays)
             // The rings start before the time that was asked for, so Siri says when.
-            return .result(
-                value: AlarmEntity(alarm, now: clock.now(), calendar: clock.calendar()),
-                dialog: "\(alarm.ringsText)"
-            )
+            let answer = "\(String(localized: "Up by \(alarm.upBy.text)")). \(alarm.ringsText)."
+            return (AlarmEntity(alarm, now: clock.now(), calendar: clock.calendar()), answer)
         } catch {
             throw SiriAlarmError(error, upBy: request.upBy)
         }
