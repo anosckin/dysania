@@ -17,16 +17,16 @@ struct RootView: View {
         // Instead of the app and not on top of it. A ring can come while a sheet is open,
         // and iOS shows nothing over a sheet. This way it closes, and the quiz is there.
         ZStack {
-            if viewModel.isPresentingQuiz {
+            if let quiz = viewModel.quiz {
                 QuizView(onStopped: viewModel.quizEnded) {
                     Task { await viewModel.closeQuiz() }
                 }
-                .id(viewModel.quizNumber)
+                .id(quiz.number)
             } else {
                 home
             }
         }
-        .animation(.default, value: viewModel.isPresentingQuiz)
+        .animation(.default, value: viewModel.quiz != nil)
         .task { await viewModel.followAlarms() }
         .task { await viewModel.followRingAnswers() }
         .task { await viewModel.followVolumeHints() }

@@ -10,11 +10,18 @@ final class RootViewModel {
 
     var selectedTab = Tab.alarms
     var alertError: UserFacingError?
-    private(set) var isPresentingQuiz = false
-    /// Goes up every time, so a quiz never carries on with the screen of the last one.
-    private(set) var quizNumber = 1
-    private var isQuizOver = false
-    private var quizOpenedAt = Date.distantPast
+    /// The quiz that takes the place of the app. One value, so there's nothing left of
+    /// the last one once it's closed.
+    struct Quiz: Equatable {
+        /// Goes up every time, so a quiz never carries on with the screen of the last one.
+        let number: Int
+        let openedAt: Date
+        /// The puzzles are solved and the rings are off. The screen that says so stays.
+        var isOver = false
+    }
+
+    private(set) var quiz: Quiz?
+    private var quizCount = 0
     var isPresentingVolumeHelp = false
     private(set) var isAskingAboutVolume = false
     /// The question about it is showing.
@@ -57,7 +64,7 @@ final class RootViewModel {
         for await _ in await service.ringAnswers() {
             // Not while one is being solved, so it doesn't start over. Solving it ends
             // this alarm too.
-            guard !isPresentingQuiz || isQuizOver || isQuizOld else { continue }
+            if let quiz, !quiz.isOver, !isOld(quiz) { continue }
             let hasRingsLeft: Bool
             do {
                 // Asked and not taken from the alarms here: the app may have only just
@@ -94,30 +101,29 @@ final class RootViewModel {
 
     private func presentQuiz() {
         // The last one may still be there, saying that the rings are off, or fading out.
-        quizNumber += 1
-        isQuizOver = false
-        quizOpenedAt = time.now()
-        isPresentingQuiz = true
+        quizCount += 1
+        quiz = Quiz(number: quizCount, openedAt: time.now())
         // They'd come back once it's closed.
         isPresentingVolumeHelp = false
         alertError = nil
     }
 
     /// From another day, when it was left open without solving it.
-    private var isQuizOld: Bool {
-        !PuzzleSettings.isSameMorning(quizOpenedAt, time.now())
+    private func isOld(_ quiz: Quiz) -> Bool {
+        !PuzzleSettings.isSameMorning(quiz.openedAt, time.now())
     }
 
     /// The puzzles are solved and the rings are off. The screen that says so stays.
     func quizEnded() {
-        isQuizOver = true
+        quiz?.isOver = true
     }
 
     /// "Not Now", or "Done" at the end.
     func closeQuiz() async {
-        isPresentingQuiz = false
+        let wasOver = quiz?.isOver == true
+        quiz = nil
         // Not before, because the quiz covers it.
-        if isQuizOver { await askAboutVolume() }
+        if wasOver { await askAboutVolume() }
     }
 
     /// The one to be up by first, when there are more.
@@ -183,10 +189,10 @@ final class RootViewModel {
     }
 
     func appWentToBackground() async {
-        guard !isPresentingQuiz else {
+        if let quiz {
             // Like "Not Now", also when the screen locks by itself. Otherwise it would go on
             // where it was after some more sleep.
-            if !isQuizOver { isPresentingQuiz = false }
+            if !quiz.isOver { self.quiz = nil }
             // Nobody can ignore the hints while the quiz covers them.
             return
         }
@@ -200,7 +206,7 @@ final class RootViewModel {
     /// iOS may have been told to allow alarms in the meantime, or the quiet
     /// after "I'm Up" is over.
     func appBecameActive() async {
-        if isPresentingQuiz, isQuizOld { await closeQuiz() }
+        if let quiz, isOld(quiz) { await closeQuiz() }
         do throws(AlarmServiceError) {
             try await service.sync()
         } catch {
@@ -229,7 +235,7 @@ final class RootViewModel {
 
     /// One at a time, when there are more.
     private func askAboutRingUpdates() async {
-        guard !isPresentingQuiz else { return }
+        guard quiz == nil else { return }
         do {
             ringUpdate = try await configService.ringUpdates().first
         } catch {

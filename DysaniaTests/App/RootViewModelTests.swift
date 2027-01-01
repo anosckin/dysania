@@ -71,7 +71,7 @@ struct RootViewModelTests {
         let wakeUp = try #require(alarm.wakeUp(at: app.clock.now, calendar: calendar))
         await root.markUp(wakeUp)
         #expect(try await app.alarms.fetch(alarm.id)?.turnedOnAt == nil)
-        #expect(!root.isPresentingQuiz && root.alertError == nil)
+        #expect(root.quiz == nil && root.alertError == nil)
         // It never rang, so nobody knows how loud it was.
         #expect(try await hints()?.question == .waiting)
     }
@@ -83,7 +83,7 @@ struct RootViewModelTests {
         let root = root(service: service)
         let wakeUp = try #require(alarm.wakeUp(at: calendar.at(3, 10, 6, 50), calendar: calendar))
         await root.markUp(wakeUp)
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
     }
 
     @Test func withThePuzzlesOffOneTapIsEnoughAfterARingToo() async throws {
@@ -92,7 +92,7 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 6, 52))
         let root = root()
         try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
-        #expect(!root.isPresentingQuiz && root.alertError == nil)
+        #expect(root.quiz == nil && root.alertError == nil)
         #expect(try await !app.service.hasRingsLeft())
         #expect(try await hints()?.question == .showing)
     }
@@ -103,7 +103,7 @@ struct RootViewModelTests {
         let root = root(service: service)
         let alarm = Alarm.sample(turnedOnAt: app.clock.now)
         try await root.markUp(#require(alarm.wakeUp(at: calendar.at(3, 10, 6, 50), calendar: calendar)))
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(root.alertError?.title == "Couldn't Stop the Other Rings")
         #expect(try await hints()?.question == .waiting)
     }
@@ -133,7 +133,7 @@ struct RootViewModelTests {
         // Nothing was loaded yet, like when the ring opens the app.
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
         #expect(try await hints()?.question == .waiting)
     }
 
@@ -143,7 +143,7 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 6, 50))
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(try await !app.service.hasRingsLeft())
         #expect(try await hints()?.question == .showing)
     }
@@ -153,7 +153,7 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 7))
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(try await hints()?.question == .showing)
     }
 
@@ -165,7 +165,7 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 6, 31))
         let root = root(service: answered)
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
         #expect(try await hints()?.question == .waiting)
     }
 
@@ -175,39 +175,39 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 6, 56))
         let root = root(service: answered)
         try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
-        let number = root.quizNumber
+        let number = root.quiz?.number ?? 0
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz && root.quizNumber == number)
+        #expect(root.quiz != nil && root.quiz?.number == number)
     }
 
     /// It was left open, saying that the rings are off.
     @Test func aQuizThatIsOverMakesRoomForTheNext() async throws {
         let root = try await rootWithOpenQuiz()
         root.quizEnded()
-        let number = root.quizNumber
+        let number = root.quiz?.number ?? 0
         app.clock.move(to: calendar.at(3, 10, 6, 55))
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+        #expect(root.quiz != nil && root.quiz?.number == number + 1)
     }
 
     /// Solved in part and never closed. Today's starts from the beginning.
     @Test func yesterdaysQuizStartsOver() async throws {
         let root = try await rootWithOpenQuiz()
-        let number = root.quizNumber
+        let number = root.quiz?.number ?? 0
         app.clock.move(to: calendar.at(3, 11, 6, 50))
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+        #expect(root.quiz != nil && root.quiz?.number == number + 1)
     }
 
     /// Both happen at once when a ring opens the app. It mustn't go on with the old screen.
     @Test func yesterdaysQuizStartsOverAlsoWhenTheAppOpensFirst() async throws {
         let root = try await rootWithOpenQuiz()
         root.quizEnded()
-        let number = root.quizNumber
+        let number = root.quiz?.number ?? 0
         app.clock.move(to: calendar.at(3, 11, 6, 50))
         await root.appBecameActive()
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz && root.quizNumber > number)
+        #expect(root.quiz != nil && (root.quiz?.number ?? 0) > number)
         // The question from yesterday is still there after today's quiz.
         await root.appWentToBackground()
         #expect(try await hints()?.question == .showing)
@@ -216,14 +216,14 @@ struct RootViewModelTests {
     /// Also when the screen locks. Someone may have gone back to sleep.
     @Test func leavingTheAppClosesTheQuiz() async throws {
         let root = try await rootWithOpenQuiz()
-        let number = root.quizNumber
+        let number = root.quiz?.number ?? 0
         await root.appWentToBackground()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(try await hints()?.question == .waiting)
         app.clock.move(to: calendar.at(3, 10, 6, 55))
         await root.appBecameActive()
         await root.followRingAnswers()
-        #expect(root.isPresentingQuiz && root.quizNumber == number + 1)
+        #expect(root.quiz != nil && root.quiz?.number == number + 1)
     }
 
     /// There's nothing left to solve, and it says when the next ring is.
@@ -231,17 +231,17 @@ struct RootViewModelTests {
         let root = try await rootWithOpenQuiz()
         root.quizEnded()
         await root.appWentToBackground()
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
     }
 
     @Test func openingTheAppClosesYesterdaysQuiz() async throws {
         let root = try await rootWithOpenQuiz()
         app.clock.move(to: calendar.at(3, 10, 6, 58))
         await root.appBecameActive()
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
         app.clock.move(to: calendar.at(3, 11, 6, 52))
         await root.appBecameActive()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
     }
 
     /// The quiz covers the question, so it would be gone without anyone having seen it.
@@ -250,14 +250,14 @@ struct RootViewModelTests {
         root.quizEnded()
         #expect(try await hints()?.question == .waiting)
         await root.closeQuiz()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(try await hints()?.question == .showing)
     }
 
     @Test func notNowAsksNothing() async throws {
         let root = try await rootWithOpenQuiz()
         await root.closeQuiz()
-        #expect(!root.isPresentingQuiz)
+        #expect(root.quiz == nil)
         #expect(try await hints()?.question == .waiting)
     }
 
@@ -269,7 +269,7 @@ struct RootViewModelTests {
         root.isPresentingVolumeHelp = true
         root.alertError = .puzzlesAreLocked
         try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
-        #expect(root.isPresentingQuiz && !root.isPresentingVolumeHelp && root.alertError == nil)
+        #expect(root.quiz != nil && !root.isPresentingVolumeHelp && root.alertError == nil)
     }
 
     /// For an alarm that rings every day at 6:50. It's 6:52 on 10 March.
@@ -278,7 +278,7 @@ struct RootViewModelTests {
         app.clock.move(to: calendar.at(3, 10, 6, 52))
         let root = root(service: answered)
         try await root.markUp(#require(alarm.wakeUp(at: app.clock.now, calendar: calendar)))
-        #expect(root.isPresentingQuiz)
+        #expect(root.quiz != nil)
         return root
     }
 
@@ -288,7 +288,7 @@ struct RootViewModelTests {
         service.getUp = AlarmService.unexpected.getUp
         let root = root(alarms: .unexpected, hints: .unexpected, service: service)
         await root.followRingAnswers()
-        #expect(!root.isPresentingQuiz && root.alertError == nil)
+        #expect(root.quiz == nil && root.alertError == nil)
     }
 
     @Test func unreadableAlarmsAreLeftToTheList() async {
