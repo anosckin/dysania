@@ -58,6 +58,7 @@ struct SettingsView: View {
             LanguageSection(viewModel: viewModel)
         }
         .listStyle(.plain)
+        .scrollIndicators(.hidden)
         .frame(maxWidth: 700)
         .animation(.default, value: viewModel.configs)
         .animation(.default, value: viewModel.standards)
